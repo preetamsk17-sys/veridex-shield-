@@ -45,6 +45,23 @@ service cloud.firestore {
       return hash is string && hash.size() == 64 && hash.matches('^[a-f0-9]{64}$');
     }
 
+    function isValidReasons(reasons) {
+      return reasons is list &&
+        reasons.size() <= 12 &&
+        (reasons.size() < 1 || (reasons[0] is string && reasons[0].size() <= 200)) &&
+        (reasons.size() < 2 || (reasons[1] is string && reasons[1].size() <= 200)) &&
+        (reasons.size() < 3 || (reasons[2] is string && reasons[2].size() <= 200)) &&
+        (reasons.size() < 4 || (reasons[3] is string && reasons[3].size() <= 200)) &&
+        (reasons.size() < 5 || (reasons[4] is string && reasons[4].size() <= 200)) &&
+        (reasons.size() < 6 || (reasons[5] is string && reasons[5].size() <= 200)) &&
+        (reasons.size() < 7 || (reasons[6] is string && reasons[6].size() <= 200)) &&
+        (reasons.size() < 8 || (reasons[7] is string && reasons[7].size() <= 200)) &&
+        (reasons.size() < 9 || (reasons[8] is string && reasons[8].size() <= 200)) &&
+        (reasons.size() < 10 || (reasons[9] is string && reasons[9].size() <= 200)) &&
+        (reasons.size() < 11 || (reasons[10] is string && reasons[10].size() <= 200)) &&
+        (reasons.size() < 12 || (reasons[11] is string && reasons[11].size() <= 200));
+    }
+
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
@@ -88,8 +105,7 @@ service cloud.firestore {
         data.riskScore is int && data.riskScore >= 0 && data.riskScore <= 100 &&
         data.scamCategory is string && data.scamCategory.size() >= 1 && data.scamCategory.size() <= 80 &&
         data.sha256 is string && data.sha256.size() == 64 &&
-        data.reasons is list && data.reasons.size() <= 12 &&
-        (data.reasons.size() == 0 || (data.reasons[0] is string && data.reasons[0].size() <= 200)) &&
+        isValidReasons(data.reasons) &&
         data.feedbackStatus in ['unreviewed', 'correct', 'incorrect'] &&
         (!('groundTruth' in data) || data.groundTruth in ['Safe', 'Suspicious', 'Potentially Fraudulent', '']) &&
         (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 500)) &&
@@ -155,8 +171,7 @@ service cloud.firestore {
         data.scamCategory is string && data.scamCategory.size() >= 1 && data.scamCategory.size() <= 80 &&
         data.scamLabel is string && data.scamLabel.size() >= 1 && data.scamLabel.size() <= 120 &&
         data.channelDetected in ['Auto', 'SMS', 'Email', 'URL', 'Payment Request', 'Media / APK'] &&
-        data.reasons is list && data.reasons.size() <= 12 &&
-        (data.reasons.size() == 0 || (data.reasons[0] is string && data.reasons[0].size() <= 200)) &&
+        isValidReasons(data.reasons) &&
         (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 800)) &&
         (!('aiStatusNote' in data) || (data.aiStatusNote is string && data.aiStatusNote.size() <= 240)) &&
         data.language in ['en', 'kn', 'hi', 'ta', 'te', 'mr', 'bn'] &&

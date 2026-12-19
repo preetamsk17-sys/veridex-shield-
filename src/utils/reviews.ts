@@ -12,10 +12,8 @@ export const MAX_REVIEW_COMMENT_LENGTH = 250;
 export const MAX_QUERY_SUMMARY_LENGTH = 120;
 export const REVIEWS_PAGE_SIZE = 20;
 
-export interface UserReview {
+export interface PublicUserReview {
   id: string;
-  userUid: string;
-  userName: string;
   authorName: string;
   rating: number;
   category: ReviewCategory;
@@ -23,6 +21,11 @@ export interface UserReview {
   hidden?: boolean;
   createdAt: string;
   updatedAt?: string;
+}
+
+export interface UserReview extends PublicUserReview {
+  userUid: string;
+  userName: string;
 }
 
 export interface AdminUserReview extends UserReview {

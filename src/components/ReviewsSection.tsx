@@ -13,9 +13,9 @@ import {
   REVIEW_CATEGORIES,
   REVIEWS_PAGE_SIZE,
   validateReviewPayload,
+  type PublicUserReview,
   type ReviewCategory,
   type ReviewSummary,
-  type UserReview,
 } from '../utils/reviews';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -43,7 +43,7 @@ function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorName }) => {
   const { t, tCategory, language } = useLanguage();
 
-  const [reviews, setReviews] = useState<UserReview[]>([]);
+  const [reviews, setReviews] = useState<PublicUserReview[]>([]);
   const [summary, setSummary] = useState<ReviewSummary>({
     totalCount: 0,
     averageRating: 0,
@@ -94,9 +94,9 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
           throw new Error(`HTTP ${resp.status}`);
         }
         const data = (await resp.json()) as {
-          reviews?: UserReview[];
+          reviews?: PublicUserReview[];
           summary?: ReviewSummary;
-          myReview?: UserReview | null;
+          myReview?: PublicUserReview | null;
         };
         setReviews(Array.isArray(data.reviews) ? data.reviews : []);
         if (data.summary) {
@@ -167,7 +167,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
       }
 
       const data = (await resp.json().catch(() => ({}))) as {
-        review?: UserReview;
+        review?: PublicUserReview;
         summary?: ReviewSummary;
         updated?: boolean;
         error?: string;

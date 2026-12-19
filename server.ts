@@ -22,6 +22,7 @@ import {
   summarizeQueryText,
   validateReviewPayload,
   type AdminUserReview,
+  type PublicUserReview,
   type ReviewSummary,
   type TrafficStats,
   type TursoStorageStats,
@@ -1640,14 +1641,12 @@ async function startServer() {
     return appDbClient;
   };
 
-  const mapReviewRow = (rawRow: Record<string, unknown>): UserReview => {
+  const mapPublicReviewRow = (rawRow: Record<string, unknown>): PublicUserReview => {
     const cat = isValidReviewCategory(rawRow.category) ? rawRow.category : 'Overall Experience';
     const ratingNum = Number(rawRow.rating);
-    const displayName = String(rawRow.author_name || rawRow.user_name || 'Verified User').trim() || 'Verified User';
+    const displayName = String(rawRow.author_name || 'Verified User').trim() || 'Verified User';
     return {
       id: String(rawRow.id ?? ''),
-      userUid: String(rawRow.user_uid ?? ''),
-      userName: String(rawRow.user_name || displayName),
       authorName: displayName,
       rating: Number.isInteger(ratingNum) ? Math.max(1, Math.min(5, ratingNum)) : 5,
       category: cat,
@@ -1655,6 +1654,16 @@ async function startServer() {
       hidden: Number(rawRow.hidden ?? 0) === 1,
       createdAt: String(rawRow.created_at ?? new Date().toISOString()),
       updatedAt: rawRow.updated_at ? String(rawRow.updated_at) : undefined,
+    };
+  };
+
+  // Admin-only shape: keeps reviewer identity fields out of public responses.
+  const mapReviewRow = (rawRow: Record<string, unknown>): UserReview => {
+    const pub = mapPublicReviewRow(rawRow);
+    return {
+      ...pub,
+      userUid: String(rawRow.user_uid ?? ''),
+      userName: String(rawRow.user_name || pub.authorName),
     };
   };
 
@@ -1824,7 +1833,7 @@ async function startServer() {
       const offset = (summary.page - 1) * pageSize;
 
       const listRes = await db.execute({
-        sql: `SELECT id, user_uid, user_name, author_name, rating, category, comment, hidden, created_at, updated_at
+        sql: `SELECT id, author_name, rating, category, comment, hidden, created_at, updated_at
               FROM reviews
               WHERE COALESCE(hidden, 0) = 0
               ORDER BY COALESCE(NULLIF(updated_at, ''), created_at) DESC
@@ -1832,12 +1841,12 @@ async function startServer() {
         args: [pageSize, offset],
       });
 
-      const reviews: UserReview[] = listRes.rows.map((rawRow) =>
-        mapReviewRow(rawRow as Record<string, unknown>)
+      const reviews: PublicUserReview[] = listRes.rows.map((rawRow) =>
+        mapPublicReviewRow(rawRow as Record<string, unknown>)
       );
 
       // Identify caller's own review (signed-in Firebase UID or visitor cookie)
-      let myReview: UserReview | null = null;
+      let myReview: PublicUserReview | null = null;
       const bearer = extractBearerToken(req);
       let callerUid: string | null = null;
       if (bearer) {
@@ -1852,12 +1861,12 @@ async function startServer() {
       }
       if (callerUid) {
         const myRes = await db.execute({
-          sql: `SELECT id, user_uid, user_name, author_name, rating, category, comment, hidden, created_at, updated_at
-                FROM reviews WHERE user_uid = ? LIMIT 1`,
+          sql: `SELECT id, author_name, rating, category, comment, hidden, created_at, updated_at
+                FROM reviews WHERE user_uid = ? AND COALESCE(hidden, 0) = 0 LIMIT 1`,
           args: [callerUid],
         });
         if (myRes.rows[0]) {
-          myReview = mapReviewRow(myRes.rows[0] as Record<string, unknown>);
+          myReview = mapPublicReviewRow(myRes.rows[0] as Record<string, unknown>);
         }
       }
 
@@ -1961,10 +1970,8 @@ async function startServer() {
         });
       }
 
-      const review: UserReview = {
+      const review: PublicUserReview = {
         id: reviewId,
-        userUid,
-        userName,
         authorName: validated.data.authorName,
         rating: validated.data.rating,
         category: validated.data.category,
