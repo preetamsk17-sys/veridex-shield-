@@ -31,7 +31,7 @@ function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }
         <Star
           key={value}
           className={`${iconClass} ${
-            value <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-600'
+            value <= rating ? 'fill-amber-500 text-amber-500' : 'text-[#141413]/20'
           }`}
           aria-hidden="true"
         />
@@ -192,27 +192,27 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
   return (
     <section
       aria-label={t('rev.title')}
-      className="max-w-6xl mx-auto mt-8 pt-8 border-t border-white/10 space-y-6"
+      className="max-w-6xl mx-auto mt-8 pt-8 border-t border-[#141413]/12 space-y-6"
     >
       {/* Section Header & Rating Summary */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+          <h2 className="text-lg sm:text-xl font-bold text-[#141413] tracking-tight">
             {t('rev.title')}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">{t('rev.subtitle')}</p>
+          <p className="text-xs sm:text-sm text-[#141413]/65 mt-1">{t('rev.subtitle')}</p>
         </div>
 
-        <div className="inline-flex items-center gap-3 rounded-xl border border-white/12 bg-[#09122B]/80 px-4 py-2.5 self-start sm:self-auto shrink-0">
+        <div className="inline-flex items-center gap-3 rounded-xl border border-[#141413]/12 bg-white shadow-sm px-4 py-2.5 self-start sm:self-auto shrink-0">
           <div className="flex items-center gap-1.5">
-            <Star className="w-4 h-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-            <span className="font-mono text-base font-bold text-white tabular-nums">
+            <Star className="w-4 h-4 fill-amber-500 text-amber-500" aria-hidden="true" />
+            <span className="font-mono text-base font-bold text-[#141413] tabular-nums">
               {summary.totalCount > 0 ? summary.averageRating.toFixed(1) : '—'}
             </span>
-            <span className="text-xs text-slate-400">/ 5</span>
+            <span className="text-xs text-[#141413]/60">/ 5</span>
           </div>
-          <span className="h-4 w-px bg-white/15" aria-hidden="true" />
-          <span className="text-xs font-medium text-slate-300 tabular-nums">
+          <span className="h-4 w-px bg-[#141413]/15" aria-hidden="true" />
+          <span className="text-xs font-medium text-[#141413]/80 tabular-nums">
             {summary.totalCount}{' '}
             {summary.totalCount === 1 ? t('rev.reviewSingular') : t('rev.reviewPlural')}
           </span>
@@ -224,19 +224,19 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="lg:col-span-5 hud-card rounded-2xl p-5 space-y-4"
+          className="lg:col-span-5 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
-              <MessageSquarePlus className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[#141413]">
+              <MessageSquarePlus className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
               <span>{hasExistingReview ? t('rev.updateTitle') : t('rev.leaveTitle')}</span>
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-400 leading-relaxed">{t('rev.onePerUserHint')}</p>
+          <p className="text-[11px] text-[#141413]/65 leading-relaxed">{t('rev.onePerUserHint')}</p>
 
           <div className="space-y-1.5">
-            <label htmlFor="review-author-name" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="review-author-name" className="block text-xs font-medium text-[#141413]/80">
               {t('rev.yourName')}
             </label>
             <input
@@ -246,19 +246,19 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
               onChange={(e) => setAuthorName(e.target.value)}
               maxLength={60}
               placeholder={t('rev.namePlaceholder')}
-              className="w-full rounded-xl border border-white/15 bg-[#060B19]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#00F0FF] focus:outline-none"
+              className="w-full min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#141413]/45 focus:border-[#1D5FBF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20 transition-colors"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <span id="review-rating-label" className="block text-xs font-medium text-slate-300">
+              <span id="review-rating-label" className="block text-xs font-medium text-[#141413]/80">
                 {t('rev.rating')}
               </span>
               <div
                 role="radiogroup"
                 aria-labelledby="review-rating-label"
-                className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#060B19]/80 px-2.5 py-2"
+                className="flex items-center gap-1 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-2.5 py-2"
               >
                 {[1, 2, 3, 4, 5].map((starVal) => {
                   const selected = rating === starVal;
@@ -271,35 +271,35 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
                       aria-checked={selected}
                       aria-label={`${starVal} ${starVal === 1 ? 'star' : 'stars'}`}
                       onClick={() => setRating(starVal)}
-                      className="p-1 rounded-md hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-[#00F0FF]"
+                      className="p-1.5 rounded-md hover:bg-[#141413]/5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]"
                     >
                       <Star
                         className={`w-4 h-4 transition-colors ${
-                          active ? 'fill-amber-400 text-amber-400' : 'text-slate-600'
+                          active ? 'fill-amber-500 text-amber-500' : 'text-[#141413]/20'
                         }`}
                         aria-hidden="true"
                       />
                     </button>
                   );
                 })}
-                <span className="ml-auto font-mono text-xs text-slate-300 tabular-nums">
+                <span className="ml-auto font-mono text-xs text-[#141413]/80 tabular-nums font-semibold">
                   {rating}/5
                 </span>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="review-category" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="review-category" className="block text-xs font-medium text-[#141413]/80">
                 {t('rev.featureUsed')}
               </label>
               <select
                 id="review-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ReviewCategory)}
-                className="w-full rounded-xl border border-white/15 bg-[#060B19]/80 px-3 py-2.5 text-xs sm:text-sm text-white focus:border-[#00F0FF] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2.5 text-xs sm:text-sm text-[#141413] focus:border-[#1D5FBF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20 transition-colors"
               >
                 {REVIEW_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-white text-[#141413]">
                     {tCategory(cat)}
                   </option>
                 ))}
@@ -309,12 +309,12 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="review-comment" className="font-medium text-slate-300">
+              <label htmlFor="review-comment" className="font-medium text-[#141413]/80">
                 {t('rev.feedbackLabel')}
               </label>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
-                  comment.length >= MAX_REVIEW_COMMENT_LENGTH ? 'text-amber-300' : 'text-slate-500'
+                  comment.length >= MAX_REVIEW_COMMENT_LENGTH ? 'text-[#8A5A00] font-semibold' : 'text-[#141413]/55'
                 }`}
               >
                 {comment.length}/{MAX_REVIEW_COMMENT_LENGTH}
@@ -327,12 +327,12 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
               onChange={(e) => setComment(e.target.value.slice(0, MAX_REVIEW_COMMENT_LENGTH))}
               maxLength={MAX_REVIEW_COMMENT_LENGTH}
               placeholder={t('rev.feedbackPlaceholder')}
-              className="w-full resize-none rounded-xl border border-white/15 bg-[#060B19]/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#00F0FF] focus:outline-none"
+              className="w-full resize-none rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#141413]/45 focus:border-[#1D5FBF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20 transition-colors"
             />
           </div>
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-[#FF8AA8]">
+            <p role="alert" className="text-xs font-medium text-[#B3122F]">
               {formError}
             </p>
           )}
@@ -340,7 +340,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
           {submitNotice && (
             <p
               role="status"
-              className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F6B45]"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{submitNotice}</span>
@@ -350,7 +350,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00F0FF] px-4 py-2.5 text-sm font-bold text-[#060B19] hover:bg-[#47f4ff] transition-colors disabled:opacity-60 disabled:cursor-wait"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-sm font-bold text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors disabled:opacity-60 disabled:cursor-wait shadow-sm"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
             <span>
@@ -370,29 +370,29 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
               {[1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="hud-card rounded-2xl p-4 space-y-2.5 animate-pulse"
+                  className="rounded-2xl border border-[#141413]/10 bg-white shadow-sm p-4 space-y-2.5 animate-pulse"
                 >
-                  <div className="h-4 w-40 rounded bg-white/10" />
-                  <div className="h-3 w-full rounded bg-white/10" />
-                  <div className="h-3 w-3/4 rounded bg-white/10" />
+                  <div className="h-4 w-40 rounded bg-[#f2f0ea]" />
+                  <div className="h-3 w-full rounded bg-[#f2f0ea]" />
+                  <div className="h-3 w-3/4 rounded bg-[#f2f0ea]" />
                 </div>
               ))}
             </div>
           ) : loadError ? (
-            <div className="hud-card rounded-2xl p-5 flex items-center justify-between gap-3">
-              <p className="text-xs sm:text-sm text-[#FF8AA8]">{loadError}</p>
+            <div className="rounded-2xl border border-[#B3122F]/25 bg-white shadow-sm p-5 flex items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-[#B3122F]">{loadError}</p>
               <button
                 type="button"
                 onClick={() => void loadReviews(page)}
-                className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+                className="min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
               >
                 {t('rev.retry')}
               </button>
             </div>
           ) : reviews.length === 0 ? (
-            <div className="hud-card rounded-2xl p-6 text-center space-y-1.5">
-              <p className="text-sm font-semibold text-white">{t('rev.noReviews')}</p>
-              <p className="text-xs text-slate-400">{t('rev.noReviewsDesc')}</p>
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-6 text-center space-y-1.5">
+              <p className="text-sm font-semibold text-[#141413]">{t('rev.noReviews')}</p>
+              <p className="text-xs text-[#141413]/65">{t('rev.noReviewsDesc')}</p>
             </div>
           ) : (
             <>
@@ -413,20 +413,23 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
                   })();
 
                   return (
-                    <article key={rev.id} className="hud-card rounded-2xl p-4 space-y-2.5">
+                    <article
+                      key={rev.id}
+                      className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-2.5"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
-                            className="w-8 h-8 rounded-lg bg-[#00F0FF]/12 border border-[#00F0FF]/35 flex items-center justify-center text-xs font-bold text-[#00F0FF] shrink-0"
+                            className="w-8 h-8 rounded-lg bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 flex items-center justify-center text-xs font-bold text-[#1D5FBF] shrink-0"
                             aria-hidden="true"
                           >
                             {initial}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-white truncate">
+                            <div className="text-sm font-semibold text-[#141413] truncate">
                               {rev.authorName}
                             </div>
-                            <div className="text-[11px] text-slate-400 truncate">
+                            <div className="text-[11px] text-[#141413]/60 truncate">
                               {tCategory(rev.category)}
                               {formattedDate ? ` · ${formattedDate}` : ''}
                             </div>
@@ -435,7 +438,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
                         <StarRow rating={rev.rating} />
                       </div>
 
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words">
+                      <p className="text-xs sm:text-sm text-[#141413]/85 leading-relaxed whitespace-pre-wrap break-words">
                         {rev.comment}
                       </p>
                     </article>
@@ -444,7 +447,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
               </div>
 
               {summary.totalPages > 1 && (
-                <div className="flex items-center justify-between gap-3 pt-1 text-xs text-slate-400">
+                <div className="flex items-center justify-between gap-3 pt-1 text-xs text-[#141413]/65">
                   <span>
                     {t('rev.pageOf', { page: summary.page, total: summary.totalPages })}
                   </span>
@@ -453,7 +456,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
                       type="button"
                       disabled={summary.page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 disabled:opacity-40 hover:border-[#00F0FF]/50"
+                      className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#141413]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#141413] disabled:opacity-40 hover:border-[#1D5FBF]/50"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{t('rev.prevPage')}</span>
@@ -462,7 +465,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ defaultAuthorNam
                       type="button"
                       disabled={summary.page >= summary.totalPages}
                       onClick={() => setPage((p) => Math.min(summary.totalPages, p + 1))}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 disabled:opacity-40 hover:border-[#00F0FF]/50"
+                      className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#141413]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#141413] disabled:opacity-40 hover:border-[#1D5FBF]/50"
                     >
                       <span>{t('rev.nextPage')}</span>
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -21,14 +21,14 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-slate-900">Veridex Recovery Notice</h2>
-            <p className="text-sm text-slate-600">{this.state.message}</p>
+        <div className="min-h-screen bg-[#faf9f6] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-[#141413]">Veridex Recovery Notice</h2>
+            <p className="text-sm text-[#141413]/75">{this.state.message}</p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: '' })}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+              className="rounded-xl bg-[#141413] px-4 py-2 text-sm font-medium text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors"
             >
               Return to Workbench
             </button>

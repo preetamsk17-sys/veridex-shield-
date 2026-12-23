@@ -56,16 +56,16 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="panic-mode-heading"
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#030611]/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#141413]/45 backdrop-blur-md p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-[#FF2E63]/45 bg-[#0A1024] p-5 sm:p-7 space-y-5 my-2 sm:my-6 max-h-[94vh] overflow-y-auto shadow-2xl shadow-black/80">
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="w-full max-w-2xl rounded-2xl border border-[#B3122F]/35 bg-[#faf9f6] p-5 sm:p-7 space-y-5 my-2 sm:my-6 max-h-[94vh] overflow-y-auto shadow-2xl text-[#141413]">
+        <div className="flex items-start justify-between gap-3 border-b border-[#141413]/12 pb-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF2E63]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B3122F]">
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t('panic.badge')}</span>
             </div>
-            <h2 id="panic-mode-heading" className="text-lg sm:text-2xl font-bold text-white">
+            <h2 id="panic-mode-heading" className="text-lg sm:text-2xl font-bold text-[#141413]">
               {script.headline}
             </h2>
           </div>
@@ -73,14 +73,14 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Panic Mode"
-            className="rounded-lg border border-white/15 p-2 text-slate-300 hover:bg-white/10 hover:text-white shrink-0"
+            className="rounded-lg border border-[#141413]/15 bg-white p-2 text-[#141413]/70 hover:bg-[#f2f0ea] hover:text-[#141413] shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#060B19]/75 p-3">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#141413]/12 bg-white p-3">
+          <label className="flex items-center gap-2 text-xs font-medium text-[#141413]/75">
             <span>{t('panic.languageLabel')}</span>
             <select
               value={language}
@@ -102,7 +102,7 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
           <button
             type="button"
             onClick={handleToggleSpeech}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00F0FF] px-3.5 py-2 text-xs font-bold text-[#060B19] hover:bg-[#47f4ff] whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#141413] px-3.5 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#2a2a28] whitespace-nowrap"
           >
             {speaking ? (
               <VolumeX className="w-4 h-4" aria-hidden="true" />
@@ -113,7 +113,7 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
           </button>
         </div>
 
-        <div className="rounded-xl border border-amber-400/35 bg-amber-950/30 p-4 text-sm text-amber-200 font-medium">
+        <div className="rounded-xl border border-amber-700/30 bg-amber-50 p-4 text-sm text-[#7A4B00] font-medium">
           {script.calmNote}
         </div>
 
@@ -121,9 +121,9 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
           {script.checklist.map((step, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-sm text-slate-200"
+              className="flex items-start gap-3 rounded-xl border border-[#141413]/12 bg-white p-3.5 text-sm text-[#141413]"
             >
-              <span className="font-mono text-xs font-bold text-[#00F0FF] pt-0.5 tabular-nums">
+              <span className="font-mono text-xs font-bold text-[#1D5FBF] pt-0.5 tabular-nums">
                 0{idx + 1}
               </span>
               <span>{step}</span>
@@ -131,10 +131,10 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
           ))}
         </ol>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#141413]/12">
           <a
             href="tel:1930"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF2E63] px-4 py-3 text-sm font-bold text-white hover:bg-[#e11d52]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B3122F] px-4 py-3 text-sm font-bold text-white hover:bg-[#961028]"
           >
             <PhoneCall className="w-4 h-4" aria-hidden="true" />
             {t('panic.call1930')}
@@ -143,7 +143,7 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
             href="https://cybercrime.gov.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold text-white hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#141413]/15 bg-white px-4 py-3 text-sm font-bold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF]"
           >
             <span>{t('panic.openPortal')}</span>
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -152,14 +152,14 @@ export const PanicModeModal: React.FC<PanicModeModalProps> = ({
             href="https://sancharsaathi.gov.in/sfc/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-[#00F0FF]/40"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#141413]/12 bg-white px-4 py-2.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50"
           >
             <span>{t('panic.reportChakshu')}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
           <a
             href="tel:14416"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-[#00F0FF]/40"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#141413]/12 bg-white px-4 py-2.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50"
           >
             <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('panic.teleManas')}</span>

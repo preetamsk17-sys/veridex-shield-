@@ -283,14 +283,14 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
 
   if (!serverAdminToken) {
     return (
-      <section className="max-w-lg mx-auto hud-card-elevated rounded-2xl p-6 space-y-5">
+      <section className="max-w-lg mx-auto rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-6 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#00F0FF]/12 border border-[#00F0FF]/35 flex items-center justify-center shrink-0">
-            <Lock className="w-5 h-5 text-[#00F0FF]" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-xl bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 flex items-center justify-center shrink-0">
+            <Lock className="w-5 h-5 text-[#1D5FBF]" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">Admin Control Portal</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-base font-bold text-[#141413]">Admin Control Portal</h2>
+            <p className="text-xs text-[#141413]/65">
               {serverAdminStatus.needsBootstrap
                 ? 'First-time setup: claim Admin User ID & Passcode to manage Turso data.'
                 : 'Sign in with ADMIN_USER_ID and ADMIN_PASSCODE to manage user scans, reviews, and storage.'}
@@ -299,7 +299,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
         </div>
 
         <form onSubmit={handleAuthSubmit} className="space-y-3.5">
-          <label className="block text-xs text-slate-300 space-y-1">
+          <label className="block text-xs text-[#141413]/80 font-medium space-y-1">
             <span>Admin User ID</span>
             <input
               type="text"
@@ -307,11 +307,11 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
               value={userIdInput}
               onChange={(e) => setUserIdInput(e.target.value)}
               placeholder="ADMIN_USER_ID"
-              className="w-full rounded-xl hud-input px-3.5 py-2.5 text-sm text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#141413]/45 focus:outline-none focus:border-[#1D5FBF] focus:bg-white"
             />
           </label>
 
-          <label className="block text-xs text-slate-300 space-y-1">
+          <label className="block text-xs text-[#141413]/80 font-medium space-y-1">
             <span>Admin Passcode</span>
             <input
               type="password"
@@ -319,12 +319,12 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
               placeholder="ADMIN_PASSCODE"
-              className="w-full rounded-xl hud-input px-3.5 py-2.5 text-sm text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#141413]/45 focus:outline-none focus:border-[#1D5FBF] focus:bg-white"
             />
           </label>
 
           {authError && (
-            <p role="alert" className="text-xs font-medium text-[#FF8AA8]">
+            <p role="alert" className="text-xs font-medium text-[#B3122F]">
               {authError}
             </p>
           )}
@@ -332,7 +332,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
           <button
             type="submit"
             disabled={authBusy}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00F0FF] px-4 py-2.5 text-sm font-bold text-[#060B19] hover:bg-[#47f4ff] disabled:opacity-60 transition-colors"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-sm font-bold text-[#faf9f6] hover:bg-[#1D5FBF] disabled:opacity-60 transition-colors"
           >
             {authBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
             <span>
@@ -356,7 +356,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                   setAuthBusy(false);
                 }
               }}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/12 px-4 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-60 transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#0F6B45]/30 bg-[#0F6B45]/10 px-4 py-2.5 text-xs font-bold text-[#0F6B45] hover:bg-[#0F6B45]/15 disabled:opacity-60 transition-colors"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Unlock with Verified Google Admin ({googleEmail})</span>
@@ -374,15 +374,15 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
   return (
     <div className="space-y-5">
       {/* Admin Top Bar */}
-      <div className="hud-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-[#00F0FF]" aria-hidden="true" />
+          <ShieldCheck className="w-5 h-5 text-[#1D5FBF]" aria-hidden="true" />
           <div className="text-xs">
-            <span className="font-bold text-white">Admin Session Active</span>
+            <span className="font-bold text-[#141413]">Admin Session Active</span>
             {serverAdminStatus.adminUserId && (
-              <span className="text-slate-400 ml-1.5">({serverAdminStatus.adminUserId})</span>
+              <span className="text-[#141413]/65 ml-1.5">({serverAdminStatus.adminUserId})</span>
             )}
-            <span className="text-slate-500 ml-2">
+            <span className="text-[#141413]/60 ml-2">
               · {groupedUsers.length} users · {totalUserScans} scans · {adminReviews.length} reviews
             </span>
           </div>
@@ -393,7 +393,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
             type="button"
             onClick={() => void fetchAllAdminData()}
             disabled={loadingData}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-slate-200 hover:border-[#00F0FF]/50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3 py-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-semibold text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Refresh</span>
@@ -401,7 +401,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
           <button
             type="button"
             onClick={onAdminLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF2E63]/40 bg-[#FF2E63]/10 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-[#FF8AA8] hover:bg-[#FF2E63] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#B3122F]/35 bg-[#B3122F]/8 px-3 py-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Lock Admin</span>
@@ -411,41 +411,41 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
 
       {/* Live Traffic & Protection Metrics */}
       <section aria-label="Live Traffic and Protection Metrics" className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="hud-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#141413]/65">
             <span>Total Scans</span>
-            <Activity className="w-3.5 h-3.5 text-[#00F0FF]" aria-hidden="true" />
+            <Activity className="w-3.5 h-3.5 text-[#1D5FBF]" aria-hidden="true" />
           </div>
-          <div className="font-mono text-2xl font-bold text-[#00F0FF] tabular-nums">
+          <div className="font-mono text-2xl font-bold text-[#1D5FBF] tabular-nums">
             {storageStats?.trafficStats?.totalScans ?? 0}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-[#141413]/55">
             Cumulative triage executions
           </div>
         </div>
 
-        <div className="hud-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#141413]/65">
             <span>Threats Blocked</span>
-            <ShieldAlert className="w-3.5 h-3.5 text-[#FF2E63]" aria-hidden="true" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#B3122F]" aria-hidden="true" />
           </div>
-          <div className="font-mono text-2xl font-bold text-[#FF2E63] tabular-nums">
+          <div className="font-mono text-2xl font-bold text-[#B3122F] tabular-nums">
             {storageStats?.trafficStats?.threatsBlocked ?? 0}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-[#141413]/55">
             Suspicious &amp; Fraudulent intercepts
           </div>
         </div>
 
-        <div className="hud-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#141413]/65">
             <span>Deterministic Cache Hits</span>
-            <Zap className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+            <Zap className="w-3.5 h-3.5 text-[#0F6B45]" aria-hidden="true" />
           </div>
-          <div className="font-mono text-2xl font-bold text-emerald-400 tabular-nums">
+          <div className="font-mono text-2xl font-bold text-[#0F6B45] tabular-nums">
             {storageStats?.trafficStats?.cacheHits ?? 0}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-[#141413]/55">
             Instant cross-device verdict parity
             {storageStats?.trafficStats?.updatedAt
               ? ` · ${new Date(storageStats.trafficStats.updatedAt).toLocaleTimeString()}`
@@ -455,7 +455,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       </section>
 
       {/* Sub-Section Switcher */}
-      <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0B132B] p-1 w-full sm:w-fit overflow-x-auto whitespace-nowrap no-scrollbar">
+      <div className="flex items-center gap-1.5 rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-1 w-full sm:w-fit overflow-x-auto whitespace-nowrap no-scrollbar">
         {[
           { id: 'users' as const, label: `User Scan Logs (${groupedUsers.length})`, icon: Users },
           { id: 'reviews' as const, label: `Review Moderation (${adminReviews.length})`, icon: MessageSquare },
@@ -465,8 +465,10 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
             key={id}
             type="button"
             onClick={() => setAdminSection(id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              adminSection === id ? 'bg-[#00F0FF] text-[#060B19]' : 'text-slate-300 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              adminSection === id
+                ? 'bg-[#1D5FBF] text-white shadow-sm'
+                : 'text-[#141413]/70 hover:text-[#141413] hover:bg-white/60'
             }`}
           >
             <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -476,18 +478,18 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       </div>
 
       {dataError && (
-        <div role="alert" className="rounded-xl border border-[#FF2E63]/40 bg-[#FF2E63]/10 px-4 py-2.5 text-xs text-[#FF8AA8]">
+        <div role="alert" className="rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 px-4 py-2.5 text-xs text-[#B3122F] font-medium">
           {dataError}
         </div>
       )}
 
       {actionNotice && (
-        <div role="status" className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-2">
+        <div role="status" className="rounded-xl border border-[#0F6B45]/30 bg-[#0F6B45]/8 px-4 py-2.5 text-xs text-[#0F6B45] font-medium flex items-center justify-between gap-2">
           <span>{actionNotice}</span>
           <button
             type="button"
             onClick={() => setActionNotice('')}
-            className="text-emerald-300 hover:text-white text-[11px] font-semibold"
+            className="text-[#0F6B45] hover:underline text-[11px] font-semibold"
           >
             Dismiss
           </button>
@@ -498,14 +500,14 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       {adminSection === 'users' && (
         <section className="space-y-3">
           {loadingData && groupedUsers.length === 0 ? (
-            <div className="hud-card rounded-2xl p-6 text-xs text-slate-400 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-[#00F0FF]" aria-hidden="true" />
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-6 text-xs text-[#141413]/65 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-[#1D5FBF]" aria-hidden="true" />
               <span>Loading signed-in user scan logs...</span>
             </div>
           ) : groupedUsers.length === 0 ? (
-            <div className="hud-card rounded-2xl p-8 text-center space-y-1.5">
-              <p className="text-sm font-semibold text-white">No signed-in user scan logs yet</p>
-              <p className="text-xs text-slate-400">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-8 text-center space-y-1.5">
+              <p className="text-sm font-semibold text-[#141413]">No signed-in user scan logs yet</p>
+              <p className="text-xs text-[#141413]/65">
                 Anonymous scans never touch Turso. Compact scan summaries appear here once Google users run checks.
               </p>
             </div>
@@ -513,7 +515,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
             groupedUsers.map((group) => {
               const isOpen = Boolean(expandedUids[group.userUid]);
               return (
-                <article key={group.userUid} className="hud-card rounded-2xl overflow-hidden">
+                <article key={group.userUid} className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm overflow-hidden">
                   <div className="p-4 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
@@ -526,20 +528,20 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                       className="flex items-center gap-2.5 text-left min-w-0 flex-1"
                     >
                       {isOpen ? (
-                        <ChevronDown className="w-4 h-4 text-[#00F0FF] shrink-0" aria-hidden="true" />
+                        <ChevronDown className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                        <ChevronRight className="w-4 h-4 text-[#141413]/55 shrink-0" aria-hidden="true" />
                       )}
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-white truncate">
+                        <div className="text-sm font-bold text-[#141413] truncate">
                           {group.userName || 'Signed-In User'}
                           {group.userEmail ? (
-                            <span className="ml-2 text-xs font-normal text-[#00F0FF]">
+                            <span className="ml-2 text-xs font-normal text-[#1D5FBF]">
                               {group.userEmail}
                             </span>
                           ) : null}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono truncate">
+                        <div className="text-[11px] text-[#141413]/60 font-mono truncate">
                           UID: {group.userUid} · {group.totalScans}{' '}
                           {group.totalScans === 1 ? 'scan' : 'scans'} · Last:{' '}
                           {new Date(group.latestScanAt).toLocaleString()}
@@ -556,7 +558,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                           group.userEmail || group.userName || group.userUid
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF2E63]/40 bg-[#FF2E63]/10 px-3 py-1.5 text-xs font-bold text-[#FF8AA8] hover:bg-[#FF2E63] hover:text-white transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#B3122F]/35 bg-[#B3122F]/8 px-3 py-1.5 text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors shrink-0"
                     >
                       <UserX className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Delete User Data</span>
@@ -564,7 +566,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                   </div>
 
                   {isOpen && (
-                    <div className="border-t border-white/10 bg-[#060B19]/60 divide-y divide-white/10">
+                    <div className="border-t border-[#141413]/10 bg-[#faf9f6] divide-y divide-[#141413]/10">
                       {group.scans.map((scan) => (
                         <div
                           key={scan.id}
@@ -575,20 +577,20 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                               <span
                                 className={`font-bold ${
                                   scan.verdict === 'Potentially Fraudulent'
-                                    ? 'text-[#FF2E63]'
+                                    ? 'text-[#B3122F]'
                                     : scan.verdict === 'Suspicious'
-                                      ? 'text-amber-400'
-                                      : 'text-[#00F0FF]'
+                                      ? 'text-[#8A5A00]'
+                                      : 'text-[#0F6B45]'
                                 }`}
                               >
                                 {tVerdict(scan.verdict)} ({scan.riskScore}/100)
                               </span>
-                              <span className="font-mono text-slate-400">{scan.scanType}</span>
-                              <span className="text-slate-500">
+                              <span className="font-mono text-[#141413]/65">{scan.scanType}</span>
+                              <span className="text-[#141413]/55">
                                 {new Date(scan.createdAt).toLocaleString()}
                               </span>
                             </div>
-                            <p className="text-slate-200 break-words">{scan.querySummary}</p>
+                            <p className="text-[#141413]/85 break-words">{scan.querySummary}</p>
                           </div>
 
                           <button
@@ -596,7 +598,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                             aria-label={`Delete scan ${scan.id}`}
                             disabled={busyKey === `scan_${scan.id}`}
                             onClick={() => void handleDeleteSingleUserScan(scan.id)}
-                            className="rounded-lg border border-white/15 p-1.5 text-slate-400 hover:border-[#FF2E63]/50 hover:text-[#FF2E63] shrink-0"
+                            className="rounded-lg border border-[#141413]/15 bg-white p-2 text-[#141413]/60 hover:border-[#B3122F]/50 hover:text-[#B3122F] shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -615,36 +617,36 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       {adminSection === 'reviews' && (
         <section className="space-y-3">
           {adminReviews.length === 0 ? (
-            <div className="hud-card rounded-2xl p-8 text-center text-xs text-slate-400">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-8 text-center text-xs text-[#141413]/65">
               No reviews stored in Turso.
             </div>
           ) : (
             adminReviews.map((rev) => (
               <article
                 key={rev.id}
-                className={`hud-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
-                  rev.hidden ? 'opacity-65 border-amber-400/35' : ''
+                className={`rounded-2xl border bg-white shadow-sm p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
+                  rev.hidden ? 'opacity-75 border-[#8A5A00]/35' : 'border-[#141413]/12'
                 }`}
               >
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-bold text-white">{rev.authorName}</span>
+                    <span className="font-bold text-[#141413]">{rev.authorName}</span>
                     {rev.userEmail && (
-                      <span className="font-mono text-[11px] text-[#00F0FF]">{rev.userEmail}</span>
+                      <span className="font-mono text-[11px] text-[#1D5FBF]">{rev.userEmail}</span>
                     )}
-                    <span className="inline-flex items-center gap-0.5 text-amber-400 font-mono">
-                      <Star className="w-3.5 h-3.5 fill-amber-400" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-0.5 text-amber-600 font-mono font-semibold">
+                      <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
                       {rev.rating}/5
                     </span>
-                    <span className="text-slate-400">· {rev.category}</span>
+                    <span className="text-[#141413]/65">· {rev.category}</span>
                     {rev.hidden && (
-                      <span className="rounded bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 uppercase">
+                      <span className="rounded bg-[#8A5A00]/12 border border-[#8A5A00]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#8A5A00] uppercase">
                         Hidden
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-200 break-words">{rev.comment}</p>
-                  <div className="text-[11px] font-mono text-slate-500">
+                  <p className="text-xs text-[#141413]/85 break-words">{rev.comment}</p>
+                  <div className="text-[11px] font-mono text-[#141413]/55">
                     UID: {rev.userUid || '—'} · {new Date(rev.updatedAt || rev.createdAt).toLocaleString()}
                   </div>
                 </div>
@@ -654,7 +656,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                     type="button"
                     disabled={busyKey === `rev_vis_${rev.id}`}
                     onClick={() => void handleToggleReviewHidden(rev)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+                    className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3 py-1.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF]"
                   >
                     {rev.hidden ? (
                       <>
@@ -673,7 +675,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                     type="button"
                     disabled={busyKey === `rev_del_${rev.id}`}
                     onClick={() => void handleDeleteReview(rev.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#FF2E63]/40 bg-[#FF2E63]/10 px-2.5 py-1.5 text-xs font-bold text-[#FF8AA8] hover:bg-[#FF2E63] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#B3122F]/35 bg-[#B3122F]/8 px-3 py-1.5 text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Delete</span>
@@ -689,58 +691,58 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       {adminSection === 'storage' && (
         <section className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="hud-card rounded-2xl p-4 space-y-1">
-              <div className="text-xs text-slate-400">User Scan Rows</div>
-              <div className="font-mono text-2xl font-bold text-[#00F0FF] tabular-nums">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+              <div className="text-xs text-[#141413]/65">User Scan Rows</div>
+              <div className="font-mono text-2xl font-bold text-[#1D5FBF] tabular-nums">
                 {storageStats?.scansCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#141413]/55">
                 {formatBytes(storageStats?.estimatedScansBytes ?? 0)} · &gt;30d:{' '}
                 {storageStats?.olderThan30DaysScansCount ?? 0}
               </div>
             </div>
 
-            <div className="hud-card rounded-2xl p-4 space-y-1">
-              <div className="text-xs text-slate-400">Community Reviews</div>
-              <div className="font-mono text-2xl font-bold text-white tabular-nums">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+              <div className="text-xs text-[#141413]/65">Community Reviews</div>
+              <div className="font-mono text-2xl font-bold text-[#141413] tabular-nums">
                 {storageStats?.reviewsCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#141413]/55">
                 Visible: {storageStats?.visibleReviewsCount ?? 0} · Hidden:{' '}
                 {storageStats?.hiddenReviewsCount ?? 0}
               </div>
             </div>
 
-            <div className="hud-card rounded-2xl p-4 space-y-1">
-              <div className="text-xs text-slate-400">Estimated Total Storage</div>
-              <div className="font-mono text-2xl font-bold text-emerald-400 tabular-nums">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+              <div className="text-xs text-[#141413]/65">Estimated Total Storage</div>
+              <div className="font-mono text-2xl font-bold text-[#0F6B45] tabular-nums">
                 {formatBytes(storageStats?.estimatedTotalBytes ?? 0)}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-[#141413]/55">
                 Backend: {storageStats?.storageBackend === 'turso' ? 'Turso Cloud' : 'Local libSQL'}
               </div>
             </div>
 
-            <div className="hud-card rounded-2xl p-4 space-y-1">
-              <div className="text-xs text-slate-400">Free-Tier Usage</div>
-              <div className="font-mono text-2xl font-bold text-white tabular-nums">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+              <div className="text-xs text-[#141413]/65">Free-Tier Usage</div>
+              <div className="font-mono text-2xl font-bold text-[#141413] tabular-nums">
                 {quotaPct}%
               </div>
-              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden mt-1.5">
+              <div className="h-1.5 w-full rounded-full bg-[#f2f0ea] overflow-hidden mt-1.5">
                 <div
-                  className="h-full bg-[#00F0FF] rounded-full"
+                  className="h-full bg-[#1D5FBF] rounded-full"
                   style={{ width: `${Math.max(2, Math.min(100, quotaPct))}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="hud-card rounded-2xl p-5 space-y-4">
+          <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-white">One-Click Storage Cleanup Controls</h3>
+              <Database className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-[#141413]">One-Click Storage Cleanup Controls</h3>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#141413]/65">
               Keep Turso free-tier storage lean by pruning old user scans or resetting moderation tables cleanly.
             </p>
 
@@ -749,7 +751,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                 type="button"
                 disabled={Boolean(busyKey)}
                 onClick={() => setConfirmCleanup('clear_older_30_days')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00F0FF]/40 bg-[#00F0FF]/12 px-4 py-2 text-xs font-bold text-[#00F0FF] hover:bg-[#00F0FF]/20"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#1D5FBF]/35 bg-[#1D5FBF]/8 px-4 py-2 text-xs font-bold text-[#1D5FBF] hover:bg-[#1D5FBF]/15 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Clear Scans Older Than 30 Days</span>
@@ -759,7 +761,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                 type="button"
                 disabled={Boolean(busyKey)}
                 onClick={() => setConfirmCleanup('purge_all_scans')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF2E63]/45 bg-[#FF2E63]/12 px-4 py-2 text-xs font-bold text-[#FF8AA8] hover:bg-[#FF2E63] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 px-4 py-2 text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
               >
                 <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Purge All Scan Logs</span>
@@ -769,7 +771,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                 type="button"
                 disabled={Boolean(busyKey)}
                 onClick={() => setConfirmCleanup('reset_reviews')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/12 px-4 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/25"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#8A5A00]/35 bg-[#8A5A00]/10 px-4 py-2 text-xs font-bold text-[#8A5A00] hover:bg-[#8A5A00]/20 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset Reviews</span>
@@ -777,8 +779,8 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
             </div>
 
             {confirmCleanup && (
-              <div className="rounded-xl border border-[#FF2E63]/40 bg-[#FF2E63]/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="text-slate-100 font-medium">
+              <div className="rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-[#141413] font-medium">
                   Confirm cleanup:{' '}
                   <strong>
                     {confirmCleanup === 'clear_older_30_days'
@@ -793,7 +795,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmCleanup(null)}
-                    className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-slate-200"
+                    className="min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#141413]/15 bg-white px-3 py-1.5 font-semibold text-[#141413]"
                   >
                     Cancel
                   </button>
@@ -801,7 +803,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
                     type="button"
                     disabled={Boolean(busyKey)}
                     onClick={() => void handleRunCleanup(confirmCleanup)}
-                    className="rounded-lg bg-[#FF2E63] px-3 py-1.5 font-bold text-white hover:bg-[#e11d52]"
+                    className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-[#B3122F] px-3 py-1.5 font-bold text-white hover:bg-[#961028]"
                   >
                     {busyKey ? 'Running...' : 'Confirm Cleanup'}
                   </button>

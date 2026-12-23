@@ -15,33 +15,33 @@
   --radius-vx-panel: 14px;
   --radius-vx-casefile: 4px;
 
-  /* Examination Bench Surfaces */
-  --color-vx-obsidian: #05080F;
-  --color-vx-bench: #0B1120;
-  --color-vx-overlay: #111A2E;
-  --color-vx-casefile: #E9EDF3;
+  /* Luxury Light-Cream Editorial Surfaces */
+  --color-vx-obsidian: #faf9f6;
+  --color-vx-bench: #ffffff;
+  --color-vx-overlay: #f2f0ea;
+  --color-vx-casefile: #ffffff;
 
-  /* Examination Bench Text & Ink */
-  --color-vx-text: #E8EEF7;
-  --color-vx-titanium: #8A94A6;
-  --color-vx-ink: #101828;
+  /* Editorial Text & Ink */
+  --color-vx-text: #141413;
+  --color-vx-titanium: #575753;
+  --color-vx-ink: #141413;
 
-  /* Examination Bench Accents & Status Semantics (Dark / Light Casefile) */
-  --color-vx-lens: #7DB2FF;
+  /* Examination Accents & Status Semantics (High-Contrast Light Editorial) */
+  --color-vx-lens: #1D5FBF;
   --color-vx-lens-ink: #1D5FBF;
-  --color-vx-safe: #34D399;
+  --color-vx-safe: #0F6B45;
   --color-vx-safe-ink: #0F6B45;
-  --color-vx-suspicious: #FBBF24;
+  --color-vx-suspicious: #8A5A00;
   --color-vx-suspicious-ink: #8A5A00;
-  --color-vx-fraud: #FB923C;
+  --color-vx-fraud: #A8440A;
   --color-vx-fraud-ink: #A8440A;
-  --color-vx-critical: #F43F5E;
+  --color-vx-critical: #B3122F;
   --color-vx-critical-ink: #B3122F;
 }
 
 :root {
-  --vx-border-hairline: rgba(148, 163, 184, 0.16);
-  --vx-border-casefile: rgba(16, 24, 40, 0.14);
+  --vx-border-hairline: rgba(20, 20, 19, 0.12);
+  --vx-border-casefile: rgba(20, 20, 19, 0.12);
   --vx-safe-top: env(safe-area-inset-top, 0px);
   --vx-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -50,16 +50,16 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color-scheme: dark;
-    background-color: #05080F;
+    color-scheme: light;
+    background-color: #faf9f6;
     overflow-x: hidden;
     overflow-x: clip;
   }
 
   body {
-    background-color: #05080F;
-    background-image: radial-gradient(ellipse 75% 40% at 50% -12%, rgba(125, 178, 255, 0.05), transparent 70%);
-    color: #E8EEF7;
+    background-color: #faf9f6;
+    background-image: radial-gradient(ellipse 75% 40% at 50% -10%, rgba(20, 20, 19, 0.03), transparent 70%);
+    color: #141413;
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: hidden;
@@ -93,54 +93,53 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Examination Bench Material Surfaces (.vx-*) */
+/* Luxury Editorial Surface Panels (.vx-*) */
 .vx-bench-panel {
-  background: linear-gradient(180deg, rgba(14, 22, 41, 0.96) 0%, var(--color-vx-bench) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.12);
   border-radius: var(--radius-vx-panel);
-  color: var(--color-vx-text);
+  color: #141413;
   box-shadow:
-    0 10px 28px -12px rgba(2, 6, 18, 0.72),
-    inset 0 1px 0 rgba(232, 238, 247, 0.04);
+    0 10px 28px -16px rgba(20, 20, 19, 0.1),
+    0 1px 2px rgba(20, 20, 19, 0.04);
 }
 
 .vx-glass-lens {
-  background: rgba(17, 26, 46, 0.78);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(20, 20, 19, 0.12);
   border-radius: var(--radius-vx-panel);
-  color: var(--color-vx-text);
+  color: #141413;
   box-shadow:
-    0 14px 34px -14px rgba(2, 6, 18, 0.78),
-    inset 0 1px 0 rgba(232, 238, 247, 0.06);
+    0 12px 30px -14px rgba(20, 20, 19, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   .vx-glass-lens {
-    background: var(--color-vx-overlay);
+    background: #ffffff;
   }
 }
 
 .vx-titanium-metal {
-  background: linear-gradient(135deg, #172136 0%, #0E1627 48%, #162035 100%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3ee 100%);
+  border: 1px solid rgba(20, 20, 19, 0.12);
   border-radius: var(--radius-vx-control);
-  color: var(--color-vx-text);
+  color: #141413;
   box-shadow:
-    inset 0 1px 0 rgba(232, 238, 247, 0.08),
-    inset 0 -1px 0 rgba(5, 8, 15, 0.5),
-    0 2px 6px -2px rgba(2, 6, 18, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px -2px rgba(20, 20, 19, 0.08);
 }
 
 .vx-casefile-sheet {
-  background: linear-gradient(180deg, #F1F4F8 0%, var(--color-vx-casefile) 100%);
-  border: 1px solid rgba(16, 24, 40, 0.14);
+  background: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+  border: 1px solid rgba(20, 20, 19, 0.14);
   border-radius: var(--radius-vx-casefile);
-  color: var(--color-vx-ink);
+  color: #141413;
   box-shadow:
-    0 12px 32px -12px rgba(2, 6, 18, 0.65),
-    0 1px 2px rgba(16, 24, 40, 0.08);
+    0 12px 32px -14px rgba(20, 20, 19, 0.12),
+    0 1px 2px rgba(20, 20, 19, 0.06);
 }
 
 /* 7-Script Indic Typography & Legibility Guard */
@@ -164,27 +163,27 @@
 }
 
 .hud-card {
-  background: #0B1120;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  color: #E8EEF7;
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+  color: #141413;
 }
 
 .hud-card-elevated {
-  background: #111A2E;
-  border: 1px solid rgba(125, 178, 255, 0.28);
-  color: #E8EEF7;
+  background: #faf9f6;
+  border: 1px solid rgba(29, 95, 191, 0.28);
+  color: #141413;
 }
 
 .hud-input {
-  background: #05080F;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #E8EEF7;
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.16);
+  color: #141413;
 }
 
 .hud-input:focus {
-  border-color: #7DB2FF;
+  border-color: #1D5FBF;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(125, 178, 255, 0.16);
+  box-shadow: 0 0 0 2px rgba(29, 95, 191, 0.14);
 }
 
 @keyframes scan-sweep {
@@ -203,19 +202,19 @@
 @keyframes vx-score-pulse {
   0% {
     transform: scale(1);
-    color: var(--vx-pulse-ink, #101828);
+    color: var(--vx-pulse-ink, #141413);
   }
   35% {
     transform: scale(1.12);
-    color: var(--vx-pulse-ink, #101828);
+    color: var(--vx-pulse-ink, #141413);
   }
   70% {
     transform: scale(0.98);
-    color: var(--vx-pulse-ink, #101828);
+    color: var(--vx-pulse-ink, #141413);
   }
   100% {
     transform: scale(1);
-    color: #101828;
+    color: #141413;
   }
 }
 
@@ -230,7 +229,7 @@
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
-    border-color: rgba(16, 24, 40, 0.12);
+    border-color: rgba(20, 20, 19, 0.12);
   }
 }
 
@@ -256,7 +255,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #141413 !important;
   }
   .no-print {
     display: none !important;
@@ -264,11 +263,499 @@
   .print-only-sheet {
     position: static !important;
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #141413 !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     max-width: 100% !important;
+  }
+}
+
+/* Frosted Specular Glass Pill Surface (Light Editorial) */
+.vx-glass-pill {
+  position: relative;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px -12px rgba(20, 20, 19, 0.14);
+  transition:
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vx-glass-pill:hover {
+  border-color: rgba(29, 95, 191, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px -12px rgba(29, 95, 191, 0.22);
+}
+
+.vx-glass-pill-dark {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  color: #141413;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px -12px rgba(20, 20, 19, 0.14);
+}
+
+.vx-glass-pill-dark:hover {
+  background: #ffffff;
+  border-color: rgba(29, 95, 191, 0.45);
+  color: #1D5FBF;
+}
+
+.vx-glass-pill-light {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(20, 20, 19, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 18px -10px rgba(20, 20, 19, 0.14);
+}
+
+/* Faint Architectural Grid Background Mask */
+.vx-grid-mask {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 19, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 82% 72% at 50% 52%, #000 28%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 52%, #000 28%, transparent 88%);
+}
+
+/* Breathing Soft Warm Glow */
+@keyframes vx-aurora-breathe {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -10px, 0) scale(1.06);
+  }
+}
+
+.vx-aurora-glow {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 50%,
+    rgba(29, 95, 191, 0.08) 0%,
+    rgba(20, 20, 19, 0.03) 45%,
+    rgba(250, 249, 246, 0) 78%
+  );
+  filter: blur(44px);
+  animation: vx-aurora-breathe 9s ease-in-out infinite;
+}
+
+/* Marquee Strip */
+@keyframes vx-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vx-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vx-marquee-scroll 34s linear infinite;
+}
+
+.vx-marquee-container:hover .vx-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Editorial Hero & Tool Suite Motion Choreography */
+@keyframes fadeUpBlur {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes vx-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slowPanGrid {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 48px 48px;
+  }
+}
+
+@keyframes floatCue {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+.vx-fade-up-blur {
+  opacity: 0;
+  animation: fadeUpBlur 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vx-status-entrance {
+  opacity: 0;
+  animation: vx-status-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vx-slow-pan-grid {
+  animation: slowPanGrid 20s linear infinite;
+}
+
+.vx-float-cue {
+  animation: floatCue 2.2s ease-in-out infinite;
+}
+
+.vx-float-cue:hover,
+.vx-float-cue:focus-visible {
+  animation-play-state: paused;
+}
+
+.vx-card-scan-sweep::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(20, 20, 19, 0.28) 28%,
+    rgba(15, 107, 69, 0.65) 50%,
+    rgba(20, 20, 19, 0.28) 72%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+  z-index: 2;
+}
+
+.vx-card-scan-sweep:hover::before,
+.vx-card-scan-sweep:focus-within::before {
+  animation: scanSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes vxFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: vxFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vxLetterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(115%) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes vxRedactionSlide {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-108%);
+  }
+}
+
+@keyframes vxLineRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vx-letter-reveal {
+  opacity: 0;
+  transform: translateY(115%) rotate(4deg);
+  animation: vxLetterReveal 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.vx-redaction-bar {
+  position: absolute;
+  inset: 0;
+  background-color: #141413;
+  transform: translateY(0%);
+  animation: vxRedactionSlide 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.vx-line-rise {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: vxLineRise 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.vx-reveal-instant .vx-letter-reveal,
+.vx-reveal-instant .vx-line-rise,
+.vx-reveal-instant .vx-fade-up-blur,
+.vx-reveal-instant .vx-status-entrance {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.vx-reveal-instant .vx-redaction-bar {
+  animation: none !important;
+  transform: translateY(-110%) !important;
+  opacity: 0 !important;
+}
+
+.vx-reveal-instant .vx-scan-line,
+.vx-reveal-instant .vx-scan-invert {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* Phase 19: Decorative Orbit, Wordmark Scan-Line & Clip-Path Invert, Tap Ripple */
+.vx-orbit-spin {
+  --orbit-r: 150px;
+  animation: vxOrbitSpin 24s linear infinite;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .vx-orbit-spin {
+    --orbit-r: 220px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vx-orbit-spin {
+    --orbit-r: 270px;
+  }
+}
+
+@keyframes vxOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vxScanLineSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(0px);
+  }
+  8% {
+    opacity: 0.9;
+    transform: translateX(calc(var(--wordmark-w, 520px) * 0.08));
+  }
+  92% {
+    opacity: 0.9;
+    transform: translateX(var(--wordmark-w, 520px));
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--wordmark-w, 520px));
+  }
+}
+
+@keyframes vxScanInvertBand {
+  0% {
+    opacity: 0;
+    clip-path: inset(12% 100% 23% 0%);
+  }
+  8% {
+    opacity: 1;
+    clip-path: inset(12% 92% 23% 0%);
+  }
+  92% {
+    opacity: 1;
+    clip-path: inset(12% 0% 23% 92%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(12% 0% 23% 100%);
+  }
+}
+
+.vx-scan-line {
+  position: absolute;
+  top: 12%;
+  bottom: 23%;
+  left: 0;
+  width: 2px;
+  background-color: #141413;
+  opacity: 0;
+  pointer-events: none;
+  animation: vxScanLineSweep 900ms linear forwards;
+  will-change: transform, opacity;
+}
+
+.vx-scan-invert {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #141413;
+  color: #faf9f6;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(12% 100% 23% 0%);
+  animation: vxScanInvertBand 900ms linear forwards;
+  will-change: clip-path, opacity;
+}
+
+@keyframes vxTapRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.38;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.vx-tap-ripple {
+  animation: vxTapRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Wordmark View Transitions API morph */
+[data-morph-view="landing"] .vx-hero-wordmark {
+  view-transition-name: veridex-wordmark;
+}
+
+[data-morph-view="workspace"] .vx-nav-wordmark {
+  view-transition-name: veridex-wordmark;
+}
+
+html[data-vt-active="true"] .vx-morph-stage {
+  transition: none !important;
+}
+
+::view-transition-group(veridex-wordmark) {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(veridex-wordmark),
+::view-transition-new(veridex-wordmark) {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vx-hero-spotlight {
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(20, 20, 19, 0.055),
+    transparent 70%
+  );
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-aurora-glow,
+  .vx-marquee-track,
+  .vx-slow-pan-grid,
+  .vx-float-cue,
+  .vx-orbit-spin {
+    animation: none !important;
+    transform: none !important;
+  }
+  .vx-fade-up-blur,
+  .vx-status-entrance,
+  .animate-fadeIn,
+  .vx-letter-reveal,
+  .vx-line-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .vx-redaction-bar,
+  .vx-scan-line,
+  .vx-scan-invert,
+  .vx-tap-ripple {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .vx-morph-stage {
+    transition: none !important;
+  }
+  .vx-hero-spotlight {
+    opacity: 0 !important;
+  }
+  .vx-card-scan-sweep:hover::before,
+  .vx-card-scan-sweep:focus-within::before {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 

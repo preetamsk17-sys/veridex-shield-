@@ -472,7 +472,7 @@ export const VerdictCaseFileCard: React.FC<VerdictCaseFileCardProps> = ({
       )}
 
       {/* One-Tap Citizen Actions Strip */}
-      <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 border-t border-[rgba(16,24,40,0.14)] pt-3.5">
+      <div className="flex flex-wrap items-center gap-2 border-t border-[rgba(16,24,40,0.14)] pt-3.5">
         <button
           type="button"
           onClick={onReadAloud}
@@ -526,7 +526,7 @@ export const VerdictCaseFileCard: React.FC<VerdictCaseFileCardProps> = ({
         <button
           type="button"
           onClick={onNewCheck}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[rgba(16,24,40,0.2)] bg-transparent px-3 py-2 text-xs font-semibold text-[#101828] hover:border-[#1D5FBF] hover:text-[#1D5FBF] hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] transition-colors whitespace-nowrap lg:ml-auto"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[rgba(16,24,40,0.2)] bg-transparent px-3 py-2 text-xs font-semibold text-[#101828] hover:border-[#1D5FBF] hover:text-[#1D5FBF] hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] transition-colors whitespace-nowrap"
         >
           <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>New Check</span>

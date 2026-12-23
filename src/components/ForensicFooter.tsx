@@ -406,25 +406,25 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
     : null;
 
   const linkCls =
-    'inline-flex items-center gap-1.5 min-h-[36px] text-left text-xs text-[#8A94A6] hover:text-[#7DB2FF] transition-colors cursor-pointer';
+    'inline-flex items-center gap-1.5 min-h-[36px] text-left text-xs text-[#141413]/70 hover:text-[#1D5FBF] transition-colors cursor-pointer';
 
   return (
     <>
       <footer
         data-testid="forensic-footer"
-        className="no-print border-t border-[rgba(148,163,184,0.16)] bg-[#05080F] text-[#E8EEF7]"
+        className="no-print border-t border-[#141413]/12 bg-[#faf9f6] text-[#141413]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-24 md:pb-10 md:pr-44 space-y-7">
-          {/* Top Examination Bench Status Strip */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[rgba(148,163,184,0.16)]">
+          {/* Top Editorial Status Strip */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#141413]/12">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#0B1120] border border-[rgba(125,178,255,0.35)] flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-white border border-[#141413]/15 flex items-center justify-center shrink-0">
+                <Shield className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
               </div>
-              <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[#F8FAFC]">
+              <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[#141413]">
                 {t('footer.brandBanner')}
               </span>
-              <span className="rounded-md border border-[rgba(125,178,255,0.35)] bg-[#0B1120] px-2 py-0.5 font-mono text-[10px] font-bold text-[#7DB2FF]">
+              <span className="rounded-md border border-[#1D5FBF]/25 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#1D5FBF]">
                 v0.2
               </span>
             </div>
@@ -434,13 +434,13 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
                 data-testid="footer-engine-pill"
                 className={`rounded-md border px-2.5 py-1 font-semibold ${
                   enginesOnline
-                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
-                    : 'border-[rgba(125,178,255,0.35)] bg-[#0B1120] text-[#7DB2FF]'
+                    ? 'border-[#0F6B45]/30 bg-emerald-50 text-[#0F6B45]'
+                    : 'border-[#1D5FBF]/30 bg-white text-[#1D5FBF]'
                 }`}
               >
                 {enginesOnline ? t('footer.engineOnline') : t('footer.engineStandby')}
               </span>
-              <span className="rounded-md border border-[rgba(148,163,184,0.18)] bg-[#0B1120] px-2.5 py-1 text-[#8A94A6]">
+              <span className="rounded-md border border-[#141413]/12 bg-white px-2.5 py-1 text-[#141413]/70">
                 {t('footer.ephemeralPipeline')}
               </span>
             </div>
@@ -450,7 +450,7 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
             {/* Column 1: Platform Modules */}
             <div className="space-y-2.5">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8EEF7]">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141413]">
                 {t('footer.colPlatform')}
               </h3>
               <ul className="space-y-1">
@@ -489,13 +489,13 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
 
             {/* Column 2: National Helplines & Methodology */}
             <div className="space-y-2.5">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8EEF7]">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141413]">
                 {t('footer.colMethodology')}
               </h3>
               <ul className="space-y-1">
                 <li>
                   <a href="tel:1930" className={linkCls}>
-                    <PhoneCall className="w-3.5 h-3.5 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+                    <PhoneCall className="w-3.5 h-3.5 text-[#1D5FBF] shrink-0" aria-hidden="true" />
                     <span>National Cyber Helpline: 1930</span>
                   </a>
                 </li>
@@ -553,7 +553,7 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
 
             {/* Column 3: Legal, Governance & Contact */}
             <div className="space-y-2.5">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8EEF7]">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141413]">
                 {t('footer.colKnowledge')}
               </h3>
               <ul className="space-y-1">
@@ -623,37 +623,37 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
           {/* Official Entity Verification Bar (MSME Udyam & Startup India BHASKAR) */}
           <div
             data-testid="footer-entity-verification"
-            className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
+            className="rounded-xl border border-[#141413]/12 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
           >
             <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-              <Award className="w-4 h-4 text-[#7DB2FF] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-              <span className="font-mono text-[11px] sm:text-xs font-semibold text-[#E8EEF7] tracking-wide break-words">
+              <Award className="w-4 h-4 text-[#1D5FBF] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+              <span className="font-mono text-[11px] sm:text-xs font-semibold text-[#141413] tracking-wide break-words">
                 {ENTITY_VERIFICATION_LINE}
               </span>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8A94A6] shrink-0">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#141413]/60 shrink-0">
               VERIFIED INDIAN ENTITY
             </span>
           </div>
 
           {/* Helplines & Creator Attribution */}
-          <div className="border-t border-[rgba(148,163,184,0.14)] pt-4 space-y-2 text-xs text-[#8A94A6]">
+          <div className="border-t border-[#141413]/10 pt-4 space-y-2 text-xs text-[#141413]/70">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                {t('footer.helpline')} <strong className="font-mono text-[#F8FAFC]">1930</strong> ·{' '}
-                {t('footer.teleManas')} <strong className="font-mono text-[#F8FAFC]">14416</strong>
+                {t('footer.helpline')} <strong className="font-mono text-[#141413]">1930</strong> ·{' '}
+                {t('footer.teleManas')} <strong className="font-mono text-[#141413]">14416</strong>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>{t('footer.keepOriginals')}</span>
-                <span className="text-slate-600" aria-hidden="true">
+                <span className="text-[#141413]/30" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-semibold text-[#E8EEF7]">{t('footer.builtBy')}</span>
+                <span className="font-semibold text-[#141413]">{t('footer.builtBy')}</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-[#8A94A6] leading-relaxed">
-              <span className="font-semibold text-[#E8EEF7]">{t('footer.aboutTitle')}</span>{' '}
+            <p className="text-[11px] text-[#141413]/68 leading-relaxed">
+              <span className="font-semibold text-[#141413]">{t('footer.aboutTitle')}</span>{' '}
               {t('footer.aboutBody')}
             </p>
           </div>
@@ -670,25 +670,25 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#05080F]/85 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#141413]/45 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
         >
-          <div className="w-full max-w-2xl rounded-2xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] shadow-2xl overflow-hidden my-auto">
-            <div className="flex items-start justify-between gap-4 border-b border-[rgba(148,163,184,0.16)] bg-[#05080F] px-5 sm:px-6 py-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-[#141413]/15 bg-[#faf9f6] shadow-2xl overflow-hidden my-auto text-[#141413]">
+            <div className="flex items-start justify-between gap-4 border-b border-[#141413]/12 bg-white px-5 sm:px-6 py-4">
               <div className="space-y-1 min-w-0">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#7DB2FF]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#1D5FBF]">
                   <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{modalContent.badge}</span>
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-[#F8FAFC]">
+                <h2 className="text-base sm:text-lg font-bold text-[#141413]">
                   {modalContent.title}
                 </h2>
-                <p className="text-xs text-[#8A94A6] leading-relaxed">{modalContent.subtitle}</p>
+                <p className="text-xs text-[#141413]/68 leading-relaxed">{modalContent.subtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Close legal modal"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-white shrink-0 transition-colors"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#141413]/15 bg-[#faf9f6] text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -697,17 +697,17 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
             <div className="max-h-[66vh] overflow-y-auto p-5 sm:p-6 space-y-5">
               {modalContent.sections.map((sec, idx) => (
                 <section key={idx} className="space-y-2.5">
-                  <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E8EEF7]">
+                  <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#141413]">
                     {sec.heading}
                   </h3>
                   <ul className="space-y-2">
                     {sec.bullets.map((b, bIdx) => (
                       <li
                         key={bIdx}
-                        className="flex items-start gap-2.5 rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#05080F] px-3.5 py-2.5 text-xs text-[#E8EEF7]/90 leading-relaxed"
+                        className="flex items-start gap-2.5 rounded-xl border border-[#141413]/12 bg-white px-3.5 py-2.5 text-xs text-[#141413]/85 leading-relaxed"
                       >
                         <CheckCircle2
-                          className="w-3.5 h-3.5 text-[#7DB2FF] mt-0.5 shrink-0"
+                          className="w-3.5 h-3.5 text-[#1D5FBF] mt-0.5 shrink-0"
                           aria-hidden="true"
                         />
                         <span className="break-words">{b}</span>
@@ -721,14 +721,14 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <a
                     href={buildDataDeletionMailto(null)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgba(125,178,255,0.4)] bg-[#111A2E] px-4 py-2 text-xs font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#1D5FBF]/35 bg-white px-4 py-2 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/8 transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Email {PRIVACY_CONTACT_EMAIL}</span>
                   </a>
                   <a
                     href="tel:1930"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#961028] transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-white hover:bg-[#961028] transition-colors"
                   >
                     <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Call 1930 Helpline</span>
@@ -744,7 +744,7 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
                       closeModal();
                       onNavigateTab('privacy');
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgba(125,178,255,0.45)] bg-[#111A2E] px-4 py-2 text-xs font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#1D5FBF]/35 bg-white px-4 py-2 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/8 transition-colors"
                   >
                     <span>Open Full Privacy Policy Page (/privacy)</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -753,13 +753,13 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(148,163,184,0.16)] bg-[#05080F] px-5 sm:px-6 py-3 text-[11px] text-[#8A94A6]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141413]/12 bg-white px-5 sm:px-6 py-3 text-[11px] text-[#141413]/65">
               <span className="font-mono break-words">{ENTITY_VERIFICATION_LINE}</span>
               <button
                 type="button"
                 data-testid="footer-legal-modal-close"
                 onClick={closeModal}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors shrink-0"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#141413] px-4 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#2a2a28] transition-colors shrink-0"
               >
                 Close
               </button>

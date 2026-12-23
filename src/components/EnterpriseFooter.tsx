@@ -21,21 +21,21 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
   const { t } = useLanguage();
 
   const linkCls =
-    'text-left text-xs text-slate-400 hover:text-[#00F0FF] transition-colors cursor-pointer';
+    'text-left text-xs text-[#141413]/65 hover:text-[#1D5FBF] transition-colors cursor-pointer';
 
   return (
-    <footer className="no-print border-t border-white/10 bg-[#040711] text-slate-300">
+    <footer className="no-print border-t border-[#141413]/12 bg-[#faf9f6] text-[#141413]/80">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-24 sm:pb-10 sm:pr-44 space-y-8">
         {/* Top Command Status Strip */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#141413]/12">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#00F0FF]/12 border border-[#00F0FF]/40 flex items-center justify-center shrink-0">
-              <Shield className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+            <div className="w-8 h-8 rounded-lg bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
             </div>
-            <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-white">
+            <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[#141413]">
               {t('footer.brandBanner')}
             </span>
-            <span className="rounded-md border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#00F0FF]">
+            <span className="rounded-md border border-[#1D5FBF]/25 bg-[#1D5FBF]/8 px-2 py-0.5 font-mono text-[10px] font-bold text-[#1D5FBF]">
               v0.2
             </span>
           </div>
@@ -44,13 +44,13 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
             <span
               className={`rounded-md border px-2.5 py-1 font-semibold ${
                 enginesOnline
-                  ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
-                  : 'border-[#00F0FF]/35 bg-[#00F0FF]/10 text-[#00F0FF]'
+                  ? 'border-[#0F6B45]/30 bg-[#0F6B45]/8 text-[#0F6B45]'
+                  : 'border-[#1D5FBF]/30 bg-[#1D5FBF]/8 text-[#1D5FBF]'
               }`}
             >
               {enginesOnline ? t('footer.engineOnline') : t('footer.engineStandby')}
             </span>
-            <span className="rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 text-slate-300">
+            <span className="rounded-md border border-[#141413]/12 bg-white px-2.5 py-1 text-[#141413]/75">
               {t('footer.ephemeralPipeline')}
             </span>
           </div>
@@ -60,7 +60,7 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {/* Column 1: Platform */}
           <div className="space-y-3">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#141413]">
               {t('footer.colPlatform')}
             </h3>
             <ul className="space-y-2">
@@ -94,7 +94,7 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
 
           {/* Column 2: Methodology */}
           <div className="space-y-3">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#141413]">
               {t('footer.colMethodology')}
             </h3>
             <ul className="space-y-2">
@@ -139,7 +139,7 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
 
           {/* Column 3: Knowledge & Legal */}
           <div className="space-y-3">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#141413]">
               {t('footer.colKnowledge')}
             </h3>
             <ul className="space-y-2">
@@ -187,21 +187,21 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
         </div>
 
         {/* Helplines & Creator Attribution */}
-        <div className="border-t border-white/10 pt-5 space-y-2 text-xs text-slate-400">
+        <div className="border-t border-[#141413]/12 pt-5 space-y-2 text-xs text-[#141413]/65">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
-              {t('footer.helpline')} <strong className="text-white">1930</strong> ·{' '}
-              {t('footer.teleManas')} <strong className="text-white">14416</strong>
+              {t('footer.helpline')} <strong className="text-[#141413]">1930</strong> ·{' '}
+              {t('footer.teleManas')} <strong className="text-[#141413]">14416</strong>
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{t('footer.keepOriginals')}</span>
-              <span className="text-slate-600" aria-hidden="true">·</span>
-              <span className="font-semibold text-slate-200">{t('footer.builtBy')}</span>
+              <span className="text-[#141413]/30" aria-hidden="true">·</span>
+              <span className="font-semibold text-[#141413]">{t('footer.builtBy')}</span>
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-400 leading-relaxed">
-            <span className="font-semibold text-slate-200">{t('footer.aboutTitle')}</span>{' '}
+          <p className="text-[11px] text-[#141413]/65 leading-relaxed">
+            <span className="font-semibold text-[#141413]">{t('footer.aboutTitle')}</span>{' '}
             {t('footer.aboutBody')}
           </p>
         </div>

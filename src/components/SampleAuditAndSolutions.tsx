@@ -134,30 +134,30 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
         <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold tracking-wider">
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-[rgba(125,178,255,0.35)] bg-[rgba(125,178,255,0.12)] px-2 py-0.5 text-[#7DB2FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#1D5FBF]/25 bg-[#1D5FBF]/8 px-2 py-0.5 text-[#1D5FBF]">
                 <FileCheck2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>INTERACTIVE SAMPLE CASE</span>
               </span>
-              <span className="text-[#8A94A6] tabular-nums">{sampleCase.ledgerId}</span>
-              <span className="text-[#8A94A6]" aria-hidden="true">
+              <span className="text-[#141413] tabular-nums">{sampleCase.ledgerId}</span>
+              <span className="text-[#141413]/40" aria-hidden="true">
                 ·
               </span>
-              <span className="text-[#9AA6B8]">Reference Demo Only (Not a Live Scan)</span>
+              <span className="text-[#141413]/65">Reference Demo Only (Not a Live Scan)</span>
             </div>
 
-            <h2 className="text-base sm:text-lg font-bold text-[#F1F5F9]">{t('sample.title')}</h2>
-            <p className="text-xs sm:text-sm text-[#9AA6B8] leading-relaxed max-w-2xl">
+            <h2 className="text-base sm:text-lg font-bold text-[#141413]">{t('sample.title')}</h2>
+            <p className="text-xs sm:text-sm text-[#141413]/70 leading-relaxed max-w-2xl">
               {t('sample.subtitle')}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] text-[#9AA6B8]">
-              <span className="rounded-sm border border-[rgba(148,163,184,0.18)] bg-[#05080F]/70 px-2 py-0.5 text-[#F1F5F9] tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] text-[#141413]/70">
+              <span className="rounded-sm border border-[#141413]/15 bg-[#faf9f6] px-2 py-0.5 text-[#141413] tabular-nums">
                 Score {sampleCase.analysis.breakdown.totalScore}/100
               </span>
-              <span className="rounded-sm border border-[rgba(148,163,184,0.18)] bg-[#05080F]/70 px-2 py-0.5">
+              <span className="rounded-sm border border-[#141413]/15 bg-[#faf9f6] px-2 py-0.5">
                 {sampleCase.fileName}
               </span>
-              <span className="rounded-sm border border-[rgba(148,163,184,0.18)] bg-[#05080F]/70 px-2 py-0.5">
+              <span className="rounded-sm border border-[#141413]/15 bg-[#faf9f6] px-2 py-0.5">
                 {sampleCase.channelLabel}
               </span>
             </div>
@@ -171,7 +171,7 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
               onClick={handleOpenModal}
               aria-haspopup="dialog"
               aria-expanded={isOpen}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#7DB2FF] px-4 py-2.5 text-xs font-bold text-[#05080F] hover:bg-[#9AC4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DB2FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#141413] px-4 py-2.5 text-xs font-bold text-[#faf9f6] hover:bg-[#1D5FBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6] transition-colors"
             >
               <FileCheck2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Inspect Interactive Sample Dossier</span>
@@ -181,9 +181,9 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
               type="button"
               data-testid="sample-run-live-btn"
               onClick={() => onRunLiveSample(sampleCase.sampleInputText, sampleCase.fileName)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[rgba(148,163,184,0.28)] bg-[#05080F]/75 px-4 py-2.5 text-xs font-semibold text-[#F1F5F9] hover:border-[#7DB2FF] hover:text-[#7DB2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DB2FF] transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#141413]/20 bg-[#faf9f6] px-4 py-2.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] transition-colors"
             >
-              <Play className="w-3.5 h-3.5 text-[#7DB2FF]" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#1D5FBF]" aria-hidden="true" />
               <span>{t('sample.runLiveCta')}</span>
             </button>
           </div>
@@ -197,27 +197,27 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
-          className={`fixed inset-0 ${printOpen ? 'z-40' : 'z-[60]'} flex items-stretch md:items-center justify-center md:p-6 bg-[#05080F]/85 backdrop-blur-xs`}
+          className={`fixed inset-0 ${printOpen ? 'z-40' : 'z-[60]'} flex items-stretch md:items-center justify-center md:p-6 bg-[#141413]/35 backdrop-blur-xs`}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="sample-dossier-modal-title"
             data-testid="sample-dossier-dialog"
-            className="w-screen h-[100dvh] md:w-full md:h-auto md:max-w-3xl md:max-h-[88vh] flex flex-col bg-[#0B1120] border-0 md:border md:border-[rgba(148,163,184,0.28)] md:rounded-sm shadow-2xl overflow-hidden"
+            className="w-screen h-[100dvh] md:w-full md:h-auto md:max-w-3xl md:max-h-[88vh] flex flex-col bg-[#faf9f6] border-0 md:border md:border-[#141413]/15 md:rounded-xl shadow-2xl overflow-hidden"
           >
             {/* Sticky Modal Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[rgba(148,163,184,0.18)] bg-[#05080F] px-4 sm:px-5 py-3 shrink-0">
+            <div className="flex items-center justify-between gap-3 border-b border-[#141413]/12 bg-white px-4 sm:px-5 py-3 shrink-0">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold tracking-wider">
-                  <span className="rounded-sm bg-[#7DB2FF]/15 border border-[#7DB2FF]/40 px-2 py-0.5 text-[#7DB2FF] whitespace-nowrap">
+                  <span className="rounded-sm bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 px-2 py-0.5 text-[#1D5FBF] whitespace-nowrap">
                     SAMPLE DOSSIER · NOT A LIVE SCAN
                   </span>
-                  <span className="text-[#9AA6B8] tabular-nums">{sampleCase.ledgerId}</span>
+                  <span className="text-[#141413]/65 tabular-nums">{sampleCase.ledgerId}</span>
                 </div>
                 <h2
                   id="sample-dossier-modal-title"
-                  className="text-sm sm:text-base font-bold text-[#F1F5F9] truncate mt-1"
+                  className="text-sm sm:text-base font-bold text-[#141413] truncate mt-1"
                 >
                   {t('sample.title')}
                 </h2>
@@ -229,14 +229,14 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
                 data-testid="sample-dossier-close-btn"
                 onClick={handleCloseModal}
                 aria-label="Close Interactive Sample Dossier"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border border-[rgba(148,163,184,0.26)] bg-[#0B1120] text-[#E2E8F0] hover:border-[#7DB2FF] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DB2FF] shrink-0"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border border-[#141413]/15 bg-[#faf9f6] text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Scrollable Light Case File Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 bg-[#05080F]">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 bg-[#faf9f6]">
               <article className="vx-casefile-sheet p-4 sm:p-6 space-y-5">
                 {/* Explicit Sample Banner + Ledger Header */}
                 <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[rgba(16,24,40,0.14)] pb-3.5">
@@ -422,35 +422,35 @@ export const SampleAuditAndSolutions: React.FC<SampleAuditAndSolutionsProps> = (
       {/* Clean 3-Column "Who Veridex Protects" Strip */}
       <section aria-label={t('protects.heading')} className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#9AA6B8] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#141413]/70 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
             <span>{t('protects.heading')}</span>
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <article className="vx-bench-panel rounded-lg p-5 space-y-2.5">
-            <div className="w-9 h-9 rounded-sm bg-[#7DB2FF]/10 border border-[#7DB2FF]/25 flex items-center justify-center">
-              <Users className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-sm bg-[#1D5FBF]/10 border border-[#1D5FBF]/20 flex items-center justify-center">
+              <Users className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-[#F1F5F9]">{t('protects.citizensTitle')}</h3>
-            <p className="text-xs text-[#9AA6B8] leading-relaxed">{t('protects.citizensDesc')}</p>
+            <h3 className="text-sm font-bold text-[#141413]">{t('protects.citizensTitle')}</h3>
+            <p className="text-xs text-[#141413]/70 leading-relaxed">{t('protects.citizensDesc')}</p>
           </article>
 
           <article className="vx-bench-panel rounded-lg p-5 space-y-2.5">
-            <div className="w-9 h-9 rounded-sm bg-[#7DB2FF]/10 border border-[#7DB2FF]/25 flex items-center justify-center">
-              <Newspaper className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-sm bg-[#1D5FBF]/10 border border-[#1D5FBF]/20 flex items-center justify-center">
+              <Newspaper className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-[#F1F5F9]">{t('protects.journalistsTitle')}</h3>
-            <p className="text-xs text-[#9AA6B8] leading-relaxed">{t('protects.journalistsDesc')}</p>
+            <h3 className="text-sm font-bold text-[#141413]">{t('protects.journalistsTitle')}</h3>
+            <p className="text-xs text-[#141413]/70 leading-relaxed">{t('protects.journalistsDesc')}</p>
           </article>
 
           <article className="vx-bench-panel rounded-lg p-5 space-y-2.5">
-            <div className="w-9 h-9 rounded-sm bg-[#7DB2FF]/10 border border-[#7DB2FF]/25 flex items-center justify-center">
-              <Briefcase className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-sm bg-[#1D5FBF]/10 border border-[#1D5FBF]/20 flex items-center justify-center">
+              <Briefcase className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-[#F1F5F9]">{t('protects.legalTitle')}</h3>
-            <p className="text-xs text-[#9AA6B8] leading-relaxed">{t('protects.legalDesc')}</p>
+            <h3 className="text-sm font-bold text-[#141413]">{t('protects.legalTitle')}</h3>
+            <p className="text-xs text-[#141413]/70 leading-relaxed">{t('protects.legalDesc')}</p>
           </article>
         </div>
       </section>

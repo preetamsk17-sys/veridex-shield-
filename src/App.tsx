@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useViewMorph } from './hooks/useViewMorph';
 import {
   ArrowRight,
   ExternalLink,
@@ -72,6 +73,7 @@ import { MobileNavBar } from './components/MobileNavBar';
 import { PrivacyPolicyView } from './components/PrivacyPolicyView';
 import { DeleteAccountModal } from './components/DeleteAccountModal';
 import { ForensicFooter } from './components/ForensicFooter';
+import Hero from './components/Hero';
 import { VerifiableLedgerView } from './components/VerifiableLedgerView';
 import { RecoveryV2 } from './v2/RecoveryV2';
 import { getRecoveryLocalePack } from './v2/recoveryContent';
@@ -120,6 +122,30 @@ export default function App() {
   const [linkKillerStep, setLinkKillerStep] = useState<1 | 2 | 3>(1);
   const [panicOpen, setPanicOpen] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const landingStageRef = useRef<HTMLElement | null>(null);
+  const skipNextHeadingFocusRef = useRef(false);
+  const forceWorkspaceOnInit =
+    typeof window !== 'undefined' &&
+    (isPrivacyPath(window.location.pathname) ||
+      isVerifyRoutePath(window.location.pathname));
+
+  const handleReturnLandingReset = useCallback(() => {
+    setActiveTab('analyzer');
+  }, []);
+
+  const {
+    workspaceOpen,
+    revealKey,
+    prefersReducedMotion,
+    openWorkspace,
+    returnToLanding,
+  } = useViewMorph({
+    forceWorkspaceOnInit,
+    disabled: panicOpen || deleteAccountOpen,
+    landingRef: landingStageRef,
+    onReturnLanding: handleReturnLandingReset,
+  });
+
   const [accountDeletedNotice, setAccountDeletedNotice] = useState(false);
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -213,6 +239,7 @@ export default function App() {
     if (tab === 'verify' && options?.ledgerId) {
       setVerifyLedgerId(normalizeLedgerId(options.ledgerId));
     }
+    openWorkspace({ source: 'handoff' });
     setActiveTab(tab);
     if (tab !== 'recovery') {
       trackPageView(tab);
@@ -239,7 +266,14 @@ export default function App() {
         window.history.pushState({ tab }, '', '/');
       }
     }
-  }, [verifyLedgerId]);
+  }, [verifyLedgerId, openWorkspace]);
+
+  const scrollToWorkspace = useCallback((targetId = 'tool-workspace') => {
+    setTimeout(() => {
+      const target = document.getElementById(targetId);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }, []);
 
   const handleOpenSampleAudit = useCallback(() => {
     navigateTab('analyzer');
@@ -248,6 +282,178 @@ export default function App() {
       sampleSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
   }, [navigateTab]);
+
+  const focusWorkspaceHeading = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>(
+        '#tool-workspace h1, #tool-workspace [data-testid="workspace-heading"]'
+      );
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) {
+          heading.setAttribute('tabindex', '-1');
+        }
+        heading.focus({ preventScroll: true });
+      }
+    });
+  }, []);
+
+  const enterWorkspace = useCallback(() => {
+    openWorkspace({
+      source: 'button',
+      onAfterSwitch: focusWorkspaceHeading,
+    });
+  }, [openWorkspace, focusWorkspaceHeading]);
+
+  const returnToOverview = useCallback(() => {
+    returnToLanding({
+      source: 'button',
+      onAfterSwitch: () => {
+        window.requestAnimationFrame(() => {
+          landingStageRef.current?.focus({ preventScroll: true });
+        });
+      },
+    });
+  }, [returnToLanding]);
+
+  const handoffTextToExistingPasteHandler = useCallback(
+    (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      skipNextHeadingFocusRef.current = true;
+      setActiveTab('analyzer');
+      openWorkspace({
+        source: 'handoff',
+        onAfterSwitch: () => {
+          window.requestAnimationFrame(() => {
+            const textarea = document.getElementById('veridex-input');
+            if (!(textarea instanceof HTMLTextAreaElement)) {
+              setSharedInitialInput(trimmed);
+              return;
+            }
+            textarea.focus({ preventScroll: true });
+            textarea.setSelectionRange(0, textarea.value.length);
+            let dispatched = false;
+            try {
+              if (typeof DataTransfer !== 'undefined' && typeof ClipboardEvent !== 'undefined') {
+                const dt = new DataTransfer();
+                dt.setData('text/plain', trimmed);
+                const pasteEvent = new ClipboardEvent('paste', {
+                  bubbles: true,
+                  cancelable: true,
+                  clipboardData: dt,
+                });
+                textarea.dispatchEvent(pasteEvent);
+                dispatched = true;
+              }
+            } catch {
+              dispatched = false;
+            }
+            if (!dispatched) {
+              setSharedInitialInput(trimmed);
+              return;
+            }
+            const nativeSetter = Object.getOwnPropertyDescriptor(
+              window.HTMLTextAreaElement.prototype,
+              'value'
+            )?.set;
+            if (nativeSetter) {
+              nativeSetter.call(textarea, trimmed);
+              textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+              setSharedInitialInput(trimmed);
+            }
+          });
+        },
+      });
+    },
+    [openWorkspace]
+  );
+
+  const handoffFileToExistingDropHandler = useCallback(
+    (file: File) => {
+      skipNextHeadingFocusRef.current = true;
+      setActiveTab('analyzer');
+      openWorkspace({
+        source: 'handoff',
+        onAfterSwitch: () => {
+          window.requestAnimationFrame(() => {
+            const dropzone = document.querySelector<HTMLElement>(
+              '[data-testid="media-dropzone"]'
+            );
+            if (!dropzone) return;
+            try {
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              const dropEvent = new DragEvent('drop', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dt,
+              });
+              dropzone.dispatchEvent(dropEvent);
+            } catch {
+              focusWorkspaceHeading();
+            }
+          });
+        },
+      });
+    },
+    [openWorkspace, focusWorkspaceHeading]
+  );
+
+  const handlePasteOnLanding = useCallback(
+    (payload: { text?: string; file?: File }) => {
+      if (payload.file) {
+        handoffFileToExistingDropHandler(payload.file);
+      } else if (payload.text) {
+        handoffTextToExistingPasteHandler(payload.text);
+      }
+    },
+    [handoffFileToExistingDropHandler, handoffTextToExistingPasteHandler]
+  );
+
+  const handleSkipToScanner = useCallback(() => {
+    setActiveTab('analyzer');
+    openWorkspace({
+      source: 'button',
+      onAfterSwitch: () => {
+        focusWorkspaceHeading();
+      },
+    });
+  }, [openWorkspace, focusWorkspaceHeading]);
+
+  // Move focus to workspace heading whenever a gesture switches landing -> workspace
+  const prevWorkspaceOpenRef = useRef(workspaceOpen);
+  useEffect(() => {
+    if (workspaceOpen && !prevWorkspaceOpenRef.current) {
+      if (skipNextHeadingFocusRef.current) {
+        skipNextHeadingFocusRef.current = false;
+      } else {
+        focusWorkspaceHeading();
+      }
+    } else if (!workspaceOpen && prevWorkspaceOpenRef.current) {
+      window.requestAnimationFrame(() => {
+        landingStageRef.current?.focus({ preventScroll: true });
+      });
+    }
+    prevWorkspaceOpenRef.current = workspaceOpen;
+  }, [workspaceOpen, focusWorkspaceHeading]);
+
+  const handleHeroLaunchScanner = useCallback(
+    (initialInput?: string) => {
+      navigateTab('analyzer');
+      if (initialInput && initialInput.trim()) {
+        setSharedInitialInput(initialInput.trim());
+      }
+      setTimeout(() => {
+        const inputEl = document.getElementById('veridex-input');
+        if (inputEl instanceof HTMLTextAreaElement) {
+          inputEl.focus({ preventScroll: true });
+        }
+      }, 120);
+    },
+    [navigateTab]
+  );
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
@@ -797,246 +1003,360 @@ export default function App() {
     }
   };
 
+  const workspaceSegments: Array<{
+    id: 'analyzer' | 'matrix' | 'social' | 'history';
+    label: string;
+    testId: string;
+  }> = [
+    { id: 'analyzer', label: 'Media & Deepfake Scan', testId: 'segment-media-scan' },
+    { id: 'matrix', label: 'Link Killer', testId: 'segment-link-killer' },
+    { id: 'social', label: 'Social Shield', testId: 'segment-social-shield' },
+    { id: 'history', label: 'Case Dossiers', testId: 'segment-case-dossiers' },
+  ];
+
+  const isSegmentedTab =
+    activeTab === 'analyzer' ||
+    activeTab === 'matrix' ||
+    activeTab === 'social' ||
+    activeTab === 'history';
+
   return (
-    <div className="min-h-screen bg-[#05080F] text-[#E8EEF7] flex flex-col overflow-x-clip">
-      <div className="hidden md:contents">
-        <GlobalHeader
+    <div
+      data-morph-view={workspaceOpen ? 'workspace' : 'landing'}
+      className={`min-h-screen bg-[#faf9f6] text-[#141413] flex flex-col overflow-x-clip ${
+        !workspaceOpen ? 'h-screen overflow-hidden' : ''
+      }`}
+    >
+      {/* Opening VERIDEX Launch Screen (crossfades & scales out seamlessly on launch/scroll) */}
+      <Hero
+        active={!workspaceOpen}
+        revealKey={revealKey}
+        prefersReducedMotion={prefersReducedMotion}
+        stageRef={landingStageRef}
+        onLaunchWorkspace={enterWorkspace}
+        onSkipToScanner={handleSkipToScanner}
+        onOpenPanicMode={() => setPanicOpen(true)}
+        onPasteOnLanding={handlePasteOnLanding}
+        onDropFileOnLanding={handoffFileToExistingDropHandler}
+      />
+
+      {/* Active Single-Screen Forensic Workspace */}
+      <div
+        aria-hidden={!workspaceOpen}
+        className={`vx-morph-stage flex min-h-screen flex-col transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+          workspaceOpen
+            ? 'opacity-100 scale-100 pointer-events-auto'
+            : 'opacity-0 scale-[0.96] pointer-events-none'
+        }`}
+      >
+        <div className="hidden md:contents">
+          <GlobalHeader
+            activeTab={activeTab}
+            navigateTab={navigateTab}
+            isOnline={isOnline}
+            threatEngines={threatEngines}
+            enginesOpen={enginesOpen}
+            setEnginesOpen={setEnginesOpen}
+            enginesPopoverRef={enginesPopoverRef}
+            firebaseUser={firebaseUser}
+            onGoogleSignIn={handleGoogleSignIn}
+            onOpenPanicMode={() => setPanicOpen(true)}
+            onBackToOverview={returnToOverview}
+          />
+        </div>
+
+        <MobileNavBar
           activeTab={activeTab}
           navigateTab={navigateTab}
           isOnline={isOnline}
           threatEngines={threatEngines}
-          enginesOpen={enginesOpen}
-          setEnginesOpen={setEnginesOpen}
-          enginesPopoverRef={enginesPopoverRef}
           firebaseUser={firebaseUser}
           onGoogleSignIn={handleGoogleSignIn}
           onOpenPanicMode={() => setPanicOpen(true)}
+          onBackToOverview={returnToOverview}
         />
-      </div>
 
-      <MobileNavBar
-        activeTab={activeTab}
-        navigateTab={navigateTab}
-        isOnline={isOnline}
-        threatEngines={threatEngines}
-        firebaseUser={firebaseUser}
-        onGoogleSignIn={handleGoogleSignIn}
-        onOpenPanicMode={() => setPanicOpen(true)}
-      />
-
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6 sm:py-8 pb-20 md:pb-24">
-        {accountDeletedNotice && (
-          <div
-            role="status"
-            className="mx-auto mb-5 max-w-4xl rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-200"
-          >
-            <span>{t('notice.accountDeleted')}</span>
-            <button
-              type="button"
-              onClick={() => setAccountDeletedNotice(false)}
-              aria-label="Dismiss deletion confirmation"
-              className="rounded-lg p-1 text-emerald-300 hover:bg-emerald-500/20"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-
-        <div
-          className={activeTab === 'analyzer' ? 'block' : 'hidden'}
-          aria-hidden={activeTab !== 'analyzer'}
+        <main
+          id="tool-workspace"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-12 flex flex-col gap-6"
         >
-          <AnalyzerWorkbench
-            radarIndicators={radarStrings}
-            language={language}
-            threatEngines={threatEngines}
-            onScanComplete={handleScanComplete}
-            onJumpToSocialShield={() => navigateTab('social')}
-            onJumpToLinkKiller={() => navigateTab('matrix', { linkStep: 2 })}
-            onOpenPanicMode={() => setPanicOpen(true)}
-            onOpenRecovery={() => navigateTab('recovery')}
-            sampleOpen={sampleAuditOpen}
-            onToggleSample={setSampleAuditOpen}
-            sampleSectionRef={sampleSectionRef}
-            sharedInitialInput={sharedInitialInput}
-            onConsumeSharedInput={() => setSharedInitialInput('')}
-            onOpenVerifyLedger={(id) => navigateTab('verify', { ledgerId: id })}
-          />
-        </div>
-
-        {activeTab === 'social' && (
-          <SocialShieldView
-            onGoToAnalyzer={() => navigateTab('analyzer')}
-            onGoToBankFreeze={() => navigateTab('matrix', { linkStep: 2 })}
-          />
-        )}
-
-        {activeTab === 'matrix' && <LinkKillerAndMatrixView initialStep={linkKillerStep} />}
-
-        {activeTab === 'pipeline3d' && (
-          <div className="max-w-6xl mx-auto space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#F8FAFC]">{t('p3d.title')}</h1>
-                <p className="text-xs text-[#8A94A6] mt-0.5">{t('p3d.subtitle')}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-[#8A94A6]">{t('p3d.previewLevel')}</span>
-                {(['Safe', 'Suspicious', 'Potentially Fraudulent'] as ThreatVerdict[]).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setLatestPosture(p)}
-                    className={`min-h-[38px] rounded-[8px] border px-3 py-1.5 font-semibold whitespace-nowrap transition-colors ${
-                      latestPosture === p
-                        ? 'border-[#7DB2FF] bg-[#7DB2FF] text-[#05080F]'
-                        : 'border-[rgba(148,163,184,0.16)] bg-[#0B1120] text-[#E8EEF7] hover:border-[rgba(125,178,255,0.45)]'
-                    }`}
-                  >
-                    {tVerdict(p)}
-                  </button>
-                ))}
+          {/* Single Clean Segmented Pill Mode Switcher */}
+          {isSegmentedTab && (
+            <div className="flex justify-center">
+              <div
+                role="tablist"
+                aria-label="Forensic Workspace Modes"
+                data-testid="workspace-mode-switcher"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-full border border-[#141413]/12 bg-[#f2f0ea] p-1 shadow-2xs"
+              >
+                {workspaceSegments.map((seg) => {
+                  const isActive = activeTab === seg.id;
+                  return (
+                    <button
+                      key={seg.id}
+                      type="button"
+                      role="tab"
+                      data-testid={seg.testId}
+                      aria-selected={isActive}
+                      onClick={() => navigateTab(seg.id)}
+                      className={`min-h-[38px] whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer shrink-0 ${
+                        isActive
+                          ? 'bg-white text-[#141413] shadow-xs ring-1 ring-[#141413]/8'
+                          : 'text-[#141413]/62 hover:text-[#141413]'
+                      }`}
+                    >
+                      {seg.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          )}
 
-            <ThreeShieldScene
-              posture={latestPosture}
-              activeStage={pipelineStage}
-              onSelectStage={setPipelineStage}
-            />
+          {accountDeletedNotice && (
+            <div
+              role="status"
+              className="mx-auto w-full max-w-2xl rounded-2xl border border-[#0F6B45]/30 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#0F6B45]"
+            >
+              <span>{t('notice.accountDeleted')}</span>
+              <button
+                type="button"
+                onClick={() => setAccountDeletedNotice(false)}
+                aria-label="Dismiss deletion confirmation"
+                className="rounded-lg p-1 text-[#0F6B45] hover:bg-emerald-100"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                {
-                  stage: 1,
-                  title: t('p3d.card1Title'),
-                  desc: t('p3d.card1Desc'),
-                  action: t('p3d.card1Cta'),
-                  target: 'analyzer' as PrimaryTab,
-                },
-                {
-                  stage: 2,
-                  title: t('p3d.card2Title'),
-                  desc: t('p3d.card2Desc'),
-                  action: t('p3d.card2Cta'),
-                  target: 'analyzer' as PrimaryTab,
-                },
-                {
-                  stage: 3,
-                  title: t('p3d.card3Title'),
-                  desc: t('p3d.card3Desc'),
-                  action: t('p3d.card3Cta'),
-                  target: 'matrix' as PrimaryTab,
-                },
-                {
-                  stage: 4,
-                  title: t('p3d.card4Title'),
-                  desc: t('p3d.card4Desc'),
-                  action: t('p3d.card4Cta'),
-                  target: 'history' as PrimaryTab,
-                },
-              ].map((card) => (
-                <div
-                  key={card.stage}
-                  className={`rounded-[14px] border bg-[#0B1120] p-4 space-y-2 transition-colors ${
-                    pipelineStage === card.stage
-                      ? 'border-[#7DB2FF]'
-                      : 'border-[rgba(148,163,184,0.16)]'
-                  }`}
-                >
-                  <div className="text-xs font-bold text-[#F8FAFC]">{card.title}</div>
-                  <p className="text-xs text-[#8A94A6] leading-relaxed">{card.desc}</p>
+          {/* Crossfading Active Tool Panel */}
+          <div key={activeTab} className="animate-fadeIn flex-1">
+            {activeTab === 'analyzer' && (
+              <div id="scanner-section">
+                <AnalyzerWorkbench
+                  radarIndicators={radarStrings}
+                  language={language}
+                  threatEngines={threatEngines}
+                  onScanComplete={handleScanComplete}
+                  onJumpToSocialShield={() => navigateTab('social')}
+                  onJumpToLinkKiller={() => navigateTab('matrix', { linkStep: 2 })}
+                  onOpenPanicMode={() => setPanicOpen(true)}
+                  onOpenRecovery={() => navigateTab('recovery')}
+                  sampleOpen={sampleAuditOpen}
+                  onToggleSample={setSampleAuditOpen}
+                  sampleSectionRef={sampleSectionRef}
+                  sharedInitialInput={sharedInitialInput}
+                  onConsumeSharedInput={() => setSharedInitialInput('')}
+                  onOpenVerifyLedger={(id) => navigateTab('verify', { ledgerId: id })}
+                  technicalDetailsSlot={
+                    <div className="rounded-2xl border border-[#141413]/10 bg-white p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#141413]">
+                          3D Inspection Pipeline Preview
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          {(['Safe', 'Suspicious', 'Potentially Fraudulent'] as ThreatVerdict[]).map((p) => (
+                            <button
+                              key={p}
+                              type="button"
+                              onClick={() => setLatestPosture(p)}
+                              className={`rounded-full border px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                                latestPosture === p
+                                  ? 'border-[#141413] bg-[#141413] text-[#faf9f6]'
+                                  : 'border-[#141413]/15 bg-[#faf9f6] text-[#141413]/75 hover:border-[#1D5FBF]'
+                              }`}
+                            >
+                              {tVerdict(p)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <ThreeShieldScene
+                        posture={latestPosture}
+                        activeStage={pipelineStage}
+                        onSelectStage={setPipelineStage}
+                      />
+                    </div>
+                  }
+                />
+              </div>
+            )}
+
+            {activeTab === 'social' && (
+              <div className="max-w-4xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8 space-y-4">
+                <div className="text-center space-y-1 border-b border-[#141413]/8 pb-4">
+                  <h2 className="font-display text-2xl font-semibold tracking-tight text-[#141413]">
+                    Social Shield
+                  </h2>
+                  <p className="text-sm text-[#141413]/68">
+                    Step 1: Choose whether an account was cloned or hacked to generate takedown alerts and recovery links.
+                  </p>
+                </div>
+                <SocialShieldView
+                  onGoToAnalyzer={() => navigateTab('analyzer')}
+                  onGoToBankFreeze={() => navigateTab('matrix', { linkStep: 2 })}
+                />
+              </div>
+            )}
+
+            {activeTab === 'matrix' && (
+              <div className="max-w-4xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8 space-y-4">
+                <div className="text-center space-y-1 border-b border-[#141413]/8 pb-4">
+                  <h2 className="font-display text-2xl font-semibold tracking-tight text-[#141413]">
+                    Link Killer
+                  </h2>
+                  <p className="text-sm text-[#141413]/68">
+                    Step 1: Paste a suspicious link or upload a payment screenshot to trace domains and draft bank freeze notices.
+                  </p>
+                </div>
+                <LinkKillerAndMatrixView initialStep={linkKillerStep} />
+              </div>
+            )}
+
+            {activeTab === 'pipeline3d' && (
+              <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h1 className="font-display text-2xl font-semibold text-[#141413]">
+                      {t('p3d.title')}
+                    </h1>
+                    <p className="text-xs text-[#141413]/65 mt-0.5">{t('p3d.subtitle')}</p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => navigateTab(card.target)}
-                    className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#7DB2FF] hover:underline"
+                    onClick={() => navigateTab('analyzer')}
+                    className="rounded-full border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-1.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] cursor-pointer"
                   >
-                    {card.action} →
+                    Back to Scanner
                   </button>
                 </div>
-              ))}
-            </div>
+                <ThreeShieldScene
+                  posture={latestPosture}
+                  activeStage={pipelineStage}
+                  onSelectStage={setPipelineStage}
+                />
+              </div>
+            )}
+
+            {activeTab === 'history' && (
+              <div className="max-w-4xl mx-auto space-y-6">
+                <div className="rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-5 sm:p-8 space-y-4">
+                  <div className="text-center space-y-1 border-b border-[#141413]/8 pb-4">
+                    <h2 className="font-display text-2xl font-semibold tracking-tight text-[#141413]">
+                      Case Dossiers
+                    </h2>
+                    <p className="text-sm text-[#141413]/68">
+                      Review your saved scans, verified threat radar, and downloadable evidence reports.
+                    </p>
+                  </div>
+                  <HistoryEvaluationResearchView
+                    records={personalRecords}
+                    radarItems={mergedRadar}
+                    isGoogleSignedIn={Boolean(firebaseUser)}
+                    isGoogleAdmin={isGoogleAdmin}
+                    googleEmail={firebaseUser?.email || null}
+                    pairedDevices={pairedDevices}
+                    onGoogleSignIn={handleGoogleSignIn}
+                    onGoogleSignOut={handleGoogleSignOut}
+                    onUpdateFeedback={handleUpdateFeedback}
+                    onDeleteRecord={handleDeleteRecord}
+                    onAddRadarIndicator={handleAddRadarIndicator}
+                    onDeleteRadarIndicator={handleDeleteRadarIndicator}
+                    onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
+                    onOpenPrivacyPolicy={() => navigateTab('privacy')}
+                    serverAdminToken={serverAdminToken}
+                    serverAdminStatus={serverAdminStatus}
+                    onAdminBootstrap={handleAdminBootstrap}
+                    onAdminLogin={handleAdminLogin}
+                    onAdminGoogleLogin={handleAdminGoogleLogin}
+                    onAdminLogout={handleAdminLogout}
+                  />
+                </div>
+                <div className="rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-5 sm:p-8">
+                  <ReviewsSection defaultAuthorName={firebaseUser?.displayName} />
+                </div>
+                <ForensicFooter
+                  enginesOnline={isOnline}
+                  externalTopic={governanceTopic}
+                  onCloseExternalTopic={() => setGovernanceTopic(null)}
+                  onNavigateTab={(tab) => navigateTab(tab)}
+                  onOpenSampleAudit={handleOpenSampleAudit}
+                />
+              </div>
+            )}
+
+            {activeTab === 'profile' && (
+              <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8">
+                <ProfileView
+                  isGoogleSignedIn={Boolean(firebaseUser)}
+                  isGoogleAdmin={isGoogleAdmin}
+                  displayName={firebaseUser?.displayName || null}
+                  googleEmail={firebaseUser?.email || null}
+                  photoUrl={firebaseUser?.photoURL || null}
+                  pairedDevices={pairedDevices}
+                  userRecords={personalRecords}
+                  onOpenSignIn={handleGoogleSignIn}
+                  onGoogleSignOut={handleGoogleSignOut}
+                  onDeleteRecord={handleDeleteRecord}
+                  onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
+                  onOpenPrivacyPolicy={() => navigateTab('privacy')}
+                  onBackToScanner={() => navigateTab('analyzer')}
+                />
+              </div>
+            )}
+
+            {activeTab === 'privacy' && (
+              <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8">
+                <PrivacyPolicyView
+                  isSignedIn={Boolean(firebaseUser)}
+                  userEmail={firebaseUser?.email || null}
+                  onBackToScanner={() => navigateTab('analyzer')}
+                  onOpenProfile={() => navigateTab('profile')}
+                  onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
+                />
+              </div>
+            )}
+
+            {activeTab === 'verify' && (
+              <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8">
+                <VerifiableLedgerView
+                  initialLedgerId={verifyLedgerId}
+                  onNavigateLedger={(id) => navigateTab('verify', { ledgerId: id })}
+                  onBackToScanner={() => navigateTab('analyzer')}
+                />
+              </div>
+            )}
+
+            {activeTab === 'recovery' && (
+              <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-[#141413]/10 shadow-sm p-6 sm:p-8">
+                <RecoveryV2 onBackToScanner={() => navigateTab('analyzer')} />
+              </div>
+            )}
           </div>
-        )}
+        </main>
 
-        {activeTab === 'history' && (
-          <>
-            <HistoryEvaluationResearchView
-              records={personalRecords}
-              radarItems={mergedRadar}
-              isGoogleSignedIn={Boolean(firebaseUser)}
-              isGoogleAdmin={isGoogleAdmin}
-              googleEmail={firebaseUser?.email || null}
-              pairedDevices={pairedDevices}
-              onGoogleSignIn={handleGoogleSignIn}
-              onGoogleSignOut={handleGoogleSignOut}
-              onUpdateFeedback={handleUpdateFeedback}
-              onDeleteRecord={handleDeleteRecord}
-              onAddRadarIndicator={handleAddRadarIndicator}
-              onDeleteRadarIndicator={handleDeleteRadarIndicator}
-              onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
-              onOpenPrivacyPolicy={() => navigateTab('privacy')}
-              serverAdminToken={serverAdminToken}
-              serverAdminStatus={serverAdminStatus}
-              onAdminBootstrap={handleAdminBootstrap}
-              onAdminLogin={handleAdminLogin}
-              onAdminGoogleLogin={handleAdminGoogleLogin}
-              onAdminLogout={handleAdminLogout}
-            />
-            <ReviewsSection defaultAuthorName={firebaseUser?.displayName} />
-          </>
-        )}
-
-        {activeTab === 'profile' && (
-          <ProfileView
-            isGoogleSignedIn={Boolean(firebaseUser)}
-            isGoogleAdmin={isGoogleAdmin}
-            displayName={firebaseUser?.displayName || null}
-            googleEmail={firebaseUser?.email || null}
-            photoUrl={firebaseUser?.photoURL || null}
-            pairedDevices={pairedDevices}
-            userRecords={personalRecords}
-            onOpenSignIn={handleGoogleSignIn}
-            onGoogleSignOut={handleGoogleSignOut}
-            onDeleteRecord={handleDeleteRecord}
-            onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
-            onOpenPrivacyPolicy={() => navigateTab('privacy')}
-            onBackToScanner={() => navigateTab('analyzer')}
-          />
-        )}
-
-        {activeTab === 'privacy' && (
-          <PrivacyPolicyView
-            isSignedIn={Boolean(firebaseUser)}
-            userEmail={firebaseUser?.email || null}
-            onBackToScanner={() => navigateTab('analyzer')}
-            onOpenProfile={() => navigateTab('profile')}
-            onRequestDeleteAccount={() => setDeleteAccountOpen(true)}
-          />
-        )}
-
-        {activeTab === 'verify' && (
-          <VerifiableLedgerView
-            initialLedgerId={verifyLedgerId}
-            onNavigateLedger={(id) => navigateTab('verify', { ledgerId: id })}
-            onBackToScanner={() => navigateTab('analyzer')}
-          />
-        )}
-
-        {activeTab === 'recovery' && (
-          <RecoveryV2 onBackToScanner={() => navigateTab('analyzer')} />
-        )}
-      </main>
-
-      <div className="pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-[env(safe-area-inset-bottom,0px)]">
-        <ForensicFooter
-          enginesOnline={isOnline}
-          externalTopic={governanceTopic}
-          onCloseExternalTopic={() => setGovernanceTopic(null)}
-          onNavigateTab={(tab) => navigateTab(tab)}
-          onOpenSampleAudit={handleOpenSampleAudit}
-        />
+        {/* Minimal Single-Line Footer Strip */}
+        <footer className="no-print border-t border-[#141413]/8 bg-[#faf9f6] px-4 py-3 text-center text-[11px] text-[#141413]/50">
+          <span>
+            Zero-Retention RAM Scan · 1930 National Cybercrime Helpline ·{' '}
+            <button
+              type="button"
+              onClick={() => navigateTab('privacy')}
+              className="underline hover:text-[#141413] cursor-pointer"
+            >
+              Privacy
+            </button>{' '}
+            ·{' '}
+            <button
+              type="button"
+              onClick={() => navigateTab('recovery')}
+              className="underline hover:text-[#B3122F] cursor-pointer"
+            >
+              I already lost money
+            </button>
+          </span>
+        </footer>
       </div>
 
       {/* Examination Bench Emergency Panic Mode Modal */}
@@ -1148,17 +1468,17 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center bg-[#05080F]/88 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center bg-[#141413]/45 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] p-5 sm:p-6 space-y-5 my-2 sm:my-6 max-h-[94vh] overflow-y-auto shadow-2xl">
+      <div className="w-full max-w-2xl rounded-2xl border border-[#141413]/15 bg-[#faf9f6] p-5 sm:p-6 space-y-5 my-2 sm:my-6 max-h-[94vh] overflow-y-auto shadow-2xl text-[#141413]">
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(148,163,184,0.16)] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#141413]/12 pb-4">
           <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#F8A5B3]">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B3122F]">
               <ShieldAlert className="w-4 h-4 text-[#B3122F] shrink-0" aria-hidden="true" />
               <span>{t('panic.badge')}</span>
             </div>
-            <h2 id="panic-mode-heading" className="text-lg sm:text-xl font-bold text-[#F8FAFC]">
+            <h2 id="panic-mode-heading" className="text-lg sm:text-xl font-bold text-[#141413]">
               {script.headline}
             </h2>
           </div>
@@ -1167,15 +1487,15 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
             onClick={onClose}
             aria-label="Close Panic Mode"
             data-testid="panic-mode-close"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#05080F] text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-white shrink-0 transition-colors"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#141413]/15 bg-white text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] shrink-0 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Language & Speak Mode TTS Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#05080F] p-3">
-          <label className="flex items-center gap-2 text-xs font-medium text-[#8A94A6]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#141413]/12 bg-white p-3">
+          <label className="flex items-center gap-2 text-xs font-medium text-[#141413]/75">
             <span>{t('panic.languageLabel')}</span>
             <select
               value={language}
@@ -1186,7 +1506,7 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
                 setSpeaking(false);
                 onChangeLanguage(e.target.value as SupportedLanguage);
               }}
-              className="min-h-[44px] rounded-lg border border-[rgba(148,163,184,0.22)] bg-[#0B1120] px-3 py-1.5 text-xs text-[#F8FAFC] focus:border-[#7DB2FF] focus:outline-none"
+              className="min-h-[44px] rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3 py-1.5 text-xs text-[#141413] focus:border-[#1D5FBF] focus:outline-none"
             >
               {(Object.keys(LANGUAGE_LABELS) as SupportedLanguage[]).map((code) => (
                 <option key={code} value={code}>
@@ -1199,7 +1519,7 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
           <button
             type="button"
             onClick={handleToggleSpeech}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] whitespace-nowrap transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#141413] px-4 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#2a2a28] whitespace-nowrap transition-colors"
           >
             {speaking ? (
               <VolumeX className="w-4 h-4" aria-hidden="true" />
@@ -1211,17 +1531,17 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
         </div>
 
         {/* Calm Reassurance Notice */}
-        <div className="rounded-xl border border-amber-500/35 bg-amber-950/25 p-3.5 text-xs sm:text-sm text-amber-100 leading-relaxed">
+        <div className="rounded-xl border border-amber-700/30 bg-amber-50 p-3.5 text-xs sm:text-sm text-[#7A4B00] leading-relaxed">
           {script.calmNote}
         </div>
 
         {/* Recovery Playbook Entry ("I already lost money") */}
-        <div className="rounded-xl border border-[rgba(125,178,255,0.35)] bg-[#05080F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#1D5FBF]/30 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5 min-w-0">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7DB2FF]">
+            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D5FBF]">
               {recoveryPack.pageBadge}
             </div>
-            <p className="text-xs text-[#E8EEF7] leading-relaxed">
+            <p className="text-xs text-[#141413]/80 leading-relaxed">
               {recoveryPack.topBanner}
             </p>
           </div>
@@ -1229,7 +1549,7 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
             type="button"
             data-testid="panic-recovery-entry"
             onClick={onOpenRecovery}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#7DB2FF] bg-[#111A2E] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#E8EEF7] hover:bg-[#7DB2FF] hover:text-[#05080F] transition-colors shrink-0 whitespace-nowrap"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#1D5FBF] bg-[#faf9f6] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1D5FBF] hover:bg-[#1D5FBF] hover:text-white transition-colors shrink-0 whitespace-nowrap"
           >
             <span>{recoveryPack.entryLabel}</span>
             <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1238,28 +1558,28 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
 
         {/* 3-Step Immediate Fraud Response Protocol (>= 48px Primary CTAs) */}
         <div className="space-y-2.5" aria-label="3-Step Immediate Fraud Response Protocol">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#7DB2FF]">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#1D5FBF]">
             3-STEP IMMEDIATE FRAUD RESPONSE PROTOCOL
           </div>
 
           <div className="grid grid-cols-1 gap-2.5">
             {/* Step 1: Call 1930 */}
-            <div className="rounded-xl border border-[#B3122F]/45 bg-[#05080F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-[#B3122F]/35 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <div className="font-mono text-[11px] font-bold text-[#F8A5B3]">
+                <div className="font-mono text-[11px] font-bold text-[#B3122F]">
                   STEP 01 · GOLDEN HOUR FREEZE
                 </div>
-                <div className="text-sm font-bold text-[#F8FAFC]">
+                <div className="text-sm font-bold text-[#141413]">
                   Call 1930 National Cybercrime Helpline
                 </div>
-                <p className="text-xs text-[#8A94A6]">
+                <p className="text-xs text-[#141413]/70">
                   Report unauthorized UPI, IMPS, or card debits immediately to trigger inter-bank lien marking.
                 </p>
               </div>
               <a
                 href="tel:1930"
                 data-testid="panic-cta-1930"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#B3122F] px-4 py-3 text-xs sm:text-sm font-bold text-[#F8FAFC] hover:bg-[#961028] transition-colors shrink-0"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#B3122F] px-4 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#961028] transition-colors shrink-0"
               >
                 <PhoneCall className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('panic.call1930')}</span>
@@ -1267,15 +1587,15 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
             </div>
 
             {/* Step 2: Freeze Bank / UPI via Nodal Officer */}
-            <div className="rounded-xl border border-[rgba(125,178,255,0.35)] bg-[#05080F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-[#1D5FBF]/30 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <div className="font-mono text-[11px] font-bold text-[#7DB2FF]">
+                <div className="font-mono text-[11px] font-bold text-[#1D5FBF]">
                   STEP 02 · RBI ZERO-LIABILITY NOTICE
                 </div>
-                <div className="text-sm font-bold text-[#F8FAFC]">
+                <div className="text-sm font-bold text-[#141413]">
                   Freeze Bank / UPI via Nodal Officer
                 </div>
-                <p className="text-xs text-[#8A94A6]">
+                <p className="text-xs text-[#141413]/70">
                   Generate an instant RBI Principal Nodal Officer freeze notice and revoke unknown UPI mandates.
                 </p>
               </div>
@@ -1283,7 +1603,7 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
                 type="button"
                 data-testid="panic-cta-bank-freeze"
                 onClick={onJumpToBankFreeze}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#7DB2FF] px-4 py-3 text-xs sm:text-sm font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors shrink-0"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1D5FBF] px-4 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#174d9c] transition-colors shrink-0"
               >
                 <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Open Bank Freeze</span>
@@ -1291,15 +1611,15 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
             </div>
 
             {/* Step 3: Preserve Evidence & File on cybercrime.gov.in */}
-            <div className="rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#05080F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-[#141413]/15 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <div className="font-mono text-[11px] font-bold text-[#8A94A6]">
+                <div className="font-mono text-[11px] font-bold text-[#141413]/65">
                   STEP 03 · OFFICIAL NCRP FILING
                 </div>
-                <div className="text-sm font-bold text-[#F8FAFC]">
+                <div className="text-sm font-bold text-[#141413]">
                   Preserve Evidence &amp; File on cybercrime.gov.in
                 </div>
-                <p className="text-xs text-[#8A94A6]">
+                <p className="text-xs text-[#141413]/70">
                   Keep unedited screenshots, call logs, and Veridex SHA-256 hashes intact for BSA Section 63 submission.
                 </p>
               </div>
@@ -1308,7 +1628,7 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="panic-cta-portal"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[rgba(125,178,255,0.45)] bg-[#111A2E] px-4 py-3 text-xs sm:text-sm font-bold text-[#F8FAFC] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors shrink-0"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#141413]/20 bg-[#faf9f6] px-4 py-3 text-xs sm:text-sm font-bold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors shrink-0"
               >
                 <span>{t('panic.openPortal')}</span>
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1322,9 +1642,9 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
           {script.checklist.map((step, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-3 rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#05080F]/80 p-3 text-xs sm:text-sm text-[#E8EEF7]"
+              className="flex items-start gap-3 rounded-xl border border-[#141413]/12 bg-white p-3 text-xs sm:text-sm text-[#141413]"
             >
-              <span className="font-mono text-xs font-bold text-[#7DB2FF] pt-0.5 tabular-nums">
+              <span className="font-mono text-xs font-bold text-[#1D5FBF] pt-0.5 tabular-nums">
                 0{idx + 1}
               </span>
               <span className="leading-relaxed">{step}</span>
@@ -1333,21 +1653,21 @@ const BenchPanicModeModal: React.FC<BenchPanicModeModalProps> = ({
         </ol>
 
         {/* Secondary Rapid Channels: Chakshu & Tele-MANAS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[rgba(148,163,184,0.16)]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#141413]/12">
           <a
             href="https://sancharsaathi.gov.in/sfc/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#05080F] px-4 py-2.5 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#141413]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
           >
             <span>{t('panic.reportChakshu')}</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </a>
           <a
             href="tel:14416"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#05080F] px-4 py-2.5 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#141413]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+            <PhoneCall className="w-3.5 h-3.5 text-[#1D5FBF] shrink-0" aria-hidden="true" />
             <span>{t('panic.teleManas')}</span>
           </a>
         </div>
@@ -1487,7 +1807,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
         <a
           key={pill.id}
           href={sanitizeSafeHref(pill.target)}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#B3122F]/55 bg-[#B3122F]/18 px-3 py-1.5 text-[11px] font-semibold text-[#F8A5B3] hover:bg-[#B3122F] hover:text-[#F8FAFC] transition-colors"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#961028] transition-colors"
         >
           <PhoneCall className="w-3 h-3 shrink-0" aria-hidden="true" />
           <span>{pill.label}</span>
@@ -1502,7 +1822,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
           onClick={() => {
             onNavigateTab(pill.target as 'social' | 'matrix');
           }}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[rgba(125,178,255,0.4)] bg-[#111A2E] px-3 py-1.5 text-[11px] font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1D5FBF]/30 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/8 transition-colors"
         >
           <span>{pill.label}</span>
           <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -1515,7 +1835,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
         href={sanitizeSafeHref(pill.target)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#05080F] px-3 py-1.5 text-[11px] font-medium text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors"
+        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#141413]/15 bg-white px-3 py-1.5 text-[11px] font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
       >
         <span>{pill.label}</span>
         <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -1529,19 +1849,19 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
         <section
           aria-label="Veridex Multilingual Cyber-Defense Assistant"
           data-testid="ai-helper-drawer"
-          className="mb-3 w-[min(400px,calc(100vw-1.5rem))] h-[min(560px,74vh)] rounded-2xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] shadow-2xl flex flex-col overflow-hidden"
+          className="mb-3 w-[min(400px,calc(100vw-1.5rem))] h-[min(560px,74vh)] rounded-2xl border border-[#141413]/15 bg-[#faf9f6] shadow-2xl flex flex-col overflow-hidden text-[#141413]"
         >
           {/* Drawer Header */}
-          <div className="flex items-center justify-between gap-2 px-3.5 py-3 border-b border-[rgba(148,163,184,0.16)] bg-[#05080F]">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-3 border-b border-[#141413]/12 bg-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#0B1120] border border-[rgba(125,178,255,0.35)] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#1D5FBF]/30 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-[#F8FAFC] truncate">{t('chat.title')}</div>
+                <div className="text-xs font-bold text-[#141413] truncate">{t('chat.title')}</div>
                 <div
                   data-testid="ai-helper-status"
-                  className="font-mono text-[10px] tracking-wider text-[#7DB2FF] truncate"
+                  className="font-mono text-[10px] tracking-wider text-[#1D5FBF] truncate"
                 >
                   {enginesOnline ? 'ONLINE · 7-LANG CYBER GUIDE' : 'LOCAL MODE · 7-LANG GUIDE'}
                 </div>
@@ -1553,7 +1873,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
                 aria-label="Chat Language"
                 value={uiLanguage}
                 onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
-                className="min-h-[44px] rounded-lg border border-[rgba(148,163,184,0.22)] bg-[#0B1120] px-2 py-1 font-mono text-[11px] text-[#E8EEF7] focus:border-[#7DB2FF] focus:outline-none"
+                className="min-h-[44px] rounded-lg border border-[#141413]/15 bg-white px-2 py-1 font-mono text-[11px] text-[#141413] focus:border-[#1D5FBF] focus:outline-none"
               >
                 {(Object.keys(LANGUAGE_LABELS) as SupportedLanguage[]).map((code) => (
                   <option key={code} value={code}>
@@ -1566,7 +1886,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
                 data-testid="ai-helper-close"
                 onClick={() => setOpen(false)}
                 aria-label="Close AI Helper"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-white transition-colors"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#141413]/15 bg-white text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1575,8 +1895,8 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
 
           {/* Scan-Aware Context Indicator */}
           {latestScan && (
-            <div className="px-4 py-2 border-b border-[rgba(148,163,184,0.14)] bg-[#111A2E] flex items-center justify-between gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[#7DB2FF] truncate">
+            <div className="px-4 py-2 border-b border-[#141413]/10 bg-[#f2f0ea] flex items-center justify-between gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[#1D5FBF] truncate">
                 <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">
                   {latestScan.scamLabel} ({latestScan.riskScore}/100)
@@ -1585,10 +1905,10 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
               <span
                 className={`font-semibold shrink-0 ${
                   latestScan.verdict === 'Potentially Fraudulent'
-                    ? 'text-[#F8A5B3]'
+                    ? 'text-[#B3122F]'
                     : latestScan.verdict === 'Suspicious'
-                      ? 'text-amber-300'
-                      : 'text-emerald-300'
+                      ? 'text-[#8A5A00]'
+                      : 'text-[#0F6B45]'
                 }`}
               >
                 {tVerdict(latestScan.verdict)}
@@ -1596,8 +1916,8 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
             </div>
           )}
 
-          {/* Message Feed (#111A2E assistant bubbles on #0B1120 drawer) */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#0B1120]">
+          {/* Message Feed */}
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#faf9f6]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -1606,13 +1926,13 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
                 <div
                   className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line break-words ${
                     msg.role === 'user'
-                      ? 'bg-[#7DB2FF]/15 border border-[rgba(125,178,255,0.38)] text-[#F8FAFC]'
-                      : 'bg-[#111A2E] border border-[rgba(148,163,184,0.18)] text-[#E8EEF7]'
+                      ? 'bg-[#141413] border border-[#141413] text-[#faf9f6]'
+                      : 'bg-white border border-[#141413]/12 text-[#141413]'
                   }`}
                 >
                   {msg.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
                     part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-                      <strong key={idx} className="font-semibold text-[#F8FAFC]">
+                      <strong key={idx} className="font-semibold">
                         {part.slice(2, -2)}
                       </strong>
                     ) : (
@@ -1630,7 +1950,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
 
             {loading && (
               <div className="flex items-start">
-                <div className="rounded-xl bg-[#111A2E] border border-[rgba(148,163,184,0.18)] px-3.5 py-2.5 font-mono text-[11px] text-[#8A94A6]">
+                <div className="rounded-xl bg-white border border-[#141413]/12 px-3.5 py-2.5 font-mono text-[11px] text-[#141413]/65">
                   {t('chat.thinking')}
                 </div>
               </div>
@@ -1638,14 +1958,14 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
           </div>
 
           {/* Localized Quick-Prompt Chips */}
-          <div className="px-3 py-2 flex flex-wrap gap-1.5 border-t border-[rgba(148,163,184,0.14)] bg-[#05080F]">
+          <div className="px-3 py-2 flex flex-wrap gap-1.5 border-t border-[#141413]/10 bg-[#f2f0ea]">
             {[t('chat.starter1'), t('chat.starter2'), t('chat.starter3')].map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={loading}
                 onClick={() => sendMessage(q)}
-                className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111A2E] px-2.5 py-1.5 text-[11px] text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors text-left"
+                className="rounded-lg border border-[#141413]/14 bg-white px-2.5 py-1.5 text-[11px] text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors text-left"
               >
                 {q}
               </button>
@@ -1658,7 +1978,7 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 border-t border-[rgba(148,163,184,0.16)] bg-[#05080F] flex items-center gap-2"
+            className="p-3 border-t border-[#141413]/12 bg-white flex items-center gap-2"
           >
             <input
               type="text"
@@ -1666,14 +1986,14 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
               value={input}
               onChange={(e) => setInput(sanitizePlainInput(e.target.value, 600))}
               placeholder={t('chat.placeholder')}
-              className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#0B1120] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#8A94A6] focus:border-[#7DB2FF] focus:outline-none"
+              className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 text-xs text-[#141413] placeholder:text-[#141413]/40 focus:border-[#1D5FBF] focus:outline-none"
             />
             <button
               type="submit"
               data-testid="ai-helper-send"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#7DB2FF] text-[#05080F] hover:bg-[#99c4ff] disabled:opacity-40 transition-colors shrink-0"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#141413] text-[#faf9f6] hover:bg-[#2a2a28] disabled:opacity-40 transition-colors shrink-0"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -1681,15 +2001,15 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
         </section>
       )}
 
-      {/* Examination Bench Floating Launcher Button */}
+      {/* Floating AI Helper Launcher Button */}
       <button
         type="button"
         data-testid="ai-helper-launcher"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgba(125,178,255,0.45)] bg-[#0B1120] px-4 py-2.5 text-xs font-bold text-[#F8FAFC] shadow-lg shadow-black/60 hover:border-[#7DB2FF] hover:bg-[#111A2E] transition-colors"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#141413]/18 bg-white px-3.5 sm:px-4 py-2 text-xs font-bold text-[#141413] shadow-lg shadow-[#141413]/12 hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors cursor-pointer"
       >
-        <MessageCircle className="w-4 h-4 text-[#7DB2FF]" aria-hidden="true" />
+        <MessageCircle className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
         <span>{t('chat.launcher')}</span>
         {latestScan && latestScan.riskScore >= 75 && (
           <span className="w-2 h-2 rounded-full bg-[#B3122F]" aria-hidden="true" />

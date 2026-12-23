@@ -178,10 +178,10 @@ const REWIND_SCRIPTS: Record<Exclude<ScamTaxonomyId, 'benign_communication'>, Pa
 export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
   scamId,
   language,
-  tone = 'dark',
+  tone = 'casefile',
 }) => {
   const { t } = useLanguage();
-  const isLight = tone === 'casefile';
+  const isLight = tone === 'casefile' || tone === 'dark';
   const [stageIndex, setStageIndex] = useState<0 | 1 | 2>(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -234,28 +234,17 @@ export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
 
   return (
     <div
-      className={
-        isLight
-          ? 'rounded-sm border border-[rgba(16,24,40,0.16)] bg-white p-3.5 sm:p-4 space-y-3 text-[#101828]'
-          : 'rounded-xl border border-[#FF2E63]/35 bg-[#19091B]/75 p-4 space-y-3'
-      }
+      data-tone={isLight ? 'light' : 'light'}
+      className="rounded-xl border border-[#141413]/14 bg-white p-3.5 sm:p-4 space-y-3 text-[#141413]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className={`flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider ${
-            isLight ? 'text-[#B3122F]' : 'text-[#FF8AA8]'
-          }`}
-        >
+        <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#B3122F]">
           <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{t('rewind.title')}</span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`font-mono text-[11px] tabular-nums whitespace-nowrap mr-1 ${
-              isLight ? 'text-[#475467]' : 'text-slate-300'
-            }`}
-          >
+          <span className="font-mono text-[11px] tabular-nums whitespace-nowrap mr-1 text-[#141413]/65">
             {(elapsedMs / 1000).toFixed(1)}s / 10.0s
           </span>
           <button
@@ -264,11 +253,7 @@ export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
               if (elapsedMs >= 10000) handleRestart();
               else setIsPlaying((p) => !p);
             }}
-            className={
-              isLight
-                ? 'inline-flex min-h-[36px] items-center gap-1 rounded-sm border border-[rgba(16,24,40,0.2)] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#101828] hover:border-[#1D5FBF] hover:text-[#1D5FBF] whitespace-nowrap'
-                : 'inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#00F0FF]/50 whitespace-nowrap'
-            }
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-2.5 py-1 text-[11px] font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] whitespace-nowrap"
           >
             {isPlaying ? <Pause className="w-3 h-3" aria-hidden="true" /> : <Play className="w-3 h-3" aria-hidden="true" />}
             <span>{isPlaying ? t('rewind.pause') : t('rewind.play')}</span>
@@ -277,11 +262,7 @@ export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
             type="button"
             onClick={handleRestart}
             aria-label={t('rewind.replay')}
-            className={
-              isLight
-                ? 'inline-flex min-h-[36px] items-center gap-1 rounded-sm border border-[rgba(16,24,40,0.2)] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#344054] hover:border-[#1D5FBF] hover:text-[#101828]'
-                : 'inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white'
-            }
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-2.5 py-1 text-[11px] font-semibold text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#141413]"
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
           </button>
@@ -289,15 +270,9 @@ export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
       </div>
 
       {/* 10s Playback Bar */}
-      <div
-        className={`h-1.5 w-full rounded-full overflow-hidden ${
-          isLight ? 'bg-[rgba(16,24,40,0.1)]' : 'bg-white/10'
-        }`}
-      >
+      <div className="h-1.5 w-full rounded-full overflow-hidden bg-[#f2f0ea]">
         <div
-          className={`h-full rounded-full transition-all duration-100 ${
-            isLight ? 'bg-[#B3122F]' : 'bg-gradient-to-r from-amber-400 via-[#FF2E63] to-rose-600'
-          }`}
+          className="h-full rounded-full transition-all duration-100 bg-[#B3122F]"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -316,44 +291,34 @@ export const ScamRewindPlayer: React.FC<ScamRewindPlayerProps> = ({
                 setStageIndex(idx as 0 | 1 | 2);
                 setElapsedMs(idx === 0 ? 1000 : idx === 1 ? 4500 : 8500);
               }}
-              className={`text-left border p-3 transition-colors ${
-                isLight
-                  ? active
-                    ? 'rounded-sm border-[#B3122F] bg-[rgba(179,18,47,0.06)]'
-                    : passed
-                      ? 'rounded-sm border-[rgba(138,90,0,0.3)] bg-[rgba(138,90,0,0.05)]'
-                      : 'rounded-sm border-[rgba(16,24,40,0.12)] bg-[#F8FAFC] hover:border-[rgba(16,24,40,0.28)]'
-                  : active
-                    ? 'rounded-xl border-[#FF2E63] bg-[#FF2E63]/18 shadow-[0_0_16px_rgba(255,46,99,0.2)]'
-                    : passed
-                      ? 'rounded-xl border-amber-400/35 bg-amber-950/25 opacity-90'
-                      : 'rounded-xl border-white/10 bg-white/[0.03] opacity-65 hover:opacity-90'
+              className={`text-left border p-3 transition-colors rounded-xl ${
+                active
+                  ? 'border-[#B3122F] bg-[#B3122F]/6'
+                  : passed
+                    ? 'border-[#8A5A00]/30 bg-[#8A5A00]/6'
+                    : 'border-[#141413]/12 bg-[#faf9f6] hover:border-[#141413]/25'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
                 <span
                   className={
-                    isLight
-                      ? active
-                        ? 'text-[#B3122F]'
-                        : passed
-                          ? 'text-[#8A5A00]'
-                          : 'text-[#475467]'
-                      : active
-                        ? 'text-[#FF8AA8]'
-                        : 'text-slate-400'
+                    active
+                      ? 'text-[#B3122F]'
+                      : passed
+                        ? 'text-[#8A5A00]'
+                        : 'text-[#141413]/60'
                   }
                 >
                   {t('rewind.stepPrefix', { n: idx + 1 })}
                 </span>
-                <span className={isLight ? 'text-[#475467] tabular-nums' : 'text-slate-400 tabular-nums'}>
+                <span className="text-[#141413]/60 tabular-nums">
                   {idx === 0 ? '0–3s' : idx === 1 ? '4–6s' : '7–10s'}
                 </span>
               </div>
-              <div className={`text-xs font-bold mt-1 ${isLight ? 'text-[#101828]' : 'text-white'}`}>
+              <div className="text-xs font-bold mt-1 text-[#141413]">
                 {step.label}
               </div>
-              <p className={`text-[11px] leading-snug mt-1 ${isLight ? 'text-[#344054]' : 'text-slate-300'}`}>
+              <p className="text-[11px] leading-snug mt-1 text-[#141413]/75">
                 {step.detail}
               </p>
             </button>

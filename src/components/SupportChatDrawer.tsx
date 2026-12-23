@@ -172,7 +172,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
         <a
           key={pill.id}
           href={sanitizeSafeHref(pill.target)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF2E63]/20 border border-[#FF2E63]/45 px-2.5 py-1 text-[11px] font-semibold text-[#FF85A6] hover:bg-[#FF2E63]/30 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#B3122F] border border-[#B3122F] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#961028] transition-colors"
         >
           <PhoneCall className="w-3 h-3 shrink-0" aria-hidden="true" />
           <span>{pill.label}</span>
@@ -187,7 +187,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
           onClick={() => {
             onNavigateTab(pill.target as 'social' | 'matrix');
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#00F0FF]/15 border border-[#00F0FF]/40 px-2.5 py-1 text-[11px] font-semibold text-[#00F0FF] hover:bg-[#00F0FF]/25 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#1D5FBF]/10 border border-[#1D5FBF]/35 px-2.5 py-1 text-[11px] font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/20 transition-colors"
         >
           <span>{pill.label}</span>
           <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -200,7 +200,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
         href={sanitizeSafeHref(pill.target)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/15 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-[#00F0FF]/40 hover:text-[#00F0FF] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#141413]/15 px-2.5 py-1 text-[11px] font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
       >
         <span>{pill.label}</span>
         <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -213,19 +213,19 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
       {open && (
         <section
           aria-label="Veridex Victim-Support and App Guide Chat"
-          className="mb-3 w-[min(400px,calc(100vw-2rem))] h-[min(560px,78vh)] rounded-2xl border border-[#00F0FF]/25 bg-[#080F24]/95 backdrop-blur-2xl shadow-2xl shadow-black/70 flex flex-col overflow-hidden"
+          className="mb-3 w-[min(400px,calc(100vw-2rem))] h-[min(560px,78vh)] rounded-2xl border border-[#141413]/15 bg-[#faf9f6] shadow-2xl flex flex-col overflow-hidden text-[#141413]"
         >
           {/* Drawer Header */}
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/10 bg-[#0B1430]/90">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#141413]/12 bg-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#00F0FF]/15 border border-[#00F0FF]/35 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#1D5FBF]/30 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-white truncate">
+                <div className="text-xs font-bold text-[#141413] truncate">
                   {t('chat.title')}
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-[#141413]/65 truncate">
                   {t('chat.subtitle')}
                 </div>
               </div>
@@ -236,7 +236,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
                 aria-label="Chat Language"
                 value={uiLanguage}
                 onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
-                className="rounded-md border border-white/15 bg-[#060B19] px-1.5 py-1 text-[11px] text-slate-200 focus:border-[#00F0FF] focus:outline-none"
+                className="rounded-md border border-[#141413]/15 bg-white px-1.5 py-1 text-[11px] text-[#141413] focus:border-[#1D5FBF] focus:outline-none"
               >
                 {(Object.keys(LANGUAGE_LABELS) as SupportedLanguage[]).map((code) => (
                   <option key={code} value={code}>
@@ -248,7 +248,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close support chat"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="rounded-lg p-1.5 text-[#141413]/60 hover:bg-[#f2f0ea] hover:text-[#141413] transition-colors"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -257,8 +257,8 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
 
           {/* Scan-Aware Context Indicator */}
           {latestScan && (
-            <div className="px-4 py-1.5 border-b border-white/10 bg-[#00F0FF]/5 flex items-center justify-between gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 text-[#00F0FF] truncate">
+            <div className="px-4 py-1.5 border-b border-[#141413]/10 bg-[#f2f0ea] flex items-center justify-between gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 text-[#1D5FBF] font-medium truncate">
                 <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">
                   Scan Context: {latestScan.scamLabel} ({latestScan.riskScore}/100)
@@ -267,10 +267,10 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
               <span
                 className={`font-semibold shrink-0 ${
                   latestScan.verdict === 'Potentially Fraudulent'
-                    ? 'text-[#FF2E63]'
+                    ? 'text-[#B3122F]'
                     : latestScan.verdict === 'Suspicious'
-                      ? 'text-amber-400'
-                      : 'text-emerald-400'
+                      ? 'text-[#8A5A00]'
+                      : 'text-[#0F6B45]'
                 }`}
               >
                 {tVerdict(latestScan.verdict)}
@@ -279,29 +279,29 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
           )}
 
           {/* Message Feed */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#faf9f6]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
               >
-                  <div
-                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
-                      msg.role === 'user'
-                        ? 'bg-[#00F0FF]/15 border border-[#00F0FF]/35 text-slate-100 rounded-br-sm'
-                        : 'bg-[#0E1838]/90 border border-white/10 text-slate-200 rounded-bl-sm'
-                    }`}
-                  >
-                    {msg.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
-                      part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-                        <strong key={idx} className="font-semibold text-white">
-                          {part.slice(2, -2)}
-                        </strong>
-                      ) : (
-                        <React.Fragment key={idx}>{part}</React.Fragment>
-                      )
-                    )}
-                  </div>
+                <div
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                    msg.role === 'user'
+                      ? 'bg-[#141413] border border-[#141413] text-[#faf9f6] rounded-br-sm'
+                      : 'bg-white border border-[#141413]/12 text-[#141413] rounded-bl-sm'
+                  }`}
+                >
+                  {msg.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                      <strong key={idx} className="font-semibold">
+                        {part.slice(2, -2)}
+                      </strong>
+                    ) : (
+                      <React.Fragment key={idx}>{part}</React.Fragment>
+                    )
+                  )}
+                </div>
                 {msg.role === 'assistant' && msg.actionPills && msg.actionPills.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5 max-w-[92%]">
                     {msg.actionPills.map(renderPill)}
@@ -312,7 +312,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
 
             {loading && (
               <div className="flex items-start">
-                <div className="rounded-2xl rounded-bl-sm bg-[#0E1838]/90 border border-white/10 px-3.5 py-2.5 text-xs text-slate-400">
+                <div className="rounded-2xl rounded-bl-sm bg-white border border-[#141413]/12 px-3.5 py-2.5 text-xs text-[#141413]/65">
                   {t('chat.thinking')}
                 </div>
               </div>
@@ -320,7 +320,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
           </div>
 
           {/* Quick-Starter Chips */}
-          <div className="px-3 pb-2 flex flex-wrap gap-1.5 border-t border-white/5 pt-2 bg-[#070D1F]">
+          <div className="px-3 pb-2 flex flex-wrap gap-1.5 border-t border-[#141413]/10 pt-2 bg-[#f2f0ea]">
             {([
               t('chat.starter1'),
               t('chat.starter2'),
@@ -331,7 +331,7 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={() => sendMessage(q)}
-                className="rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:border-[#00F0FF]/45 hover:text-[#00F0FF] transition-colors text-left"
+                className="rounded-full border border-[#141413]/14 bg-white px-2.5 py-1 text-[11px] text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors text-left"
               >
                 {q}
               </button>
@@ -344,20 +344,20 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 border-t border-white/10 bg-[#0B1430]/90 flex items-center gap-2"
+            className="p-3 border-t border-[#141413]/12 bg-white flex items-center gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(sanitizePlainInput(e.target.value, 600))}
               placeholder={t('chat.placeholder')}
-              className="flex-1 min-w-0 rounded-xl hud-input px-3 py-2 text-xs placeholder:text-slate-500"
+              className="flex-1 min-w-0 rounded-xl hud-input px-3 py-2 text-xs placeholder:text-[#141413]/40"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="rounded-xl bg-[#00F0FF] p-2 text-[#060B19] hover:bg-[#33f3ff] disabled:opacity-40 transition-colors shrink-0"
+              className="rounded-xl bg-[#141413] p-2 text-[#faf9f6] hover:bg-[#2a2a28] disabled:opacity-40 transition-colors shrink-0"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -370,12 +370,12 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex items-center gap-2 rounded-full border border-[#00F0FF]/45 bg-[#0B1430]/95 backdrop-blur-xl px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-black/60 hover:border-[#00F0FF] hover:shadow-[0_0_20px_rgba(0,240,255,0.25)] transition-all"
+        className="inline-flex items-center gap-2 rounded-full border border-[#141413]/18 bg-white px-4 py-2.5 text-xs font-bold text-[#141413] shadow-lg shadow-[#141413]/12 hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-all"
       >
-        <MessageCircle className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+        <MessageCircle className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
         <span>{t('chat.launcher')}</span>
         {latestScan && latestScan.riskScore >= 75 && (
-          <span className="w-2 h-2 rounded-full bg-[#FF2E63]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#B3122F]" aria-hidden="true" />
         )}
       </button>
     </div>

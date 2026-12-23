@@ -99,19 +99,19 @@ export const BrushedTitaniumShieldSvg: React.FC<
     >
       <defs>
         <linearGradient id={segGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#A6B1C2" stopOpacity="0.92" />
-          <stop offset="50%" stopColor="#64748B" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#1E293B" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#E6E3DA" stopOpacity="0.96" />
+          <stop offset="50%" stopColor="#CFCAC0" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="#ACA699" stopOpacity="0.96" />
         </linearGradient>
         <linearGradient id={rimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.9" />
-          <stop offset="55%" stopColor="#8A94A6" stopOpacity="0.75" />
-          <stop offset="100%" stopColor="#475569" stopOpacity="0.85" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#949087" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="#57544D" stopOpacity="0.85" />
         </linearGradient>
         <radialGradient id={glassGradId} cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stopColor="#1E2D4D" stopOpacity="0.95" />
-          <stop offset="65%" stopColor="#0B1120" stopOpacity="0.98" />
-          <stop offset="100%" stopColor="#05080F" stopOpacity="1" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+          <stop offset="65%" stopColor="#F2F0EA" stopOpacity="0.98" />
+          <stop offset="100%" stopColor="#E1DDD2" stopOpacity="1" />
         </radialGradient>
       </defs>
 
@@ -121,7 +121,7 @@ export const BrushedTitaniumShieldSvg: React.FC<
         cy="110"
         r="97"
         fill="none"
-        stroke="rgba(148,163,184,0.18)"
+        stroke="rgba(20,20,19,0.16)"
         strokeWidth="1"
         strokeDasharray="3 5"
       />
@@ -130,7 +130,7 @@ export const BrushedTitaniumShieldSvg: React.FC<
         cy="110"
         r="90"
         fill="none"
-        stroke="rgba(148,163,184,0.14)"
+        stroke="rgba(20,20,19,0.12)"
         strokeWidth="1"
       />
 
@@ -157,7 +157,7 @@ export const BrushedTitaniumShieldSvg: React.FC<
               d={buildSvgSegmentPath(idx, radialShift)}
               fill={`url(#${segGradId})`}
               stroke={active ? lensAccent : `url(#${rimGradId})`}
-              strokeOpacity={active ? 0.72 : 0.45}
+              strokeOpacity={active ? 0.8 : 0.65}
               strokeWidth={active ? '1.6' : '1.1'}
               strokeLinejoin="round"
             />
@@ -165,7 +165,7 @@ export const BrushedTitaniumShieldSvg: React.FC<
               cx={pipX.toFixed(1)}
               cy={pipY.toFixed(1)}
               r="2.1"
-              fill={active ? lensAccent : '#475569'}
+              fill={active ? lensAccent : '#8A877F'}
             />
           </g>
         );
@@ -267,15 +267,15 @@ export const ShieldHeroFrame: React.FC<ShieldHeroFrameProps> = ({
       {/* Subtle hairline calibration grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-35"
+        className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(148,163,184,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.05) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(20,20,19,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,19,0.04) 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
 
-      <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-[#8A94A6] tabular-nums">
+      <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-[#141413]/60 tabular-nums">
         <span>SHIELD OPTICAL MOUNT</span>
         <span>8 SEGMENTS</span>
       </div>
@@ -286,13 +286,13 @@ export const ShieldHeroFrame: React.FC<ShieldHeroFrameProps> = ({
         data-analyzing={isAnalyzing ? 'true' : 'false'}
         data-phase={scanPhase}
         data-stage={scanStage}
-        className="relative z-10 mx-auto my-2 flex h-56 w-56 items-center justify-center rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#05080F] overflow-hidden shrink-0"
+        className="relative z-10 mx-auto my-2 flex h-56 w-56 items-center justify-center rounded-xl border border-[#141413]/12 bg-[#faf9f6] overflow-hidden shrink-0"
       >
         {children}
       </div>
 
-      <div className="relative z-10 border-t border-[rgba(148,163,184,0.14)] pt-3 text-center">
-        <p className="font-mono text-[11px] text-[#8A94A6] tabular-nums truncate">
+      <div className="relative z-10 border-t border-[#141413]/10 pt-3 text-center">
+        <p className="font-mono text-[11px] text-[#141413]/65 tabular-nums truncate">
           {statusText}
         </p>
       </div>

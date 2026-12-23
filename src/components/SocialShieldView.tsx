@@ -48,7 +48,7 @@ const TAKEDOWN_FORMS: Record<SocialPlatform, { label: string; url: string }> = {
 };
 
 const FIELD_CLASS =
-  'mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-400/20 bg-[#05080F] px-3 py-2 text-xs text-[#E8EEF7] placeholder:text-[#64748B] focus:border-[#7DB2FF] focus:outline-none focus:ring-2 focus:ring-[#7DB2FF]/25 transition-colors';
+  'mt-1.5 min-h-[44px] w-full rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3 py-2 text-xs text-[#141413] placeholder:text-[#141413]/45 focus:border-[#1D5FBF] focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20 transition-colors';
 
 export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
   onGoToAnalyzer,
@@ -76,15 +76,15 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header & Situation Triage Toggle */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-400/15 pb-5">
+      <header className="flex flex-col gap-4 border-b border-[#141413]/12 pb-5">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DB2FF]">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
             Identity &amp; Account Triage Bench
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#E8EEF7] mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#141413] mt-1">
             {t('social.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-[#8A94A6] mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#141413]/65 mt-1 leading-relaxed">
             {t('social.subtitle')}
           </p>
         </div>
@@ -92,7 +92,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
         <div
           role="tablist"
           aria-label="Account incident type"
-          className="grid grid-cols-1 sm:inline-flex items-stretch gap-1 rounded-xl border border-slate-400/20 bg-[#0B1120] p-1 w-full md:w-auto shrink-0"
+          className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-1 rounded-xl border border-[#141413]/15 bg-[#f2f0ea] p-1 w-full"
         >
           <button
             type="button"
@@ -101,8 +101,8 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             onClick={() => setSituation('cloned')}
             className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
               situation === 'cloned'
-                ? 'bg-[#7DB2FF] text-[#05080F]'
-                : 'text-[#C2CBD9] hover:text-[#E8EEF7] hover:bg-white/[0.04]'
+                ? 'bg-[#1D5FBF] text-white shadow-sm'
+                : 'text-[#141413]/75 hover:text-[#141413] hover:bg-white'
             }`}
           >
             <UserX className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -115,8 +115,8 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             onClick={() => setSituation('hacked')}
             className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
               situation === 'hacked'
-                ? 'bg-[#7DB2FF] text-[#05080F]'
-                : 'text-[#C2CBD9] hover:text-[#E8EEF7] hover:bg-white/[0.04]'
+                ? 'bg-[#1D5FBF] text-white shadow-sm'
+                : 'text-[#141413]/75 hover:text-[#141413] hover:bg-white'
             }`}
           >
             <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -128,22 +128,22 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
       {situation === 'cloned' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Step 1: Warn Friends Immediately */}
-          <section className="lg:col-span-4 vx-bench-panel p-5 flex flex-col justify-between gap-5">
+          <section className="lg:col-span-4 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-col justify-between gap-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-400/15 pb-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#7DB2FF]">
+              <div className="flex items-center justify-between gap-2 border-b border-[#141413]/10 pb-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
                   {t('social.step1Label')}
                 </span>
-                <Megaphone className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+                <Megaphone className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               </div>
 
               <div>
-                <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.step1Title')}</h2>
-                <p className="text-xs text-[#8A94A6] mt-1 leading-relaxed">{t('social.step1Desc')}</p>
+                <h2 className="text-base font-semibold text-[#141413]">{t('social.step1Title')}</h2>
+                <p className="text-xs text-[#141413]/65 mt-1 leading-relaxed">{t('social.step1Desc')}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-[11px] font-medium text-[#8A94A6]">
+                <label className="block text-[11px] font-medium text-[#141413]/70">
                   <span>{t('social.platform')}</span>
                   <select
                     value={platform}
@@ -152,14 +152,14 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   >
                     {(['Instagram', 'WhatsApp', 'Facebook', 'X', 'Telegram'] as SocialPlatform[]).map(
                       (p) => (
-                        <option key={p} value={p} className="bg-[#0B1120] text-[#E8EEF7]">
+                        <option key={p} value={p} className="bg-white text-[#141413]">
                           {p}
                         </option>
                       )
                     )}
                   </select>
                 </label>
-                <label className="block text-[11px] font-medium text-[#8A94A6]">
+                <label className="block text-[11px] font-medium text-[#141413]/70">
                   <span>{t('social.fakeHandle')}</span>
                   <input
                     type="text"
@@ -174,7 +174,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setStoryPreviewUrl(generateStoryAlertPng(fakeHandle, platform))}
-                  className="min-h-[44px] flex-1 inline-flex items-center justify-center rounded-lg bg-[#7DB2FF] px-4 py-2 text-xs font-semibold text-[#05080F] hover:bg-[#93C0FF] transition-colors"
+                  className="min-h-[44px] flex-1 inline-flex items-center justify-center rounded-lg bg-[#1D5FBF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#174E9E] transition-colors"
                 >
                   {t('social.generateStory')}
                 </button>
@@ -182,7 +182,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   <a
                     href={sanitizeSafeHref(storyPreviewUrl, { allowBlob: true })}
                     download={`Veridex-Alert-${platform}.png`}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#05080F] px-3.5 py-2 text-xs font-medium text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3.5 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
                   >
                     <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{t('social.downloadPng')}</span>
@@ -191,13 +191,13 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
               </div>
 
               {storyPreviewUrl && (
-                <div className="flex items-center gap-3 rounded-xl border border-slate-400/20 bg-[#05080F] p-3">
+                <div className="flex items-center gap-3 rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-3">
                   <img
                     src={sanitizeSafeHref(storyPreviewUrl, { allowBlob: true })}
                     alt="Impersonation Story Alert Preview"
-                    className="w-12 h-20 object-cover rounded border border-slate-400/25 shrink-0"
+                    className="w-12 h-20 object-cover rounded border border-[#141413]/18 shrink-0"
                   />
-                  <span className="text-xs text-[#C2CBD9] leading-relaxed">
+                  <span className="text-xs text-[#141413]/80 leading-relaxed">
                     {t('social.storyNote')}
                   </span>
                 </div>
@@ -207,10 +207,10 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             <button
               type="button"
               onClick={() => copyText('wa-broadcast', whatsappBroadcast)}
-              className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400/25 bg-[#05080F] px-3.5 py-2.5 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+              className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3.5 py-2.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
             >
               {copiedId === 'wa-broadcast' ? (
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <Check className="w-4 h-4 text-[#0F6B45] shrink-0" aria-hidden="true" />
               ) : (
                 <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
               )}
@@ -219,18 +219,18 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
           </section>
 
           {/* Step 2: Certify & Mass-Report Takedown */}
-          <section className="lg:col-span-4 vx-bench-panel p-5 flex flex-col justify-between gap-5">
+          <section className="lg:col-span-4 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-col justify-between gap-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-400/15 pb-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#7DB2FF]">
+              <div className="flex items-center justify-between gap-2 border-b border-[#141413]/10 pb-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
                   {t('social.step2Label')}
                 </span>
-                <FileCheck2 className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+                <FileCheck2 className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               </div>
 
               <div>
-                <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.step2Title')}</h2>
-                <p className="text-xs text-[#8A94A6] mt-1 leading-relaxed">{t('social.step2Desc')}</p>
+                <h2 className="text-base font-semibold text-[#141413]">{t('social.step2Title')}</h2>
+                <p className="text-xs text-[#141413]/65 mt-1 leading-relaxed">{t('social.step2Desc')}</p>
               </div>
 
               <div className="space-y-2.5">
@@ -238,7 +238,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   href={sanitizeSafeHref(TAKEDOWN_FORMS[platform].url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-400/25 bg-[#05080F] px-3.5 py-2.5 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                  className="min-h-[44px] w-full inline-flex items-center justify-between gap-2 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3.5 py-2.5 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
                 >
                   <span className="text-left">{TAKEDOWN_FORMS[platform].label}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -247,20 +247,20 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                 <button
                   type="button"
                   onClick={() => copyText('mass-report', massReportGuide)}
-                  className="min-h-[44px] w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-400/20 bg-[#05080F] px-3.5 py-2.5 text-xs font-medium text-[#C2CBD9] hover:border-[#7DB2FF]/50 hover:text-[#E8EEF7] transition-colors"
+                  className="min-h-[44px] w-full inline-flex items-center justify-between gap-2 rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-xs font-medium text-[#141413]/85 hover:border-[#1D5FBF] hover:text-[#141413] transition-colors"
                 >
                   <span className="text-left">
                     {copiedId === 'mass-report' ? t('social.copiedMass') : t('social.copyMass')}
                   </span>
                   {copiedId === 'mass-report' ? (
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#0F6B45] shrink-0" aria-hidden="true" />
                   ) : (
                     <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
                   )}
                 </button>
               </div>
 
-              <div className="rounded-lg border border-slate-400/15 bg-[#05080F] p-3 font-mono text-[11px] text-[#8A94A6] leading-relaxed whitespace-pre-wrap break-words">
+              <div className="rounded-lg border border-[#141413]/12 bg-[#f2f0ea] p-3 font-mono text-[11px] text-[#141413]/75 leading-relaxed whitespace-pre-wrap break-words">
                 {massReportGuide}
               </div>
             </div>
@@ -268,25 +268,25 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             <button
               type="button"
               onClick={onGoToAnalyzer}
-              className="min-h-[44px] w-full inline-flex items-center justify-center rounded-lg border border-[#7DB2FF]/45 bg-[#7DB2FF]/10 px-3.5 py-2.5 text-xs font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+              className="min-h-[44px] w-full inline-flex items-center justify-center rounded-lg border border-[#1D5FBF]/35 bg-[#1D5FBF]/8 px-3.5 py-2.5 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/15 transition-colors"
             >
               {t('social.hashScanner')}
             </button>
           </section>
 
           {/* Step 3: Statutory GAC & Cybercrime Escalation */}
-          <section className="lg:col-span-4 vx-bench-panel p-5 flex flex-col justify-between gap-4">
+          <section className="lg:col-span-4 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-col justify-between gap-4">
             <div className="space-y-3.5">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-400/15 pb-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FCA5A5]">
+              <div className="flex items-center justify-between gap-2 border-b border-[#141413]/10 pb-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B3122F]">
                   {t('social.step3Label')}
                 </span>
-                <Scale className="w-4 h-4 text-[#FCA5A5] shrink-0" aria-hidden="true" />
+                <Scale className="w-4 h-4 text-[#B3122F] shrink-0" aria-hidden="true" />
               </div>
 
               <div>
-                <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.step3Title')}</h2>
-                <p className="text-xs text-[#8A94A6] mt-1 leading-relaxed">{t('social.step3Desc')}</p>
+                <h2 className="text-base font-semibold text-[#141413]">{t('social.step3Title')}</h2>
+                <p className="text-xs text-[#141413]/65 mt-1 leading-relaxed">{t('social.step3Desc')}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -296,7 +296,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   placeholder={t('social.yourName')}
                   value={victimName}
                   onChange={(e) => setVictimName(sanitizePlainInput(e.target.value, 120))}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-400/20 bg-[#05080F] px-3 py-2 text-xs text-[#E8EEF7] placeholder:text-[#64748B] focus:border-[#7DB2FF] focus:outline-none focus:ring-2 focus:ring-[#7DB2FF]/25"
+                  className="min-h-[44px] w-full rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3 py-2 text-xs text-[#141413] placeholder:text-[#141413]/45 focus:border-[#1D5FBF] focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20"
                 />
                 <input
                   type="text"
@@ -304,20 +304,20 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   placeholder={t('social.ticketRef')}
                   value={ticketRef}
                   onChange={(e) => setTicketRef(sanitizePlainInput(e.target.value, 120))}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-400/20 bg-[#05080F] px-3 py-2 font-mono text-xs text-[#E8EEF7] placeholder:text-[#64748B] focus:border-[#7DB2FF] focus:outline-none focus:ring-2 focus:ring-[#7DB2FF]/25"
+                  className="min-h-[44px] w-full rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3 py-2 font-mono text-xs text-[#141413] placeholder:text-[#141413]/45 focus:border-[#1D5FBF] focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/20"
                 />
               </div>
 
-              {/* Light Case-File Document Sheet (#E9EDF3) for Statutory Appeal Draft */}
+              {/* Light Case-File Document Sheet for Statutory Appeal Draft */}
               <div className="vx-casefile-sheet overflow-hidden">
-                <div className="flex items-center justify-between gap-2 border-b border-[#101828]/15 px-3 py-2 bg-[#E2E7F0]">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#344054]">
+                <div className="flex items-center justify-between gap-2 border-b border-[#141413]/12 px-3 py-2 bg-[#f2f0ea]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]/75">
                     <FileText className="w-3 h-3 text-[#1D5FBF] shrink-0" aria-hidden="true" />
                     <span>IT Rules 3(2)(b) Draft</span>
                   </span>
                   <span className="font-mono text-[10px] text-[#1D5FBF]">gac.gov.in</span>
                 </div>
-                <pre className="whitespace-pre-wrap break-words p-3 font-sans text-xs text-[#101828] max-h-40 overflow-y-auto leading-relaxed">
+                <pre className="whitespace-pre-wrap break-words p-3 font-sans text-xs text-[#141413] max-h-40 overflow-y-auto leading-relaxed">
                   {gacAppealDraft}
                 </pre>
               </div>
@@ -327,10 +327,10 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
               <button
                 type="button"
                 onClick={() => copyText('gac-appeal', gacAppealDraft)}
-                className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400/25 bg-[#05080F] px-3.5 py-2 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
               >
                 {copiedId === 'gac-appeal' ? (
-                  <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-[#0F6B45] shrink-0" aria-hidden="true" />
                 ) : (
                   <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
                 )}
@@ -342,7 +342,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                   href="https://gac.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#05080F] px-3 py-2 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#141413]/18 bg-[#faf9f6] px-3 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
                 >
                   <span>gac.gov.in</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -363,16 +363,16 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
       ) : (
         /* Hacked Account & WhatsApp GhostPairing 3-Step Forensic Bench */
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-          <section className="vx-bench-panel p-5 flex flex-col justify-between gap-4">
+          <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-col justify-between gap-4">
             <div className="space-y-3.5">
-              <div className="border-b border-slate-400/15 pb-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#7DB2FF]">
+              <div className="border-b border-[#141413]/10 pb-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
                   {t('social.hackStep1Label')}
                 </span>
               </div>
               <div>
-                <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.hackStep1Title')}</h2>
-                <p className="text-xs text-[#8A94A6] mt-1 leading-relaxed">{t('social.hackStep1Desc')}</p>
+                <h2 className="text-base font-semibold text-[#141413]">{t('social.hackStep1Title')}</h2>
+                <p className="text-xs text-[#141413]/65 mt-1 leading-relaxed">{t('social.hackStep1Desc')}</p>
               </div>
               <div className="space-y-2.5 pt-1">
                 {[
@@ -385,7 +385,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
                     href={sanitizeSafeHref(portal.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex items-center justify-between gap-2 rounded-lg border border-slate-400/20 bg-[#05080F] px-3.5 py-2.5 text-xs font-medium text-[#E8EEF7] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                    className="min-h-[44px] flex items-center justify-between gap-2 rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
                   >
                     <span>{portal.label}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -395,15 +395,15 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             </div>
           </section>
 
-          <section className="vx-bench-panel p-5 space-y-3.5">
-            <div className="border-b border-slate-400/15 pb-3">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+          <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3.5">
+            <div className="border-b border-[#141413]/10 pb-3">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8A5A00]">
                 {t('social.hackStep2Label')}
               </span>
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.hackStep2Title')}</h2>
-              <p className="text-xs text-[#8A94A6] mt-1 leading-relaxed">{t('social.hackStep2Desc')}</p>
+              <h2 className="text-base font-semibold text-[#141413]">{t('social.hackStep2Title')}</h2>
+              <p className="text-xs text-[#141413]/65 mt-1 leading-relaxed">{t('social.hackStep2Desc')}</p>
             </div>
             <ol className="space-y-2.5 pt-1">
               {[
@@ -414,9 +414,9 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
               ].map((stepText, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-2.5 rounded-lg border border-slate-400/15 bg-[#05080F] p-3 text-xs text-[#C2CBD9] leading-relaxed"
+                  className="flex items-start gap-2.5 rounded-lg border border-[#141413]/12 bg-[#f2f0ea] p-3 text-xs text-[#141413]/85 leading-relaxed"
                 >
-                  <span className="font-mono font-semibold text-amber-300 tabular-nums shrink-0">
+                  <span className="font-mono font-semibold text-[#8A5A00] tabular-nums shrink-0">
                     0{idx + 1}
                   </span>
                   <span>{stepText}</span>
@@ -425,15 +425,15 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
             </ol>
           </section>
 
-          <section className="vx-bench-panel border-[#F43F5E]/35 p-5 flex flex-col justify-between gap-5">
+          <section className="rounded-2xl border border-[#B3122F]/25 bg-white shadow-sm p-5 flex flex-col justify-between gap-5">
             <div className="space-y-3.5">
-              <div className="flex items-center gap-2 border-b border-[#F43F5E]/25 pb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FCA5A5]">
+              <div className="flex items-center gap-2 border-b border-[#B3122F]/15 pb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B3122F]">
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('social.hackStep3Label')}</span>
               </div>
               <div>
-                <h2 className="text-base font-semibold text-[#E8EEF7]">{t('social.hackStep3Title')}</h2>
-                <p className="text-xs text-[#C2CBD9] mt-1 leading-relaxed">{t('social.hackStep3Desc')}</p>
+                <h2 className="text-base font-semibold text-[#141413]">{t('social.hackStep3Title')}</h2>
+                <p className="text-xs text-[#141413]/75 mt-1 leading-relaxed">{t('social.hackStep3Desc')}</p>
               </div>
             </div>
 
@@ -448,7 +448,7 @@ export const SocialShieldView: React.FC<SocialShieldViewProps> = ({
               <button
                 type="button"
                 onClick={onGoToBankFreeze}
-                className="min-h-[44px] w-full rounded-lg border border-[#7DB2FF]/45 bg-[#7DB2FF]/10 px-4 py-2.5 text-xs font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+                className="min-h-[44px] w-full rounded-lg border border-[#1D5FBF]/35 bg-[#1D5FBF]/8 px-4 py-2.5 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/15 transition-colors"
               >
                 {t('social.draftFreeze')}
               </button>

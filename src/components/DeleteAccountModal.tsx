@@ -66,22 +66,22 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
       onClick={() => {
         if (!busy) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 backdrop-blur-sm p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-[#FF2E63]/35 bg-[#0A1024] p-6 shadow-2xl shadow-black/90 space-y-4"
+        className="w-full max-w-md rounded-2xl border border-[#B3122F]/30 bg-[#faf9f6] p-6 shadow-2xl space-y-4 text-[#141413]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF2E63]/40 bg-[#FF2E63]/15">
-              <AlertTriangle className="h-5 w-5 text-[#FF2E63]" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B3122F]/30 bg-red-50">
+              <AlertTriangle className="h-5 w-5 text-[#B3122F]" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="delete-account-modal-title" className="text-base font-bold text-white">
+              <h2 id="delete-account-modal-title" className="text-base font-bold text-[#141413]">
                 {t('del.title')}
               </h2>
-              <p className="text-xs text-slate-400 truncate">
+              <p className="text-xs text-[#141413]/65 truncate">
                 {userEmail || 'Signed-in Google account'}
               </p>
             </div>
@@ -92,14 +92,14 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
             disabled={busy}
             onClick={onClose}
             aria-label="Close delete account dialog"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50 transition-colors"
+            className="rounded-lg p-1.5 text-[#141413]/60 hover:bg-[#f2f0ea] hover:text-[#141413] disabled:opacity-50 transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-[#060B19]/75 p-3.5 space-y-2 text-xs text-slate-300 leading-relaxed">
-          <p className="font-semibold text-white">{t('del.confirmLead')}</p>
+        <div className="rounded-xl border border-[#141413]/12 bg-white p-3.5 space-y-2 text-xs text-[#141413]/80 leading-relaxed">
+          <p className="font-semibold text-[#141413]">{t('del.confirmLead')}</p>
           <ul className="list-disc pl-4 space-y-1">
             <li>{t('del.item1')}</li>
             <li>{t('del.item2', { count: syncedScansCount })}</li>
@@ -107,7 +107,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           </ul>
         </div>
 
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <p className="text-xs text-[#141413]/70 leading-relaxed">
           <button
             type="button"
             disabled={busy}
@@ -115,7 +115,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
               onClose();
               onOpenPrivacyPolicy();
             }}
-            className="inline-flex items-center gap-1 font-semibold text-[#00F0FF] underline underline-offset-2 hover:text-[#47f4ff]"
+            className="inline-flex items-center gap-1 font-semibold text-[#1D5FBF] underline underline-offset-2 hover:text-[#144794]"
           >
             <FileText className="w-3 h-3" aria-hidden="true" />
             <span>{t('footer.privacyPolicy')} (/privacy)</span>
@@ -123,7 +123,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
         </p>
 
         {errorMessage && (
-          <div className="rounded-xl border border-[#FF2E63]/40 bg-[#FF2E63]/10 px-3 py-2 text-xs text-[#FF8AA8]">
+          <div className="rounded-xl border border-[#B3122F]/35 bg-red-50 px-3 py-2 text-xs text-[#B3122F]">
             {errorMessage}
           </div>
         )}
@@ -133,7 +133,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-50 transition-colors"
+            className="rounded-xl border border-[#141413]/15 bg-white px-4 py-2 text-xs font-semibold text-[#141413] hover:bg-[#f2f0ea] disabled:opacity-50 transition-colors"
           >
             {t('del.cancel')}
           </button>
@@ -141,7 +141,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
             type="button"
             disabled={busy}
             onClick={handleConfirm}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF2E63] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d52] disabled:opacity-60 shadow-[0_0_16px_rgba(255,46,99,0.28)] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-white hover:bg-[#961028] disabled:opacity-60 transition-colors"
           >
             {busy ? (
               <>

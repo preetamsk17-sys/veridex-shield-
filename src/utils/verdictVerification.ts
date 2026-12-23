@@ -190,37 +190,37 @@ export function drawWhatsAppWarningCardPng(params: {
     }
 
     // Background
-    ctx.fillStyle = '#060B19';
+    ctx.fillStyle = '#FAF9F6';
     ctx.fillRect(0, 0, 1080, 1080);
 
     // Subtle top accent bar
     const isDanger = params.riskScore >= 75;
-    ctx.fillStyle = isDanger ? '#FF2E63' : '#F59E0B';
+    ctx.fillStyle = isDanger ? '#B3122F' : '#8A5A00';
     ctx.fillRect(0, 0, 1080, 22);
 
     // Header badge
-    ctx.fillStyle = isDanger ? '#4C0D1E' : '#452A06';
+    ctx.fillStyle = isDanger ? '#FDF2F4' : '#FEF9EC';
     ctx.fillRect(72, 74, 936, 118);
-    ctx.strokeStyle = isDanger ? '#FF2E63' : '#F59E0B';
+    ctx.strokeStyle = isDanger ? '#B3122F' : '#8A5A00';
     ctx.lineWidth = 3;
     ctx.strokeRect(72, 74, 936, 118);
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = isDanger ? '#B3122F' : '#8A5A00';
     ctx.font = 'bold 42px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`FAMILY CYBER ALERT · ${params.verdictLabel.toUpperCase()}`, 104, 146);
 
     // Scam Category + Risk Score
-    ctx.fillStyle = '#00F0FF';
+    ctx.fillStyle = '#1D5FBF';
     ctx.font = 'bold 34px monospace';
     ctx.fillText(`${params.ledgerId}   ·   RISK SCORE ${params.riskScore}/100`, 72, 270);
 
-    ctx.fillStyle = '#F8FAFC';
+    ctx.fillStyle = '#141413';
     ctx.font = 'bold 48px sans-serif';
     ctx.fillText(params.scamLabel.slice(0, 42), 72, 344);
 
     // Wrapped summary text
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = '#3A3A37';
     ctx.font = '34px sans-serif';
     const words = params.summary.split(/\s+/);
     let line = '';
@@ -241,19 +241,19 @@ export function drawWhatsAppWarningCardPng(params: {
     }
 
     // Bottom safety box
-    ctx.fillStyle = '#0B132B';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(72, 730, 936, 275);
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+    ctx.strokeStyle = 'rgba(20, 20, 19, 0.16)';
     ctx.lineWidth = 2;
     ctx.strokeRect(72, 730, 936, 275);
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#141413';
     ctx.font = 'bold 32px sans-serif';
     ctx.fillText('1. Do NOT click the link or reply under urgency.', 104, 795);
     ctx.fillText('2. NEVER share OTP, UPI PIN, or install .APK files.', 104, 848);
     ctx.fillText('3. Dial 1930 or check Cybercrime.gov.in if paid.', 104, 901);
 
-    ctx.fillStyle = '#00F0FF';
+    ctx.fillStyle = '#1D5FBF';
     ctx.font = '24px monospace';
     ctx.fillText(`Verify: ${params.verifyUrl.slice(0, 56)}`, 104, 966);
 

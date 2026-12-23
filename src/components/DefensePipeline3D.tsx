@@ -169,11 +169,11 @@ function createBrushedTitaniumTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#8A94A6';
+    ctx.fillStyle = '#d4d0c7';
     ctx.fillRect(0, 0, 256, 256);
     for (let y = 0; y < 256; y++) {
-      const shade = 126 + Math.floor(Math.sin(y * 0.65) * 14 + (y % 4) * 5);
-      ctx.fillStyle = `rgb(${shade},${shade + 4},${shade + 10})`;
+      const shade = 198 + Math.floor(Math.sin(y * 0.65) * 14 + (y % 4) * 4);
+      ctx.fillStyle = `rgb(${shade},${shade - 2},${shade - 6})`;
       ctx.fillRect(0, y, 256, 1);
     }
   }
@@ -191,9 +191,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 122);
-    grad.addColorStop(0, 'rgba(2, 5, 12, 0.72)');
-    grad.addColorStop(0.55, 'rgba(2, 5, 12, 0.28)');
-    grad.addColorStop(1, 'rgba(2, 5, 12, 0)');
+    grad.addColorStop(0, 'rgba(20, 20, 19, 0.24)');
+    grad.addColorStop(0.55, 'rgba(20, 20, 19, 0.08)');
+    grad.addColorStop(1, 'rgba(20, 20, 19, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -209,20 +209,20 @@ function createNodeLabelTexture(code: string, label: string, selected: boolean):
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, 256, 80);
-    ctx.fillStyle = selected ? 'rgba(125, 178, 255, 0.22)' : 'rgba(11, 17, 32, 0.9)';
-    ctx.strokeStyle = selected ? '#7DB2FF' : 'rgba(148, 163, 184, 0.35)';
+    ctx.fillStyle = selected ? 'rgba(29, 95, 191, 0.14)' : 'rgba(255, 255, 255, 0.94)';
+    ctx.strokeStyle = selected ? '#1D5FBF' : 'rgba(20, 20, 19, 0.22)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.roundRect(8, 10, 240, 60, 10);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = selected ? '#7DB2FF' : '#8A94A6';
+    ctx.fillStyle = selected ? '#1D5FBF' : 'rgba(20, 20, 19, 0.55)';
     ctx.font = '600 18px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`ENG ${code}`, 128, 34);
 
-    ctx.fillStyle = '#E8EEF7';
+    ctx.fillStyle = '#141413';
     ctx.font = '600 20px "JetBrains Mono", monospace';
     ctx.fillText(label, 128, 58);
   }
@@ -233,12 +233,12 @@ function createNodeLabelTexture(code: string, label: string, selected: boolean):
 
 function getPostureHex(posture: ShieldPosture): { base: number; emissive: number; css: string } {
   if (posture === 'Safe') {
-    return { base: 0x34d399, emissive: 0x0f6b45, css: '#34D399' };
+    return { base: 0x0f6b45, emissive: 0x064e3b, css: '#0F6B45' };
   }
   if (posture === 'Suspicious') {
-    return { base: 0xf59e0b, emissive: 0x8a5a00, css: '#F59E0B' };
+    return { base: 0xd97706, emissive: 0x8a5a00, css: '#B45309' };
   }
-  return { base: 0xf43f5e, emissive: 0xb3122f, css: '#F43F5E' };
+  return { base: 0xb3122f, emissive: 0x881337, css: '#B3122F' };
 }
 
 export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
@@ -388,9 +388,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const obsidianHex = 0x05080f;
-    scene.background = new THREE.Color(obsidianHex);
-    scene.fog = new THREE.FogExp2(obsidianHex, 0.032);
+    const creamHex = 0xfaf9f6;
+    scene.background = new THREE.Color(creamHex);
+    scene.fog = new THREE.FogExp2(creamHex, 0.022);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -407,11 +407,11 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.target.set(0, 1.35, 0);
 
-    // Balanced Examination Bench 3-point studio lighting (zero harsh glare/bloom)
-    const hemiLight = new THREE.HemisphereLight(0x9ec5fe, 0x0b1120, 0.72);
+    // Balanced Examination Bench 3-point studio lighting for cream porcelain
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe7e4dc, 1.0);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.0);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.75);
     keyLight.position.set(4.8, 7.8, 5.2);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.width = 1024;
@@ -424,7 +424,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7db2ff, 0.95);
+    const rimLight = new THREE.DirectionalLight(0x1d5fbf, 0.45);
     rimLight.position.set(-5.0, 3.8, -4.8);
     scene.add(rimLight);
 
@@ -437,9 +437,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     // Grounded precision bench deck
     const deckGeo = new THREE.CylinderGeometry(8.2, 8.5, 0.18, 64);
     const deckMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1120,
-      roughness: 0.86,
-      metalness: 0.14,
+      color: 0xf2f0ea,
+      roughness: 0.85,
+      metalness: 0.06,
     });
     const deckMesh = new THREE.Mesh(deckGeo, deckMat);
     deckMesh.position.y = -0.09;
@@ -450,9 +450,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     const calibrationRingGeo = new THREE.RingGeometry(2.65, 2.71, 72);
     calibrationRingGeo.rotateX(-Math.PI / 2);
     const calibrationRingMat = new THREE.MeshStandardMaterial({
-      color: 0x7db2ff,
+      color: 0x1d5fbf,
       roughness: 0.35,
-      metalness: 0.65,
+      metalness: 0.55,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -468,7 +468,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
       map: shadowTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.72,
+      opacity: 0.55,
     });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
@@ -480,18 +480,18 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     const chamberGroup = new THREE.Group();
     scene.add(chamberGroup);
 
-    // Brushed Titanium PBR material
+    // Brushed Silver / Stone PBR materials
     const titaniumMat = new THREE.MeshPhysicalMaterial({
-      color: 0x8a94a6,
-      roughness: 0.24,
-      metalness: 0.9,
-      anisotropy: 0.72,
+      color: 0xc2beb3,
+      roughness: 0.28,
+      metalness: 0.68,
+      anisotropy: 0.5,
       roughnessMap: brushedMap,
     });
     const slateMat = new THREE.MeshStandardMaterial({
-      color: 0x162033,
-      roughness: 0.76,
-      metalness: 0.25,
+      color: 0xdcd8ce,
+      roughness: 0.62,
+      metalness: 0.16,
     });
     disposables.push(titaniumMat, slateMat);
 
@@ -574,9 +574,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
     // Outer Gyroscopic Telemetry Bus Ring
     const busRingGeo = new THREE.TorusGeometry(2.38, 0.022, 12, 80);
     const busRingMat = new THREE.MeshStandardMaterial({
-      color: 0x475569,
+      color: 0x94a3b8,
       roughness: 0.36,
-      metalness: 0.78,
+      metalness: 0.58,
     });
     const busRing = new THREE.Mesh(busRingGeo, busRingMat);
     busRing.rotation.x = Math.PI * 0.5;
@@ -610,9 +610,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
       g.position.set(x, y, z);
 
       const housingMat = new THREE.MeshStandardMaterial({
-        color: 0x162033,
-        roughness: 0.64,
-        metalness: 0.35,
+        color: 0xe6e3da,
+        roughness: 0.54,
+        metalness: 0.2,
       });
       const housing = new THREE.Mesh(podHousingGeo, housingMat);
       housing.castShadow = true;
@@ -621,9 +621,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
       disposables.push(housingMat);
 
       const rimMat = new THREE.MeshStandardMaterial({
-        color: 0x8a94a6,
+        color: 0x94a3b8,
         roughness: 0.28,
-        metalness: 0.85,
+        metalness: 0.65,
       });
       const rim = new THREE.Mesh(podRimGeo, rimMat);
       rim.position.y = 0.06;
@@ -632,11 +632,11 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
       disposables.push(rimMat);
 
       const coreMat = new THREE.MeshStandardMaterial({
-        color: 0x7db2ff,
+        color: 0x1d5fbf,
         emissive: 0x1d5fbf,
-        emissiveIntensity: 0.35,
+        emissiveIntensity: 0.2,
         roughness: 0.2,
-        metalness: 0.72,
+        metalness: 0.52,
       });
       const coreMesh = new THREE.Mesh(podCoreGeo, coreMat);
       coreMesh.position.y = 0.12;
@@ -731,11 +731,11 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
 
         g.position.set(bx * radialScale, by * (1 + currentExplode * 0.65) + liftY, bz * radialScale);
 
-        nodeCoreMats[idx].color.setHex(isSelected ? 0x7db2ff : inStage ? 0x64748b : 0x334155);
-        nodeCoreMats[idx].emissive.setHex(isSelected ? 0x7db2ff : 0x1d5fbf);
-        nodeCoreMats[idx].emissiveIntensity = isSelected ? 0.72 : inStage ? 0.22 : 0.06;
+        nodeCoreMats[idx].color.setHex(isSelected ? 0x1d5fbf : inStage ? 0x64748b : 0x94a3b8);
+        nodeCoreMats[idx].emissive.setHex(0x1d5fbf);
+        nodeCoreMats[idx].emissiveIntensity = isSelected ? 0.45 : inStage ? 0.14 : 0.04;
 
-        nodeRingMats[idx].color.setHex(isSelected ? 0x7db2ff : 0x8a94a6);
+        nodeRingMats[idx].color.setHex(isSelected ? 0x1d5fbf : 0x94a3b8);
 
         const spriteMat = nodeSprites[idx].material as THREE.SpriteMaterial;
         const desiredTex = isSelected
@@ -878,44 +878,44 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
   return (
     <div className="space-y-5">
       {/* Optical Inspection Chamber (WebGL on Desktop / Interactive SVG Gyroscopic Diagram on Mobile & Low-End) */}
-      <div className="relative w-full rounded-[14px] overflow-hidden border border-slate-400/20 bg-[#05080F]">
+      <div className="relative w-full rounded-[14px] overflow-hidden border border-[#141413]/15 bg-[#faf9f6] shadow-sm">
         {!use2DFallback ? (
           <div className="relative w-full h-[460px] md:h-[540px]">
             <div ref={mountRef} data-testid="three-shield-canvas" className="w-full h-full" />
 
-            {/* Top-Left Minimal Spec Header (solid rgba surface, no backdrop-filter over WebGL) */}
+            {/* Top-Left Minimal Spec Header */}
             <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-start justify-between gap-2">
-              <div className="pointer-events-auto rounded-lg border border-slate-400/20 bg-[#0B1120]/95 px-3.5 py-2 text-[#E8EEF7]">
+              <div className="pointer-events-auto rounded-lg border border-[#141413]/15 bg-white/95 px-3.5 py-2 text-[#141413] shadow-sm">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px]">
-                  <span className="uppercase tracking-wider text-[#7DB2FF]">
+                  <span className="uppercase tracking-wider font-semibold text-[#1D5FBF]">
                     8-Engine Optical Chamber
                   </span>
-                  <span className="text-[#64748B]" aria-hidden="true">
+                  <span className="text-[#141413]/35" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#8A94A6]">
+                  <span className="text-[#141413]/65">
                     {t('p3d.overviewPrefix')}{' '}
-                    <strong className="text-[#E8EEF7]">{tVerdict(posture)}</strong>
+                    <strong className="text-[#141413]">{tVerdict(posture)}</strong>
                   </span>
                 </div>
-                <p className="text-xs text-[#8A94A6] mt-0.5">
+                <p className="text-xs text-[#141413]/65 mt-0.5">
                   Click any 3D engine pod or stage card below to inspect inputs, latency budget, and zero-retention rules.
                 </p>
               </div>
             </div>
 
-            {/* Unified Collapsible Bottom Control Dock (no backdrop-filter over WebGL) */}
+            {/* Unified Collapsible Bottom Control Dock */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(860px,94%)] flex flex-col items-center">
               <button
                 type="button"
                 onClick={() => setDockCollapsed((v) => !v)}
-                className="min-h-[44px] mb-1 rounded-t-lg border border-b-0 border-slate-400/20 bg-[#0B1120]/95 px-3.5 py-2 font-mono text-[11px] font-medium text-[#C2CBD9] hover:text-[#7DB2FF] transition-colors whitespace-nowrap"
+                className="min-h-[44px] mb-1 rounded-t-lg border border-b-0 border-[#141413]/15 bg-white/95 px-3.5 py-2 font-mono text-[11px] font-medium text-[#141413]/75 hover:text-[#1D5FBF] transition-colors whitespace-nowrap shadow-sm"
               >
                 {dockCollapsed ? t('p3d.showControls') : t('p3d.hideControls')}
               </button>
 
               {!dockCollapsed && (
-                <div className="w-full rounded-xl border border-slate-400/20 bg-[#0B1120]/95 px-3.5 py-2.5 text-[#E8EEF7] flex flex-wrap items-center justify-between gap-3">
+                <div className="w-full rounded-xl border border-[#141413]/15 bg-white/95 px-3.5 py-2.5 text-[#141413] shadow-md flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {[0, 1, 2, 3, 4].map((st) => (
                       <button
@@ -924,8 +924,8 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                         onClick={() => onSelectStage?.(st)}
                         className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                           activeStage === st
-                            ? 'bg-[#7DB2FF] text-[#05080F]'
-                            : 'bg-[#05080F] border border-slate-400/15 text-[#C2CBD9] hover:border-[#7DB2FF]/50 hover:text-[#E8EEF7]'
+                            ? 'bg-[#1D5FBF] text-white'
+                            : 'bg-[#faf9f6] border border-[#141413]/15 text-[#141413]/80 hover:border-[#1D5FBF] hover:text-[#1D5FBF]'
                         }`}
                       >
                         {st === 0
@@ -936,7 +936,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                   </div>
 
                   <div className="flex items-center gap-3 flex-wrap">
-                    <label className="flex items-center gap-2 text-xs text-[#C2CBD9] whitespace-nowrap">
+                    <label className="flex items-center gap-2 text-xs text-[#141413]/80 whitespace-nowrap">
                       <span>{t('p3d.explodedView')}</span>
                       <input
                         type="range"
@@ -945,11 +945,11 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                         step={0.05}
                         value={explodeAmount}
                         onChange={(e) => setExplodeAmount(Number(e.target.value))}
-                        className="w-24 accent-[#7DB2FF]"
+                        className="w-24 accent-[#1D5FBF]"
                       />
                     </label>
 
-                    <div className="flex items-center gap-1 bg-[#05080F] border border-slate-400/20 p-1 rounded-lg">
+                    <div className="flex items-center gap-1 bg-[#f2f0ea] border border-[#141413]/15 p-1 rounded-lg">
                       {(['front', 'orbit', 'top'] as const).map((preset) => (
                         <button
                           key={preset}
@@ -957,8 +957,8 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                           onClick={() => setCameraPreset(preset)}
                           className={`min-h-[44px] px-2.5 py-1.5 rounded-md text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
                             cameraPreset === preset
-                              ? 'bg-[#7DB2FF] text-[#05080F]'
-                              : 'text-[#8A94A6] hover:text-[#E8EEF7]'
+                              ? 'bg-[#1D5FBF] text-white'
+                              : 'text-[#141413]/70 hover:text-[#141413]'
                           }`}
                         >
                           {preset === 'front'
@@ -973,7 +973,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                     <button
                       type="button"
                       onClick={() => setManualViewMode('2d')}
-                      className="min-h-[44px] px-3 py-1.5 rounded-lg border border-slate-400/20 bg-[#05080F] font-mono text-[11px] font-medium text-[#C2CBD9] hover:border-[#7DB2FF]/50 hover:text-[#7DB2FF] transition-colors whitespace-nowrap"
+                      className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#141413]/15 bg-[#faf9f6] font-mono text-[11px] font-medium text-[#141413]/80 hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors whitespace-nowrap"
                     >
                       2D Diagram
                     </button>
@@ -986,27 +986,27 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
           /* Low-End Android / Mobile (<640px) / Reduced-Motion Interactive SVG Gyroscopic Fallback */
           <div
             data-testid="pipeline-2d-fallback"
-            className="p-4 sm:p-5 space-y-4 bg-[#05080F]"
+            className="p-4 sm:p-5 space-y-4 bg-[#faf9f6]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/15 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141413]/12 pb-3">
               <div className="min-w-0">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[#7DB2FF]">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
                   2D Gyroscopic Telemetry Diagram
                 </div>
-                <div className="text-xs text-[#8A94A6] mt-0.5">
+                <div className="text-xs text-[#141413]/65 mt-0.5">
                   {t('p3d.overviewPrefix')}{' '}
-                  <strong className="text-[#E8EEF7]">{tVerdict(posture)}</strong>
+                  <strong className="text-[#141413]">{tVerdict(posture)}</strong>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded border border-slate-400/20 bg-[#0B1120] px-2.5 py-1 font-mono text-[10px] text-[#8A94A6]">
+                <span className="rounded border border-[#141413]/15 bg-white px-2.5 py-1 font-mono text-[10px] text-[#141413]/70">
                   {fallbackReason || '2D Lightweight Mode'}
                 </span>
                 {!webglFailed && !isCompactViewport && (
                   <button
                     type="button"
                     onClick={() => setManualViewMode('3d')}
-                    className="min-h-[44px] rounded-lg border border-[#7DB2FF]/45 bg-[#7DB2FF]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20 transition-colors"
+                    className="min-h-[44px] rounded-lg border border-[#1D5FBF]/35 bg-[#1D5FBF]/8 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/15 transition-colors"
                   >
                     Open 3D WebGL
                   </button>
@@ -1022,13 +1022,13 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                 aria-label="Interactive 8-engine gyroscopic defense pipeline diagram"
                 className="w-full max-w-[340px] h-auto select-none"
               >
-                {/* Outer & Inner Titanium Calibration Rings */}
+                {/* Outer & Inner Silver Calibration Rings */}
                 <circle
                   cx="180"
                   cy="160"
                   r="116"
                   fill="none"
-                  stroke="rgba(148,163,184,0.22)"
+                  stroke="rgba(20,20,19,0.22)"
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
@@ -1037,16 +1037,16 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                   cy="160"
                   r="76"
                   fill="none"
-                  stroke="rgba(125,178,255,0.22)"
+                  stroke="rgba(29,95,191,0.25)"
                   strokeWidth="1"
                 />
                 <circle
                   cx="180"
                   cy="160"
                   r="42"
-                  fill="#0B1120"
+                  fill="#ffffff"
                   stroke={postureMeta.css}
-                  strokeWidth="2"
+                  strokeWidth="2.5"
                 />
 
                 {/* Radial Bus Struts + Clickable 8 Nodes */}
@@ -1070,20 +1070,20 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                         y1={iy}
                         x2={cx}
                         y2={cy}
-                        stroke={isSelected ? '#7DB2FF' : 'rgba(148,163,184,0.25)'}
+                        stroke={isSelected ? '#1D5FBF' : 'rgba(20,20,19,0.2)'}
                         strokeWidth={isSelected ? '2.2' : '1'}
                       />
                       <circle
                         cx={cx}
                         cy={cy}
                         r={isSelected ? '22' : '19'}
-                        fill={isSelected ? '#7DB2FF' : '#0B1120'}
+                        fill={isSelected ? '#1D5FBF' : '#ffffff'}
                         stroke={
                           isSelected
-                            ? '#E8EEF7'
+                            ? '#141413'
                             : inStage
-                              ? 'rgba(125,178,255,0.55)'
-                              : 'rgba(148,163,184,0.28)'
+                              ? 'rgba(29,95,191,0.6)'
+                              : 'rgba(20,20,19,0.25)'
                         }
                         strokeWidth={isSelected ? '2' : '1.5'}
                       />
@@ -1091,7 +1091,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                         x={cx}
                         y={cy + 4}
                         textAnchor="middle"
-                        fill={isSelected ? '#05080F' : '#E8EEF7'}
+                        fill={isSelected ? '#ffffff' : '#141413'}
                         fontSize="11"
                         fontWeight="700"
                         fontFamily="JetBrains Mono, monospace"
@@ -1107,9 +1107,9 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                   x="180"
                   y="156"
                   textAnchor="middle"
-                  fill="#7DB2FF"
+                  fill="#1D5FBF"
                   fontSize="10"
-                  fontWeight="600"
+                  fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   8 / 8
@@ -1118,7 +1118,7 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                   x="180"
                   y="172"
                   textAnchor="middle"
-                  fill="#E8EEF7"
+                  fill="#141413"
                   fontSize="9"
                   fontWeight="600"
                   fontFamily="JetBrains Mono, monospace"
@@ -1137,8 +1137,8 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                   onClick={() => onSelectStage?.(st)}
                   className={`min-h-[44px] flex-1 min-w-[96px] px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                     activeStage === st
-                      ? 'bg-[#7DB2FF] text-[#05080F]'
-                      : 'bg-[#0B1120] border border-slate-400/20 text-[#C2CBD9] hover:border-[#7DB2FF]/50'
+                      ? 'bg-[#1D5FBF] text-white'
+                      : 'bg-white border border-[#141413]/15 text-[#141413]/80 hover:border-[#1D5FBF]'
                   }`}
                 >
                   {st === 0
@@ -1154,10 +1154,10 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
       {/* Interactive 8-Engine Selector Grid (Always Accessible on Desktop & 360px Mobile, >= 44px) */}
       <section aria-label="8-Engine Analytical Pipeline Stages" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8A94A6]">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#141413]/65">
             Select Engine Stage to Inspect (01–08)
           </h2>
-          <span className="font-mono text-[11px] text-[#7DB2FF] tabular-nums">
+          <span className="font-mono text-[11px] font-semibold text-[#1D5FBF] tabular-nums">
             Active: Engine {selectedEngine.code} / 08
           </span>
         </div>
@@ -1174,25 +1174,25 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
                 onClick={() => handleSelectEngine(engine.index)}
                 className={`min-h-[56px] rounded-xl border p-3.5 text-left transition-colors flex flex-col justify-between gap-1.5 ${
                   isSelected
-                    ? 'border-[#7DB2FF] bg-[#7DB2FF]/12 text-[#E8EEF7]'
+                    ? 'border-[#1D5FBF] bg-[#1D5FBF]/8 text-[#141413] shadow-sm'
                     : inStage
-                      ? 'border-slate-400/18 bg-[#0B1120] text-[#C2CBD9] hover:border-slate-400/40'
-                      : 'border-slate-400/10 bg-[#0B1120]/60 text-[#8A94A6] hover:border-slate-400/30'
+                      ? 'border-[#141413]/15 bg-white text-[#141413]/85 hover:border-[#1D5FBF]'
+                      : 'border-[#141413]/10 bg-white/60 text-[#141413]/55 hover:border-[#141413]/25'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
                   <span
                     className={`font-mono text-[11px] font-semibold tabular-nums ${
-                      isSelected ? 'text-[#7DB2FF]' : 'text-[#8A94A6]'
+                      isSelected ? 'text-[#1D5FBF]' : 'text-[#141413]/60'
                     }`}
                   >
                     ENG {engine.code}
                   </span>
-                  <span className="font-mono text-[10px] text-[#8A94A6] tabular-nums">
+                  <span className="font-mono text-[10px] text-[#141413]/55 tabular-nums">
                     {engine.latencyBudget.split('(')[0].trim()}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-[#E8EEF7] leading-snug">
+                <div className="text-xs font-semibold text-[#141413] leading-snug">
                   {engine.name}
                 </div>
               </button>
@@ -1201,66 +1201,66 @@ export const DefensePipeline3D: React.FC<DefensePipeline3DProps> = ({
         </div>
       </section>
 
-      {/* Selected Engine Forensic Bench Detail Card (#0B1120) */}
+      {/* Selected Engine Forensic Bench Detail Card */}
       <section
         aria-label="Selected Pipeline Engine Telemetry"
-        className="vx-bench-panel p-5 space-y-4"
+        className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-400/15 pb-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#141413]/10 pb-3.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span className="font-semibold text-[#7DB2FF] tabular-nums">
+              <span className="font-semibold text-[#1D5FBF] tabular-nums">
                 ENGINE {selectedEngine.code} / 08
               </span>
-              <span className="text-[#64748B]" aria-hidden="true">
+              <span className="text-[#141413]/35" aria-hidden="true">
                 ·
               </span>
-              <span className="text-[#8A94A6] uppercase tracking-wider">
+              <span className="text-[#141413]/65 uppercase tracking-wider">
                 {selectedEngine.stageGroupLabel}
               </span>
             </div>
-            <h3 className="text-base sm:text-lg font-semibold text-[#E8EEF7] mt-1">
+            <h3 className="text-base sm:text-lg font-semibold text-[#141413] mt-1">
               {selectedEngine.name}
             </h3>
           </div>
-          <span className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-md border border-[#7DB2FF]/35 bg-[#05080F] px-3 py-1.5 font-mono text-xs font-semibold text-[#7DB2FF] tabular-nums whitespace-nowrap">
+          <span className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-md border border-[#1D5FBF]/25 bg-[#1D5FBF]/8 px-3 py-1.5 font-mono text-xs font-semibold text-[#1D5FBF] tabular-nums whitespace-nowrap">
             <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{selectedEngine.latencyBudget}</span>
           </span>
         </div>
 
-        <p className="text-xs sm:text-sm text-[#C2CBD9] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#141413]/80 leading-relaxed">
           {selectedEngine.summary}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A94A6]">
-              <Database className="w-3.5 h-3.5 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]/60">
+              <Database className="w-3.5 h-3.5 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               <span>Engine Inputs</span>
             </div>
-            <p className="text-xs text-[#E8EEF7] leading-relaxed">{selectedEngine.inputs}</p>
+            <p className="text-xs text-[#141413] leading-relaxed">{selectedEngine.inputs}</p>
           </div>
 
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A94A6]">
-              <Cpu className="w-3.5 h-3.5 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]/60">
+              <Cpu className="w-3.5 h-3.5 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               <span>Latency Budget</span>
             </div>
-            <p className="font-mono text-xs font-semibold text-[#7DB2FF] tabular-nums leading-relaxed">
+            <p className="font-mono text-xs font-semibold text-[#1D5FBF] tabular-nums leading-relaxed">
               {selectedEngine.latencyBudget}
             </p>
-            <p className="text-[11px] text-[#8A94A6]">
-              Stage Group: <span className="font-mono text-[#C2CBD9]">{selectedEngine.stageGroupLabel}</span>
+            <p className="text-[11px] text-[#141413]/65">
+              Stage Group: <span className="font-mono text-[#141413]">{selectedEngine.stageGroupLabel}</span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A94A6]">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]/60">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B45] shrink-0" aria-hidden="true" />
               <span>Zero-Retention Rule</span>
             </div>
-            <p className="text-xs text-[#E8EEF7] leading-relaxed">
+            <p className="text-xs text-[#141413] leading-relaxed">
               {selectedEngine.zeroRetentionRule}
             </p>
           </div>

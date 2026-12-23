@@ -40,46 +40,47 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-5 hud-card rounded-2xl p-5 space-y-4">
+      <div className="lg:col-span-5 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-white">
+          <h3 className="text-base font-bold text-[#141413]">
             Android Companion &amp; Cloud Sync
           </h3>
-          <Smartphone className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+          <Smartphone className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
         </div>
 
-        <p className="text-xs text-slate-300 leading-relaxed">
-          Install Veridex as a standalone Android PWA or inspect the native Kotlin Jetpack Compose companion in <code className="font-mono text-[#00F0FF]">/android</code> synced with Firestore.
+        <p className="text-xs text-[#141413]/75 leading-relaxed">
+          Install Veridex as a standalone Android PWA or inspect the native Kotlin Jetpack Compose companion in{' '}
+          <code className="font-mono text-[#1D5FBF] bg-[#f2f0ea] px-1.5 py-0.5 rounded">/android</code> synced with Firestore.
         </p>
 
-        <div className="rounded-xl border border-white/10 bg-[#060B19]/70 p-3.5 space-y-2 text-xs">
+        <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-400">Cloud Sync Status</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-white truncate">
-              <Cloud className="w-3.5 h-3.5 text-[#00F0FF] shrink-0" aria-hidden="true" />
+            <span className="text-[#141413]/65">Cloud Sync Status</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#141413] truncate">
+              <Cloud className="w-3.5 h-3.5 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               {isFirebaseSignedIn ? `Synced (${userEmail})` : 'Sign in via History → Sync'}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">Synced Scan Records</span>
-            <span className="font-mono font-bold text-[#00F0FF] tabular-nums">{syncedScansCount}</span>
+            <span className="text-[#141413]/65">Synced Scan Records</span>
+            <span className="font-mono font-bold text-[#1D5FBF] tabular-nums">{syncedScansCount}</span>
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="text-xs font-semibold text-slate-200">Install Standalone App</div>
+          <div className="text-xs font-semibold text-[#141413]">Install Standalone App</div>
           <div className="flex flex-wrap items-center gap-2">
             <PWAInstallButton />
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[#141413]/65">
               Or use Chrome Menu → &ldquo;Add to Home Screen&rdquo;.
             </span>
           </div>
         </div>
 
-        <div className="pt-3 border-t border-white/10 space-y-2">
-          <div className="text-xs font-semibold text-slate-200">Registered Devices</div>
+        <div className="pt-3 border-t border-[#141413]/12 space-y-2">
+          <div className="text-xs font-semibold text-[#141413]">Registered Devices</div>
           {pairedDevices.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#141413]/65">
               Sign in with Google OAuth to view paired Web &amp; Android devices.
             </p>
           ) : (
@@ -87,14 +88,14 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
               {pairedDevices.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#060B19]/60 px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-[#141413]/12 bg-[#faf9f6] px-3 py-2 text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                    <span className="font-medium text-white capitalize">{d.platform}</span>
-                    <span className="text-slate-400 truncate max-w-[140px]">{d.deviceName}</span>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0F6B45]" aria-hidden="true" />
+                    <span className="font-medium text-[#141413] capitalize">{d.platform}</span>
+                    <span className="text-[#141413]/65 truncate max-w-[140px]">{d.deviceName}</span>
                   </div>
-                  <span className="font-mono text-slate-400">{d.appVersion}</span>
+                  <span className="font-mono text-[#141413]/65">{d.appVersion}</span>
                 </li>
               ))}
             </ul>
@@ -103,11 +104,11 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
       </div>
 
       {/* Native Kotlin Source Browser */}
-      <div className="lg:col-span-7 hud-card rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div className="lg:col-span-7 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141413]/12 pb-3">
           <div className="flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-white">
+            <Code2 className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-[#141413]">
               Native Android Companion Source (/android)
             </h3>
           </div>
@@ -119,7 +120,7 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1800);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-[#00F0FF]/50"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#141413]/15 bg-[#faf9f6] px-3 py-1.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
             >
               <Copy className="w-3.5 h-3.5" aria-hidden="true" />
               {copied ? 'Copied' : 'Copy File'}
@@ -133,10 +134,10 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
               key={f.path}
               type="button"
               onClick={() => setSelectedPath(f.path)}
-              className={`rounded-lg px-2.5 py-1.5 font-mono text-xs transition-colors ${
+              className={`rounded-lg min-h-[44px] sm:min-h-[36px] px-3 py-1.5 font-mono text-xs transition-colors ${
                 activeFile?.path === f.path
-                  ? 'bg-[#00F0FF] text-[#060B19] font-bold'
-                  : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                  ? 'bg-[#1D5FBF] text-white font-bold shadow-sm'
+                  : 'border border-[#141413]/12 bg-[#faf9f6] text-[#141413]/75 hover:bg-[#f2f0ea] hover:text-[#141413]'
               }`}
             >
               {f.path.split('/').pop()}
@@ -145,7 +146,7 @@ export const AndroidCompanionView: React.FC<AndroidCompanionViewProps> = ({
         </div>
 
         {activeFile && (
-          <pre className="max-h-[420px] overflow-auto rounded-xl border border-white/10 bg-[#040711] p-4 font-mono text-xs text-slate-200 leading-relaxed">
+          <pre className="max-h-[420px] overflow-auto rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-4 font-mono text-xs text-[#141413] leading-relaxed">
             {activeFile.content}
           </pre>
         )}

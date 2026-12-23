@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Download,
   ExternalLink,
@@ -63,6 +64,7 @@ import { buildCaseFilePdfPayload } from './forensicEvidenceModel';
 import { ForensicPrintModal, type ForensicDossierPrintData } from './ForensicPrintModal';
 import { HomeShowcaseSection } from './HomeShowcaseSection';
 import { LiveThreatPulseWidget } from './LiveThreatPulseWidget';
+import { MagneticButton } from './MagneticButton';
 import { ScanProgressBench } from './ScanProgressBench';
 import {
   BrushedTitaniumShieldSvg,
@@ -158,6 +160,7 @@ interface AnalyzerWorkbenchProps {
   onConsumeSharedInput?: () => void;
   onOpenVerifyLedger?: (ledgerId: string) => void;
   threatEngines?: ThreatEngineStatusItem[];
+  technicalDetailsSlot?: React.ReactNode;
 }
 
 const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
@@ -192,6 +195,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   onConsumeSharedInput,
   onOpenVerifyLedger,
   threatEngines = [],
+  technicalDetailsSlot,
 }) => {
   const { t, tVerdict } = useLanguage();
   const canMountWebglShield = useDesktopWebglEligibility();
@@ -227,6 +231,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   } | null>(null);
   const [autoScanPendingLabel, setAutoScanPendingLabel] = useState<string | null>(null);
   const [quickBarCopied, setQuickBarCopied] = useState<string | null>(null);
+  const [techDetailsOpen, setTechDetailsOpen] = useState<boolean>(false);
 
   const livePiiPreview = React.useMemo(
     () => (piiScrubEnabled && inputText ? scrubSensitivePII(inputText) : null),
@@ -1361,12 +1366,13 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   const renderVerdictQuickActionBar = (entry: AnalyzedScanEntry): React.ReactNode => {
     if (entry.verdict === 'Safe') return null;
     const context = resolveQuickActionContext(entry);
+    const wrapFlexCls = 'flex-1 sm:flex-none [&>*]:w-full';
     const primaryBtnCls =
-      'inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-sm bg-[#B3122F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#991028] transition-colors whitespace-nowrap';
+      'vx-glass-pill inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-sm bg-[#B3122F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#991028] transition-colors whitespace-nowrap';
     const secondaryBtnCls =
-      'inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-sm border border-[#1D5FBF] bg-[#1D5FBF] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#174E9E] transition-colors whitespace-nowrap';
+      'vx-glass-pill inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-sm border border-[#1D5FBF] bg-[#1D5FBF] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#174E9E] transition-colors whitespace-nowrap';
     const outlineBtnCls =
-      'inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-sm border border-[rgba(16,24,40,0.28)] bg-white px-3.5 py-2 text-xs font-bold text-[#101828] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors whitespace-nowrap';
+      'vx-glass-pill-light inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-sm border border-[rgba(16,24,40,0.28)] bg-white/90 px-3.5 py-2 text-xs font-bold text-[#101828] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors whitespace-nowrap';
 
     return (
       <div
@@ -1377,103 +1383,121 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
       >
         {context === 'financial' && (
           <>
-            <a href="tel:1930" data-testid="quick-action-call-1930" className={primaryBtnCls}>
-              <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Call 1930</span>
-            </a>
-            <button
-              type="button"
-              data-testid="quick-action-copy-script"
-              onClick={() => copyQuickBarText('script', buildTwoLineCallScript(entry))}
-              className={secondaryBtnCls}
-            >
-              {quickBarCopied === 'script' ? (
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {quickBarCopied === 'script' ? 'Copied Script' : 'Copy 2-Line Call Script'}
-              </span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-action-save-pdf"
-              onClick={handleDownloadActivePdf}
-              className={outlineBtnCls}
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Save Proof PDF</span>
-            </button>
+            <MagneticButton className={wrapFlexCls}>
+              <a href="tel:1930" data-testid="quick-action-call-1930" className={primaryBtnCls}>
+                <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Call 1930</span>
+              </a>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-copy-script"
+                onClick={() => copyQuickBarText('script', buildTwoLineCallScript(entry))}
+                className={secondaryBtnCls}
+              >
+                {quickBarCopied === 'script' ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {quickBarCopied === 'script' ? 'Copied Script' : 'Copy 2-Line Call Script'}
+                </span>
+              </button>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-save-pdf"
+                onClick={handleDownloadActivePdf}
+                className={outlineBtnCls}
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Save Proof PDF</span>
+              </button>
+            </MagneticButton>
           </>
         )}
 
         {context === 'phishing' && (
           <>
-            <button
-              type="button"
-              data-testid="quick-action-copy-abuse"
-              onClick={() => copyQuickBarText('abuse', buildRegistrarAbuseReport(entry))}
-              className={secondaryBtnCls}
-            >
-              {quickBarCopied === 'abuse' ? (
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {quickBarCopied === 'abuse' ? 'Copied Abuse Notice' : 'Copy Registrar Abuse'}
-              </span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-action-share-card"
-              onClick={handleDownloadWhatsAppCard}
-              className={outlineBtnCls}
-            >
-              <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Share Alert Card</span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-action-save-pdf"
-              onClick={handleDownloadActivePdf}
-              className={outlineBtnCls}
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Save Proof PDF</span>
-            </button>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-copy-abuse"
+                onClick={() => copyQuickBarText('abuse', buildRegistrarAbuseReport(entry))}
+                className={secondaryBtnCls}
+              >
+                {quickBarCopied === 'abuse' ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {quickBarCopied === 'abuse' ? 'Copied Abuse Notice' : 'Copy Registrar Abuse'}
+                </span>
+              </button>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-share-card"
+                onClick={handleDownloadWhatsAppCard}
+                className={outlineBtnCls}
+              >
+                <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Share Alert Card</span>
+              </button>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-save-pdf"
+                onClick={handleDownloadActivePdf}
+                className={outlineBtnCls}
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Save Proof PDF</span>
+              </button>
+            </MagneticButton>
           </>
         )}
 
         {context === 'apk' && (
           <>
-            <a href="tel:1930" data-testid="quick-action-call-1930" className={primaryBtnCls}>
-              <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Call 1930</span>
-            </a>
-            <button
-              type="button"
-              data-testid="quick-action-copy-summary"
-              onClick={() => copyQuickBarText('summary', buildIncidentSummaryText(entry))}
-              className={secondaryBtnCls}
-            >
-              {quickBarCopied === 'summary' ? (
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>{quickBarCopied === 'summary' ? 'Copied Summary' : 'Copy Summary'}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-action-save-pdf"
-              onClick={handleDownloadActivePdf}
-              className={outlineBtnCls}
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Save Proof PDF</span>
-            </button>
+            <MagneticButton className={wrapFlexCls}>
+              <a href="tel:1930" data-testid="quick-action-call-1930" className={primaryBtnCls}>
+                <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Call 1930</span>
+              </a>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-copy-summary"
+                onClick={() => copyQuickBarText('summary', buildIncidentSummaryText(entry))}
+                className={secondaryBtnCls}
+              >
+                {quickBarCopied === 'summary' ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{quickBarCopied === 'summary' ? 'Copied Summary' : 'Copy Summary'}</span>
+              </button>
+            </MagneticButton>
+            <MagneticButton className={wrapFlexCls}>
+              <button
+                type="button"
+                data-testid="quick-action-save-pdf"
+                onClick={handleDownloadActivePdf}
+                className={outlineBtnCls}
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Save Proof PDF</span>
+              </button>
+            </MagneticButton>
           </>
         )}
       </div>
@@ -1481,391 +1505,313 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Examination Bench Hero: 65% Multi-Modal Workbench / 35% Shield Mount (>= 1200px) */}
-      <section className="max-w-[1200px] mx-auto pt-1 sm:pt-3">
-        <div className="grid grid-cols-1 min-[1200px]:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] gap-4 sm:gap-6 items-stretch">
-          {/* Left Column (65%): Multi-Modal Examination Bench */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={`vx-bench-panel rounded-2xl p-4 sm:p-6 min-[1200px]:p-7 flex flex-col justify-between space-y-4 transition-colors duration-150 min-w-0 ${
-              isDragging ? 'border-[#7DB2FF] bg-[#111A2E]' : ''
-            }`}
-          >
-            <div className="space-y-4 min-w-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5 min-w-0">
-                  <h1 className="text-[22px] sm:text-2xl min-[1200px]:text-[28px] font-semibold tracking-[-0.02em] leading-[1.24] text-[#E8EEF7] text-balance">
-                    {t('scanner.heroTitle')}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-[#8A94A6] leading-relaxed">
-                    {t('p3d.subtitle')}
-                  </p>
-                </div>
-                <div className="min-[1200px]:hidden shrink-0 rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#05080F] p-1">
-                  <BrushedTitaniumShieldSvg
-                    className="h-11 w-11"
-                    isAnalyzing={isAnalyzing}
-                    scanPhase={scanPhase}
-                    scanStage={scanStage}
-                    threatEngines={threatEngines}
-                    activeVerdict={activeResult?.verdict}
-                    activeRiskScore={activeResult?.riskScore}
-                    activeUrgency={activeResult?.analysis.resolutionBlueprint.urgency_level ?? null}
-                  />
-                </div>
-              </div>
-
-              {sharedNotice && (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(125,178,255,0.4)] bg-[#111A2E] px-3.5 py-2 text-xs text-[#7DB2FF]">
-                  <span>{t('scanner.waShareReady')}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSharedNotice(false)}
-                    aria-label="Dismiss shared text notice"
-                    className="rounded p-0.5 hover:bg-white/10"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              {/* Unified Multi-Modal Input Box */}
-              <div className="space-y-3 min-w-0">
-                <div className="relative">
-                  <label htmlFor="veridex-input" className="sr-only">
-                    {t('scanner.heroTitle')}
-                  </label>
-                  <textarea
-                    id="veridex-input"
-                    rows={3}
-                    value={inputText}
-                    onChange={(e) => {
-                      setInputText(e.target.value);
-                      if (justPastedRef.current) {
-                        justPastedRef.current = false;
-                      } else if (autoScanPendingLabel) {
-                        cancelAutoScan();
-                      }
-                    }}
-                    onPaste={(e) => {
-                      const pasted = e.clipboardData?.getData('text') || '';
-                      const trimmedPaste = pasted.trim();
-                      const hasUrl =
-                        /(https?:\/\/|www\.|[a-z0-9-]+\.(?:com|in|org|net|co|xyz|top|app|site|info|link|live|apk)\b)/i.test(
-                          trimmedPaste
-                        );
-                      if ((hasUrl || trimmedPaste.length >= 25) && !analyzingRef.current) {
-                        const target = e.currentTarget;
-                        const start = target.selectionStart ?? inputText.length;
-                        const end = target.selectionEnd ?? inputText.length;
-                        const nextText =
-                          inputText.slice(0, start) + pasted + inputText.slice(end);
-                        justPastedRef.current = true;
-                        scheduleAutoScan('Auto-scanning pasted content…', nextText);
-                      }
-                    }}
-                    placeholder={t('scanner.placeholder')}
-                    className="w-full min-h-[88px] sm:min-h-[112px] rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#05080F] px-3.5 py-3 text-sm text-[#E8EEF7] placeholder:text-[#8A94A6]/75 focus:border-[#7DB2FF] focus:outline-none focus:ring-2 focus:ring-[#7DB2FF]/20 transition-colors resize-y"
-                  />
-                </div>
-
-                {autoScanPendingLabel && !isAnalyzing && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    data-testid="auto-scan-banner"
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(125,178,255,0.4)] bg-[#111A2E] px-3.5 py-2 text-xs text-[#E8EEF7]"
-                  >
-                    <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#7DB2FF] min-w-0 truncate">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
-                      <span className="truncate">{autoScanPendingLabel}</span>
-                    </span>
-                    <button
-                      type="button"
-                      data-testid="auto-scan-cancel"
-                      onClick={cancelAutoScan}
-                      className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[rgba(148,163,184,0.28)] bg-[#05080F] px-3 py-1 text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors shrink-0"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
-
-                {/* Client-Side Zero-Leak Privacy Telemetry Bar */}
-                <div
-                  data-testid="pii-telemetry-bar"
-                  className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-3 py-2 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={piiScrubEnabled}
-                      data-testid="pii-scrub-toggle"
-                      onClick={() => {
-                        setPiiScrubEnabled((prev) => !prev);
-                        setLastPiiScrubSummary(null);
-                      }}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 py-2 font-mono text-[11px] font-semibold transition-colors ${
-                        piiScrubEnabled
-                          ? 'border-[rgba(125,178,255,0.45)] bg-[rgba(125,178,255,0.12)] text-[#7DB2FF] hover:bg-[rgba(125,178,255,0.2)]'
-                          : 'border-[rgba(148,163,184,0.24)] bg-[#05080F] text-[#8A94A6] hover:text-[#E8EEF7]'
-                      }`}
-                    >
-                      <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {piiScrubEnabled
-                          ? 'Local PII Scrub: ON (On-Device)'
-                          : 'Local PII Scrub: OFF'}
-                      </span>
-                    </button>
-
-                    <span className="font-mono text-[11px] text-[#8A94A6] tracking-wide">
-                      Zero-Retention RAM Scan · Ed25519 Signed
-                    </span>
-                  </div>
-
-                  {piiScrubEnabled &&
-                    (lastPiiScrubSummary && lastPiiScrubSummary.maskedCount > 0 ? (
-                      <div
-                        role="status"
-                        aria-live="polite"
-                        data-testid="pii-scrub-badge"
-                        className="flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(125,178,255,0.32)] bg-[#05080F] px-3 py-1.5 font-mono text-[11px] text-[#7DB2FF]"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>
-                          {lastPiiScrubSummary.maskedCount}{' '}
-                          {lastPiiScrubSummary.maskedCount === 1
-                            ? 'sensitive token'
-                            : 'sensitive tokens'}{' '}
-                          masked locally before upload ({lastPiiScrubSummary.types.join(', ')})
-                        </span>
-                      </div>
-                    ) : livePiiPreview && livePiiPreview.maskedCount > 0 ? (
-                      <div
-                        role="status"
-                        aria-live="polite"
-                        data-testid="pii-scrub-preview"
-                        className="flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(125,178,255,0.25)] bg-[#05080F] px-3 py-1.5 font-mono text-[11px] text-[#7DB2FF]"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>
-                          {livePiiPreview.maskedCount}{' '}
-                          {livePiiPreview.maskedCount === 1
-                            ? 'sensitive token'
-                            : 'sensitive tokens'}{' '}
-                          will be masked locally before upload ({livePiiPreview.types.join(', ')})
-                        </span>
-                      </div>
-                    ) : null)}
-                </div>
-
-                {/* Drag & Drop / File Attachment Bar */}
-                <div className="flex items-center justify-between gap-2.5 rounded-xl border border-dashed border-[rgba(148,163,184,0.24)] bg-[#05080F]/75 hover:border-[rgba(125,178,255,0.45)] px-3.5 py-2 transition-colors">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[36px] min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[#E8EEF7]/90 hover:text-[#7DB2FF] transition-colors text-left"
-                  >
-                    <Upload className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
-                    <span className="truncate sm:whitespace-normal">
-                      {uploadedFileName
-                        ? t('scanner.attachedFile', { name: uploadedFileName })
-                        : t('scanner.attachDefault')}
-                    </span>
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*,audio/*,video/*,.apk"
-                    onChange={handleFileUpload}
-                    className="sr-only"
-                  />
-                  {uploadedFileName && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUploadedFileName('');
-                        setUploadedFileSize(undefined);
-                        setUploadedMediaBase64('');
-                        setUploadedMediaMime('');
-                        setFileSha256('');
-                        setRawFileSha256('');
-                        setApkInspection(null);
-                        setMediaMetadata(null);
-                        setChannel('Auto');
-                      }}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 text-xs text-[#8A94A6] hover:text-[#F43F5E]"
-                    >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{t('scanner.remove')}</span>
-                    </button>
-                  )}
-                </div>
-
-                {errorMsg && (
-                  <p role="alert" className="text-xs font-medium text-[#F43F5E]">
-                    {errorMsg}
-                  </p>
-                )}
-
-                {/* Preset Chips (Horizontal Scroll < 640px, single clean row >= 640px) */}
-                <div className="flex items-center gap-1.5 min-w-0 max-w-full overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
-                  <span className="text-[11px] font-medium text-[#8A94A6] mr-1 whitespace-nowrap shrink-0">
-                    {t('scanner.testExample')}
-                  </span>
-                  {HERO_DEMO_CHIPS.map(({ id, key }) => {
-                    const preset = SAMPLE_PRESETS.find((p) => p.id === id);
-                    if (!preset) return null;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        disabled={isAnalyzing}
-                        onClick={() => {
-                          const demoFile = preset.channel === 'Media / APK' ? 'Airtel_Gift.apk' : '';
-                          setChannel(preset.channel);
-                          setInputText(preset.content);
-                          setUploadedFileName(demoFile);
-                          setUploadedFileSize(undefined);
-                          setUploadedMediaBase64('');
-                          setUploadedMediaMime('');
-                          setFileSha256('');
-                          setRawFileSha256('');
-                          setApkInspection(null);
-                          setMediaMetadata(null);
-                          handleAnalyze(preset.content, preset.channel, demoFile);
-                        }}
-                        className="shrink-0 whitespace-nowrap rounded-lg border border-[rgba(148,163,184,0.16)] bg-[#111A2E]/75 px-3 py-1.5 min-h-[36px] text-xs font-medium text-[#E8EEF7]/90 hover:border-[rgba(125,178,255,0.5)] hover:text-[#7DB2FF] disabled:opacity-50 transition-colors duration-150"
-                      >
-                        {t(key)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Primary CTA (Mobile full-width above trust line; Desktop anchored right beside trust line) */}
-                <div className="sm:hidden">
-                  <button
-                    type="button"
-                    disabled={isAnalyzing}
-                    onClick={() => handleAnalyze()}
-                    className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-colors duration-150 whitespace-nowrap ${
-                      isAnalyzing
-                        ? 'bg-[#7DB2FF]/80 text-[#05080F] cursor-wait'
-                        : 'bg-[#7DB2FF] text-[#05080F] hover:bg-[#93C0FF]'
-                    }`}
-                  >
-                    {isAnalyzing ? (
-                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <ScanSearch className="w-4 h-4" aria-hidden="true" />
-                    )}
-                    <span>{isAnalyzing ? t('scanner.checking') : t('scanner.checkNow')}</span>
-                  </button>
-                </div>
-
-                {/* Real 8-Engine Scan Progress Indicator (Stage 1-4) */}
-                <ScanProgressBench
-                  language={language}
-                  isAnalyzing={isAnalyzing}
-                  scanPhase={scanPhase}
-                  scanStage={scanStage}
-                  scanElapsedMs={scanElapsedMs}
-                  scanDurationMs={scanDurationMs}
-                  activeVerdict={activeResult?.verdict}
-                  activeLedgerId={activeResult?.ledgerId}
-                />
-              </div>
-            </div>
-
-            {/* Footer Action Row: Truthful 1-Line Privacy Note + Desktop Primary CTA */}
-            <div className="border-t border-[rgba(148,163,184,0.12)] pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-[#8A94A6] leading-relaxed">
-                {t('scanner.trustLine')}
-              </p>
-              <button
-                type="button"
-                disabled={isAnalyzing}
-                onClick={() => handleAnalyze()}
-                className={`hidden sm:inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                  isAnalyzing
-                    ? 'bg-[#7DB2FF]/80 text-[#05080F] cursor-wait'
-                    : 'bg-[#7DB2FF] text-[#05080F] hover:bg-[#93C0FF]'
-                }`}
-              >
-                {isAnalyzing ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <ScanSearch className="w-4 h-4" aria-hidden="true" />
-                )}
-                <span>{isAnalyzing ? t('scanner.checking') : t('scanner.checkNow')}</span>
-              </button>
-            </div>
+    <div className="space-y-6">
+      {/* Single Centered White Workspace Card */}
+      <section className="max-w-2xl mx-auto w-full">
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`rounded-3xl bg-white border p-6 sm:p-8 shadow-sm space-y-5 transition-colors duration-200 ${
+            isDragging
+              ? 'border-[#1D5FBF] bg-[#f2f0ea]/60 ring-2 ring-[#1D5FBF]/20'
+              : 'border-[#141413]/10'
+          }`}
+        >
+          {/* Clear 1-Line Plain-English Instruction */}
+          <div className="text-center space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]">
+              Media &amp; Deepfake Scan
+            </h1>
+            <p className="text-sm text-[#141413]/68 leading-relaxed">
+              Step 1: Drop an image, video, or audio clip below — or paste any message or link — to check if it is AI-generated or a scam.
+            </p>
           </div>
 
-          {/* Right Column (35%): Procedural 8-Segment Titanium Shield (>= 1200px) / Instant SVG Fallback */}
-          <ShieldHeroFrame
-            isAnalyzing={isAnalyzing}
-            scanPhase={scanPhase}
-            scanStage={scanStage}
-            threatEngines={threatEngines}
-            activeVerdict={activeResult?.verdict}
-            activeRiskScore={activeResult?.riskScore}
-            activeUrgency={activeResult?.analysis.resolutionBlueprint.urgency_level ?? null}
-            activeLedgerId={activeResult?.ledgerId}
-          >
-            {canMountWebglShield ? (
-              <React.Suspense
-                fallback={
-                  <BrushedTitaniumShieldSvg
-                    isAnalyzing={isAnalyzing}
-                    scanPhase={scanPhase}
-                    scanStage={scanStage}
-                    threatEngines={threatEngines}
-                    activeVerdict={activeResult?.verdict}
-                    activeRiskScore={activeResult?.riskScore}
-                    activeUrgency={activeResult?.analysis.resolutionBlueprint.urgency_level ?? null}
-                  />
-                }
+          {sharedNotice && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#1D5FBF]/30 bg-[#1D5FBF]/8 px-3.5 py-2 text-xs text-[#1D5FBF]">
+              <span>{t('scanner.waShareReady')}</span>
+              <button
+                type="button"
+                onClick={() => setSharedNotice(false)}
+                aria-label="Dismiss shared text notice"
+                className="rounded p-0.5 hover:bg-[#1D5FBF]/10"
               >
-                <LazyExaminationShield
-                  isAnalyzing={isAnalyzing}
-                  scanPhase={scanPhase}
-                  scanStage={scanStage}
-                  threatEngines={threatEngines}
-                  activeVerdict={activeResult?.verdict}
-                  activeRiskScore={activeResult?.riskScore}
-                  activeUrgency={activeResult?.analysis.resolutionBlueprint.urgency_level ?? null}
-                />
-              </React.Suspense>
-            ) : (
-              <BrushedTitaniumShieldSvg
-                isAnalyzing={isAnalyzing}
-                scanPhase={scanPhase}
-                scanStage={scanStage}
-                threatEngines={threatEngines}
-                activeVerdict={activeResult?.verdict}
-                activeRiskScore={activeResult?.riskScore}
-                activeUrgency={activeResult?.analysis.resolutionBlueprint.urgency_level ?? null}
-              />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {/* Large Unmistakable Interactive Dropzone */}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            data-testid="media-dropzone"
+            className={`group rounded-2xl border-2 border-dashed px-5 py-7 flex flex-col items-center justify-center text-center gap-2.5 cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] ${
+              uploadedFileName
+                ? 'border-[#0F6B45]/45 bg-[#0F6B45]/5'
+                : isDragging
+                  ? 'border-[#1D5FBF] bg-[#1D5FBF]/6'
+                  : 'border-[#141413]/18 bg-[#faf9f6] hover:border-[#1D5FBF]/60 hover:bg-[#f2f0ea]/60'
+            }`}
+          >
+            <div
+              className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-colors ${
+                uploadedFileName
+                  ? 'border-[#0F6B45]/35 bg-white text-[#0F6B45]'
+                  : 'border-[#141413]/12 bg-white text-[#141413] group-hover:text-[#1D5FBF] group-hover:border-[#1D5FBF]/35'
+              }`}
+            >
+              <Upload className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-[#141413]">
+                {uploadedFileName
+                  ? t('scanner.attachedFile', { name: uploadedFileName })
+                  : 'Drop a screenshot, video, audio clip, or .APK'}
+              </p>
+              <p className="text-xs text-[#141413]/55">
+                {uploadedFileName
+                  ? 'Ready to analyze — click to replace or press Analyze Now'
+                  : 'or click to browse from your device (up to 10 MB)'}
+              </p>
+            </div>
+            {uploadedFileName && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setUploadedFileName('');
+                  setUploadedFileSize(undefined);
+                  setUploadedMediaBase64('');
+                  setUploadedMediaMime('');
+                  setFileSha256('');
+                  setRawFileSha256('');
+                  setApkInspection(null);
+                  setMediaMetadata(null);
+                  setChannel('Auto');
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#141413]/15 bg-white px-3 py-1 text-xs font-medium text-[#141413]/75 hover:text-[#B3122F] hover:border-[#B3122F]/40 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('scanner.remove')}</span>
+              </button>
             )}
-          </ShieldHeroFrame>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,audio/*,video/*,.apk"
+              onChange={handleFileUpload}
+              className="sr-only"
+            />
+          </div>
+
+          {/* Or Paste Text / Suspicious Link */}
+          <div className="space-y-2">
+            <label htmlFor="veridex-input" className="sr-only">
+              Paste suspicious text, SMS, WhatsApp forward, or link
+            </label>
+            <textarea
+              id="veridex-input"
+              rows={3}
+              value={inputText}
+              onChange={(e) => {
+                setInputText(e.target.value);
+                if (justPastedRef.current) {
+                  justPastedRef.current = false;
+                } else if (autoScanPendingLabel) {
+                  cancelAutoScan();
+                }
+              }}
+              onPaste={(e) => {
+                const pasted = e.clipboardData?.getData('text') || '';
+                const trimmedPaste = pasted.trim();
+                const hasUrl =
+                  /(https?:\/\/|www\.|[a-z0-9-]+\.(?:com|in|org|net|co|xyz|top|app|site|info|link|live|apk)\b)/i.test(
+                    trimmedPaste
+                  );
+                if ((hasUrl || trimmedPaste.length >= 25) && !analyzingRef.current) {
+                  const target = e.currentTarget;
+                  const start = target.selectionStart ?? inputText.length;
+                  const end = target.selectionEnd ?? inputText.length;
+                  const nextText =
+                    inputText.slice(0, start) + pasted + inputText.slice(end);
+                  justPastedRef.current = true;
+                  scheduleAutoScan('Auto-scanning pasted content…', nextText);
+                }
+              }}
+              placeholder="Or paste any suspicious SMS, WhatsApp forward, UPI message, or URL here…"
+              className="w-full min-h-[88px] rounded-2xl border border-[#141413]/14 bg-[#faf9f6] px-4 py-3 text-sm text-[#141413] placeholder:text-[#141413]/42 focus:border-[#1D5FBF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5FBF]/18 transition-colors resize-none"
+            />
+          </div>
+
+          {autoScanPendingLabel && !isAnalyzing && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="auto-scan-banner"
+              className="flex items-center justify-between gap-2 rounded-xl border border-[#1D5FBF]/30 bg-[#1D5FBF]/8 px-3.5 py-2 text-xs text-[#141413]"
+            >
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#1D5FBF] min-w-0 truncate">
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+                <span className="truncate">{autoScanPendingLabel}</span>
+              </span>
+              <button
+                type="button"
+                data-testid="auto-scan-cancel"
+                onClick={cancelAutoScan}
+                className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-[#141413]/20 bg-white px-3 py-1 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors shrink-0"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          {errorMsg && (
+            <p role="alert" className="text-xs font-medium text-[#B3122F] text-center">
+              {errorMsg}
+            </p>
+          )}
+
+          {/* Obvious Primary Action Button */}
+          <button
+            type="button"
+            data-testid="hero-check-now-desktop"
+            disabled={isAnalyzing}
+            onClick={() => handleAnalyze()}
+            className={`w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-all duration-200 cursor-pointer ${
+              isAnalyzing
+                ? 'bg-[#141413]/80 text-[#faf9f6] cursor-wait'
+                : 'bg-[#141413] text-[#faf9f6] hover:bg-[#1D5FBF] shadow-xs hover:-translate-y-0.5 active:translate-y-0'
+            }`}
+          >
+            {isAnalyzing ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <ScanSearch className="w-4 h-4" aria-hidden="true" />
+            )}
+            <span>{isAnalyzing ? t('scanner.checking') : 'Analyze Now'}</span>
+          </button>
+
+          {/* Compact Progress Indicator (Visible Only While Scanning) */}
+          {(isAnalyzing || scanPhase === 'hashing' || scanPhase === 'triage') && (
+            <ScanProgressBench
+              language={language}
+              isAnalyzing={isAnalyzing}
+              scanPhase={scanPhase}
+              scanStage={scanStage}
+              scanElapsedMs={scanElapsedMs}
+              scanDurationMs={scanDurationMs}
+              activeVerdict={activeResult?.verdict}
+              activeLedgerId={activeResult?.ledgerId}
+            />
+          )}
+
+          {/* Subtle Quick Example Pills & On-Device PII Toggle */}
+          <div className="pt-2 border-t border-[#141413]/8 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <span className="text-[11px] font-medium text-[#141413]/50 mr-1">
+                Try sample:
+              </span>
+              {HERO_DEMO_CHIPS.map(({ id, key }) => {
+                const preset = SAMPLE_PRESETS.find((p) => p.id === id);
+                if (!preset) return null;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={isAnalyzing}
+                    onClick={() => {
+                      const demoFile = preset.channel === 'Media / APK' ? 'Airtel_Gift.apk' : '';
+                      setChannel(preset.channel);
+                      setInputText(preset.content);
+                      setUploadedFileName(demoFile);
+                      setUploadedFileSize(undefined);
+                      setUploadedMediaBase64('');
+                      setUploadedMediaMime('');
+                      setFileSha256('');
+                      setRawFileSha256('');
+                      setApkInspection(null);
+                      setMediaMetadata(null);
+                      handleAnalyze(preset.content, preset.channel, demoFile);
+                    }}
+                    className="whitespace-nowrap rounded-full border border-[#141413]/12 bg-[#faf9f6] px-3 py-1 min-h-[32px] text-[11px] font-medium text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#1D5FBF] disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    {t(key)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#141413]/55">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={piiScrubEnabled}
+                data-testid="pii-scrub-toggle"
+                onClick={() => {
+                  setPiiScrubEnabled((prev) => !prev);
+                  setLastPiiScrubSummary(null);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 hover:bg-[#f2f0ea] transition-colors cursor-pointer"
+              >
+                <Lock className="w-3 h-3 text-[#1D5FBF]" aria-hidden="true" />
+                <span className={piiScrubEnabled ? 'text-[#141413]/80 font-medium' : 'text-[#141413]/50'}>
+                  {piiScrubEnabled ? 'Local PII Scrub: ON' : 'Local PII Scrub: OFF'}
+                </span>
+              </button>
+              <span className="font-mono text-[10.5px]">Zero-Retention · Ed25519 Signed</span>
+            </div>
+
+            {piiScrubEnabled &&
+              (lastPiiScrubSummary && lastPiiScrubSummary.maskedCount > 0 ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="pii-scrub-badge"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#1D5FBF]/8 px-3 py-1.5 font-mono text-[11px] text-[#1D5FBF]"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {lastPiiScrubSummary.maskedCount}{' '}
+                    {lastPiiScrubSummary.maskedCount === 1 ? 'token' : 'tokens'} masked locally (
+                    {lastPiiScrubSummary.types.join(', ')})
+                  </span>
+                </div>
+              ) : livePiiPreview && livePiiPreview.maskedCount > 0 ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="pii-scrub-preview"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#1D5FBF]/8 px-3 py-1.5 font-mono text-[11px] text-[#1D5FBF]"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {livePiiPreview.maskedCount}{' '}
+                    {livePiiPreview.maskedCount === 1 ? 'token' : 'tokens'} will be masked locally (
+                    {livePiiPreview.types.join(', ')})
+                  </span>
+                </div>
+              ) : null)}
+          </div>
         </div>
       </section>
 
-      {/* Progressive 3-Card Results View (Shown After Scanning) */}
+      {/* Calm Verdict Card + Actionable Next Steps (Shown After Scanning) */}
       {activeResult && (
         <div
           ref={resultsRef}
-          className={`max-w-5xl mx-auto space-y-5 scroll-mt-32 sm:scroll-mt-24 transition-opacity duration-200 ${
+          className={`max-w-2xl mx-auto w-full space-y-4 scroll-mt-24 animate-fadeIn transition-opacity duration-200 ${
             isAnalyzing ? 'opacity-60 pointer-events-none' : 'opacity-100'
           }`}
         >
@@ -1873,17 +1819,16 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-2.5 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0F6B45]/25 bg-[#0F6B45]/8 px-4 py-2.5 text-xs"
             >
-              <div className="flex items-center gap-2 font-semibold text-emerald-300">
+              <div className="flex items-center gap-2 font-semibold text-[#0F6B45]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   {t('scanner.allChecksFinished')}
                   {scanDurationMs ? ` ${t('scanner.inSeconds', { sec: (scanDurationMs / 1000).toFixed(1) })}` : ''}
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-emerald-200/90">
-                {t('scanner.donePrefix')} ·{' '}
+              <span className="font-mono text-[11px] text-[#0F6B45] font-semibold">
                 {activeResult.verdict === 'Safe' && language === 'en'
                   ? 'NO THREAT FOUND'
                   : tVerdict(activeResult.verdict).toUpperCase()}
@@ -1891,7 +1836,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
             </div>
           )}
 
-          {/* Primary Light Case-File Verdict Sheet (#E9EDF3 on #05080F) */}
+          {/* Primary Verdict Sheet (Forensic Appendix Tucked Inside Technical Details Drawer) */}
           <VerdictCaseFileCard
             entry={activeResult}
             language={language}
@@ -1920,70 +1865,51 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
             onOpenVerifyLedger={onOpenVerifyLedger}
             onOpenRecovery={onOpenRecovery}
             quickActionBar={renderVerdictQuickActionBar(activeResult)}
-            forensicAppendix={
-              <CaseFileForensicSections
-                entry={activeResult}
-                language={language}
-                dnaLabel={t('dna.label')}
-                dnaMatchLabel={t('dna.matchesCampaign', {
-                  campaign: activeResult.analysis.scamLabel,
-                })}
-                dnaReportsLabel={
-                  typeof activeResult.scamDnaCount === 'number' &&
-                  activeResult.scamDnaCount > 0
-                    ? t('dna.reportsLogged', { count: activeResult.scamDnaCount })
-                    : undefined
-                }
-                onDownloadPdf={handleDownloadActivePdf}
-                onOpenPrintModal={() => setPrintModalOpen(true)}
-                onOpenVerifyLedger={onOpenVerifyLedger}
-              />
-            }
           />
 
-          {/* Card B: Immediate Self-Solve Actions ("Do This Now") */}
-          <section aria-label="Immediate Self-Solve Actions" className="hud-card rounded-2xl p-5 sm:p-6 space-y-4">
+          {/* Compact Next-Step Actions */}
+          <section aria-label="Immediate Self-Solve Actions" className="rounded-3xl border border-[#141413]/10 bg-white p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-[#141413] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
                 <span>{t('scanner.doNowTitle')}</span>
               </h2>
-              <span className="text-xs font-mono text-slate-400">
+              <span className="text-[11px] font-mono text-[#141413]/55">
                 {t('scanner.priority')} {activeResult.analysis.resolutionBlueprint.urgency_level}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 gap-2.5">
               {buildTapActionCards(activeResult).map((card) => {
                 const borderStyle =
                   card.accent === 'crimson'
-                    ? 'border-[#FF2E63]/40 bg-[#FF2E63]/10 hover:border-[#FF2E63]'
+                    ? 'border-[#B3122F]/25 bg-[#B3122F]/4'
                     : card.accent === 'cyan'
-                      ? 'border-[#00F0FF]/35 bg-[#00F0FF]/8 hover:border-[#00F0FF]'
-                      : 'border-white/12 bg-white/5 hover:border-white/30';
+                      ? 'border-[#1D5FBF]/20 bg-[#1D5FBF]/4'
+                      : 'border-[#141413]/10 bg-[#faf9f6]';
 
                 const buttonStyle =
                   card.accent === 'crimson'
-                    ? 'bg-[#FF2E63] text-white hover:bg-[#e11d52]'
+                    ? 'bg-[#B3122F] text-white hover:bg-[#960F27]'
                     : card.accent === 'cyan'
-                      ? 'bg-[#00F0FF] text-[#060B19] hover:bg-[#47f4ff]'
-                      : 'bg-white/10 text-white hover:bg-white/20';
+                      ? 'bg-[#1D5FBF] text-white hover:bg-[#174E9E]'
+                      : 'bg-[#141413] text-[#faf9f6] hover:bg-[#2a2a28]';
 
                 return (
                   <div
                     key={card.id}
-                    className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${borderStyle}`}
+                    className={`rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${borderStyle}`}
                   >
-                    <div className="space-y-1">
-                      <div className="text-sm font-bold text-white">{card.title}</div>
-                      <p className="text-xs text-slate-300 leading-relaxed">{card.instruction}</p>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-sm font-semibold text-[#141413]">{card.title}</div>
+                      <p className="text-xs text-[#141413]/70 leading-relaxed">{card.instruction}</p>
                     </div>
                     {card.kind === 'tel' || card.kind === 'url' ? (
                       <a
                         href={sanitizeSafeHref(card.href)}
                         target={card.kind === 'url' ? '_blank' : undefined}
                         rel={card.kind === 'url' ? 'noopener noreferrer' : undefined}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-bold transition-colors ${buttonStyle}`}
+                        className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${buttonStyle}`}
                       >
                         {card.kind === 'tel' && <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />}
                         <span>{card.ctaLabel}</span>
@@ -1993,7 +1919,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                       <button
                         type="button"
                         onClick={card.onClick}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-bold transition-colors ${buttonStyle}`}
+                        className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${buttonStyle}`}
                       >
                         <span>{card.ctaLabel}</span>
                       </button>
@@ -2002,15 +1928,8 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                 );
               })}
             </div>
-          </section>
 
-          {/* Card C: Evidence & Govt Escalation Card */}
-          <section aria-label="Evidence and Government Escalation" className="hud-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-white">{t('scanner.saveProofTitle')}</h2>
-                <p className="text-xs text-slate-400 mt-0.5">{t('scanner.saveProofSubtitle')}</p>
-              </div>
+            <div className="pt-2 border-t border-[#141413]/8 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -2018,106 +1937,101 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                   setCopiedSummary(true);
                   setTimeout(() => setCopiedSummary(false), 1800);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#00F0FF]/50 hover:text-[#00F0FF] transition-colors whitespace-nowrap self-start sm:self-center"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#141413]/14 bg-[#faf9f6] px-3 py-1.5 text-xs font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors cursor-pointer"
               >
                 {copiedSummary ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-[#0F6B45]" aria-hidden="true" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
                 <span>{copiedSummary ? t('scanner.copiedSummary') : t('scanner.copySummary')}</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={handleDownloadActivePdf}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-xs sm:text-sm font-bold text-white hover:border-[#00F0FF]/60 hover:text-[#00F0FF] transition-colors"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                <span>{t('scanner.savePdf')}</span>
               </button>
 
               <a
                 href="https://cybercrime.gov.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF2E63] px-4 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#e11d52] transition-colors"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#B3122F] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#960F27] transition-colors"
               >
                 <span>{t('scanner.reportCybercrime')}</span>
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
-
-            {/* Deepfake Rapid Takedown Bar when applicable */}
-            {activeResult.analysis.scamId === 'deepfake_sextortion' && (
-              <div className="rounded-xl border border-[#FF2E63]/35 bg-[#FF2E63]/10 p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#FF8AA8]">
-                    {t('scanner.takedownsHeading')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(DEEPFAKE_WARNING_TEMPLATE);
-                      setCopiedDeepfakeAlert(true);
-                      setTimeout(() => setCopiedDeepfakeAlert(false), 1800);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#FF2E63]/40 bg-[#060B19]/70 px-2.5 py-1 text-[11px] font-medium text-white"
-                  >
-                    <Copy className="w-3 h-3" aria-hidden="true" />
-                    {copiedDeepfakeAlert ? t('scanner.copiedAlert') : t('scanner.copyContactWarning')}
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: 'StopNCII.org Hash Lock', url: 'https://stopncii.org/' },
-                    { label: 'NCMEC Take It Down', url: 'https://takeitdown.ncmec.org/' },
-                    { label: 'Instagram Takedown', url: 'https://help.instagram.com/contact/636276399721841' },
-                    { label: 'YouTube Privacy Report', url: 'https://support.google.com/youtube/answer/2801895' },
-                  ].map((link) => (
-                    <a
-                      key={link.label}
-                      href={sanitizeSafeHref(link.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#060B19]/70 px-2.5 py-1 text-[11px] text-slate-200 hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
-                    >
-                      <span>{link.label}</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
           </section>
 
+          {/* Expandable "Technical Details" Drawer (Collapsed by Default) */}
+          <div className="rounded-3xl border border-[#141413]/10 bg-white overflow-hidden shadow-xs">
+            <button
+              type="button"
+              data-testid="technical-details-toggle"
+              aria-expanded={techDetailsOpen}
+              onClick={() => setTechDetailsOpen((prev) => !prev)}
+              className="w-full min-h-[52px] px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#faf9f6] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-sm font-semibold text-[#141413]">Technical Details</span>
+                <span className="text-[11px] font-mono text-[#141413]/50 truncate">
+                  Telemetry, 3D pipeline &amp; raw hashes
+                </span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 text-[#141413]/60 shrink-0 transition-transform duration-200 ${
+                  techDetailsOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {techDetailsOpen && (
+              <div
+                data-testid="technical-details-drawer"
+                className="border-t border-[#141413]/10 p-5 sm:p-6 space-y-6 bg-[#faf9f6]/60 animate-fadeIn"
+              >
+                <CaseFileForensicSections
+                  entry={activeResult}
+                  language={language}
+                  dnaLabel={t('dna.label')}
+                  dnaMatchLabel={t('dna.matchesCampaign', {
+                    campaign: activeResult.analysis.scamLabel,
+                  })}
+                  dnaReportsLabel={
+                    typeof activeResult.scamDnaCount === 'number' &&
+                    activeResult.scamDnaCount > 0
+                      ? t('dna.reportsLogged', { count: activeResult.scamDnaCount })
+                      : undefined
+                  }
+                  onDownloadPdf={handleDownloadActivePdf}
+                  onOpenPrintModal={() => setPrintModalOpen(true)}
+                  onOpenVerifyLedger={onOpenVerifyLedger}
+                />
+
+                {technicalDetailsSlot}
+
+                <LiveThreatPulseWidget refreshTrigger={pulseRefreshTick} />
+
+                <HomeShowcaseSection
+                  sampleOpen={sampleOpen}
+                  onToggleSample={onToggleSample}
+                  sampleSectionRef={sampleSectionRef}
+                  onRunLiveSample={(payload, demoFile) => {
+                    setChannel('Media / APK');
+                    setInputText(payload);
+                    setUploadedFileName(demoFile);
+                    setUploadedFileSize(undefined);
+                    setUploadedMediaBase64('');
+                    setUploadedMediaMime('');
+                    setFileSha256('');
+                    setRawFileSha256('');
+                    setApkInspection(null);
+                    setMediaMetadata(null);
+                    void handleAnalyze(payload, 'Media / APK', demoFile);
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
-
-      {/* Live Threat Intelligence Pulse Widget */}
-      <LiveThreatPulseWidget refreshTrigger={pulseRefreshTick} />
-
-      {/* Interactive Sample Case Dossier, Data Protection Architecture & Who Veridex Protects */}
-      <HomeShowcaseSection
-        sampleOpen={sampleOpen}
-        onToggleSample={onToggleSample}
-        sampleSectionRef={sampleSectionRef}
-        onRunLiveSample={(payload, demoFile) => {
-          setChannel('Media / APK');
-          setInputText(payload);
-          setUploadedFileName(demoFile);
-          setUploadedFileSize(undefined);
-          setUploadedMediaBase64('');
-          setUploadedMediaMime('');
-          setFileSha256('');
-          setRawFileSha256('');
-          setApkInspection(null);
-          setMediaMetadata(null);
-          void handleAnalyze(payload, 'Media / APK', demoFile);
-        }}
-      />
 
       <ForensicPrintModal
         open={printModalOpen}

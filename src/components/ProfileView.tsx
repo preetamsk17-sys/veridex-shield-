@@ -136,63 +136,63 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Header & Back Action */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-400/15 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#141413]/12 pb-5">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7DB2FF]">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1D5FBF]">
             IDENTITY &amp; DEVICE SECURITY
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#141413]">
             {t('prof.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-[#8A94A6]">{t('prof.subtitle')}</p>
+          <p className="text-xs sm:text-sm text-[#141413]/65">{t('prof.subtitle')}</p>
         </div>
         <button
           type="button"
           onClick={onBackToScanner}
-          className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#7DB2FF]" aria-hidden="true" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#1D5FBF]" aria-hidden="true" />
           <span>{t('prof.backScanner')}</span>
         </button>
       </div>
 
       {/* Main Profile Identity & Sign-In/Sign-Out Card */}
-      <section className="vx-bench-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="flex items-center gap-4 min-w-0">
           {photoUrl && sanitizeSafeHref(photoUrl) !== '#' ? (
             <img
               src={sanitizeSafeHref(photoUrl)}
               alt={displayName || 'Profile avatar'}
-              className="w-14 h-14 rounded-xl border border-[#7DB2FF]/35 object-cover shrink-0"
+              className="w-14 h-14 rounded-xl border border-[#1D5FBF]/25 object-cover shrink-0"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="w-14 h-14 rounded-xl bg-[#05080F] border border-[#7DB2FF]/35 flex items-center justify-center text-base font-bold text-[#7DB2FF] shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[#f2f0ea] border border-[#1D5FBF]/25 flex items-center justify-center text-base font-bold text-[#1D5FBF] shrink-0">
               {isSignedIn ? initials || <UserIcon className="w-6 h-6" /> : <UserIcon className="w-6 h-6" />}
             </div>
           )}
 
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-[#F8FAFC] truncate">
+              <h2 className="text-base font-bold text-[#141413] truncate">
                 {isGoogleSignedIn
                   ? displayName || googleEmail || 'Signed-In User'
                   : t('prof.guestSession')}
               </h2>
               {isGoogleAdmin && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-[#7DB2FF]/45 bg-[#7DB2FF]/12 px-2 py-0.5 text-[11px] font-semibold text-[#7DB2FF]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#1D5FBF]/30 bg-[#1D5FBF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5FBF]">
                   <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                   <span>{t('prof.verifiedAdmin')}</span>
                 </span>
               )}
               {isGoogleSignedIn && !isGoogleAdmin && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#0F6B45]/30 bg-[#0F6B45]/10 px-2 py-0.5 text-[11px] font-semibold text-[#0F6B45]">
                   <Cloud className="w-3 h-3" aria-hidden="true" />
                   <span>{t('prof.cloudSyncActive')}</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#8A94A6] truncate">
+            <p className="text-xs text-[#141413]/65 truncate">
               {isGoogleSignedIn ? googleEmail : t('prof.guestDesc')}
             </p>
           </div>
@@ -203,7 +203,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={onOpenSignIn}
-              className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#1D5FBF] px-4 py-2 text-xs font-bold text-white hover:bg-[#174E9E] transition-colors"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
               <span>{t('prof.signInGoogle')}</span>
@@ -212,7 +212,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={onGoogleSignOut}
-              className="inline-flex items-center gap-2 min-h-[44px] rounded-xl border border-[#B3122F]/60 bg-[#B3122F] px-4 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#961028] transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-white hover:bg-[#961028] transition-colors"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>{t('prof.logOut')}</span>
@@ -222,40 +222,40 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Zero-Retention Privacy Posture Strip */}
-      <section aria-label="Zero-retention privacy safeguards" className="vx-bench-panel p-4 sm:p-5 space-y-3">
+      <section aria-label="Zero-retention privacy safeguards" className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7DB2FF]">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D5FBF]">
             ZERO-RETENTION PRIVACY STATUS
           </div>
-          <span className="font-mono text-[11px] text-emerald-300">
+          <span className="font-mono text-[11px] font-semibold text-[#0F6B45]">
             DPDP-Aligned Ephemeral Bench
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#F8FAFC]">
-              <Cpu className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#141413]">
+              <Cpu className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               <span>Volatile RAM Processing</span>
             </div>
-            <p className="text-[11px] text-[#8A94A6] leading-relaxed">
+            <p className="text-[11px] text-[#141413]/65 leading-relaxed">
               Uploaded files, APKs, and screenshots are triaged in ephemeral memory only.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#F8FAFC]">
-              <Fingerprint className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#141413]">
+              <Fingerprint className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               <span>Local SHA-256 Digest</span>
             </div>
-            <p className="text-[11px] text-[#8A94A6] leading-relaxed">
+            <p className="text-[11px] text-[#141413]/65 leading-relaxed">
               Cryptographic case hashes are computed client-side before ledger storage.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#F8FAFC]">
-              <Lock className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#141413]">
+              <Lock className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
               <span>Zero Raw File Archival</span>
             </div>
-            <p className="text-[11px] text-[#8A94A6] leading-relaxed">
+            <p className="text-[11px] text-[#141413]/65 leading-relaxed">
               Raw media and binaries are never persisted on Veridex servers or databases.
             </p>
           </div>
@@ -264,27 +264,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Personal Counters */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="vx-bench-panel p-4 space-y-1">
-          <div className="text-[11px] uppercase tracking-wider text-[#8A94A6]">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="text-[11px] uppercase tracking-wider text-[#141413]/60">
             {t('prof.myScans')}
           </div>
-          <div className="text-2xl font-extrabold font-mono text-[#F8FAFC] tabular-nums">
+          <div className="text-2xl font-extrabold font-mono text-[#141413] tabular-nums">
             {personalHistory.length}
           </div>
         </div>
-        <div className="vx-bench-panel p-4 space-y-1">
-          <div className="text-[11px] uppercase tracking-wider text-[#8A94A6]">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="text-[11px] uppercase tracking-wider text-[#141413]/60">
             {t('prof.threatsFlagged')}
           </div>
-          <div className="text-2xl font-extrabold font-mono text-[#F8A5B3] tabular-nums">
+          <div className="text-2xl font-extrabold font-mono text-[#B3122F] tabular-nums">
             {highRiskCount}
           </div>
         </div>
-        <div className="vx-bench-panel p-4 space-y-1">
-          <div className="text-[11px] uppercase tracking-wider text-[#8A94A6]">
+        <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 space-y-1">
+          <div className="text-[11px] uppercase tracking-wider text-[#141413]/60">
             {t('prof.syncedDevices')}
           </div>
-          <div className="text-2xl font-extrabold font-mono text-[#7DB2FF] tabular-nums">
+          <div className="text-2xl font-extrabold font-mono text-[#1D5FBF] tabular-nums">
             {isSignedIn ? Math.max(pairedDevices.length, 1) : 1}
           </div>
         </div>
@@ -292,25 +292,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Registered / Paired Devices */}
       {isGoogleSignedIn && pairedDevices.length > 0 && (
-        <section className="vx-bench-panel p-5 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#8A94A6]">
+        <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#141413]/65">
             {t('prof.connectedDevices')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {pairedDevices.map((d) => (
               <div
                 key={d.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-400/15 bg-[#05080F] px-3.5 py-3 text-xs"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#141413]/12 bg-[#faf9f6] px-3.5 py-3 text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {d.platform === 'android' ? (
-                    <Smartphone className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+                    <Smartphone className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
                   ) : (
-                    <Laptop className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
+                    <Laptop className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
                   )}
-                  <span className="font-semibold text-[#F8FAFC] truncate">{d.deviceName}</span>
+                  <span className="font-semibold text-[#141413] truncate">{d.deviceName}</span>
                 </div>
-                <span className="text-[11px] font-mono text-[#8A94A6] shrink-0">
+                <span className="text-[11px] font-mono text-[#141413]/65 shrink-0">
                   {d.platform.toUpperCase()} · v{d.appVersion}
                 </span>
               </div>
@@ -320,20 +320,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       )}
 
       {/* Personal Scan History Ledger */}
-      <section className="vx-bench-panel p-4 sm:p-5 space-y-4">
+      <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <h3 className="text-sm font-bold text-[#F8FAFC]">
+            <h3 className="text-sm font-bold text-[#141413]">
               {t('prof.myHistoryTitle', { count: personalHistory.length })}
             </h3>
-            <p className="text-xs text-[#8A94A6]">
+            <p className="text-xs text-[#141413]/65">
               {isGoogleSignedIn ? t('prof.myHistorySigned') : t('prof.myHistoryGuest')}
             </p>
           </div>
 
           <div className="relative w-full sm:w-72">
             <Search
-              className="w-4 h-4 text-[#8A94A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#141413]/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -341,18 +341,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('prof.searchScans')}
-              className="w-full min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] pl-10 pr-3.5 py-2 text-xs text-[#F8FAFC] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#7DB2FF] focus:ring-1 focus:ring-[#7DB2FF]/40"
+              className="w-full min-h-[44px] rounded-xl border border-[#141413]/18 bg-[#faf9f6] pl-10 pr-3.5 py-2 text-xs text-[#141413] placeholder:text-[#141413]/45 focus:outline-none focus:border-[#1D5FBF] focus:ring-1 focus:ring-[#1D5FBF]/30"
             />
           </div>
         </div>
 
         {personalHistory.length === 0 ? (
-          <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-8 text-center space-y-3">
-            <p className="text-xs text-[#8A94A6]">{t('prof.noScans')}</p>
+          <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-8 text-center space-y-3">
+            <p className="text-xs text-[#141413]/65">{t('prof.noScans')}</p>
             <button
               type="button"
               onClick={onBackToScanner}
-              className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-[#1D5FBF] px-4 py-2 text-xs font-bold text-white hover:bg-[#174E9E] transition-colors"
             >
               {t('prof.runFirst')}
             </button>
@@ -364,40 +364,40 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               const istTime = formatIstTimestamp(rec.createdAt);
               const verdictColor =
                 rec.verdict === 'Potentially Fraudulent'
-                  ? 'border-[#B3122F]/55 bg-[#B3122F]/18 text-[#F8A5B3]'
+                  ? 'border-[#B3122F]/35 bg-[#B3122F]/10 text-[#B3122F]'
                   : rec.verdict === 'Suspicious'
-                    ? 'border-amber-500/45 bg-amber-500/12 text-amber-200'
-                    : 'border-emerald-500/40 bg-emerald-500/12 text-emerald-200';
+                    ? 'border-[#8A5A00]/30 bg-[#8A5A00]/10 text-[#8A5A00]'
+                    : 'border-[#0F6B45]/30 bg-[#0F6B45]/10 text-[#0F6B45]';
 
               return (
                 <article
                   key={rec.id}
-                  className="rounded-xl border border-slate-400/15 bg-[#05080F]/85 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                  className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-mono font-bold text-[#7DB2FF] tabular-nums">
+                      <span className="font-mono font-bold text-[#1D5FBF] tabular-nums">
                         {ledgerId}
                       </span>
                       <span className={`rounded-md border px-2 py-0.5 font-semibold ${verdictColor}`}>
                         {tVerdict(rec.verdict)} · {rec.riskScore}/100
                       </span>
-                      <span className="text-[#8A94A6]">{formatScamCategoryLabel(rec.scamCategory)}</span>
-                      <span className="font-mono text-[#8A94A6]">{rec.channel}</span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[#8A94A6]">
+                      <span className="text-[#141413]/65">{formatScamCategoryLabel(rec.scamCategory)}</span>
+                      <span className="font-mono text-[#141413]/65">{rec.channel}</span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[#141413]/65">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         <span>{istTime}</span>
                       </span>
                     </div>
-                    <p className="text-xs text-[#F8FAFC] line-clamp-2 break-words">
+                    <p className="text-xs text-[#141413] line-clamp-2 break-words">
                       {rec.inputPreview}
                     </p>
                     {rec.sha256 && (
                       <div
                         title={rec.sha256}
-                        className="text-[11px] font-mono text-[#8A94A6] break-all"
+                        className="text-[11px] font-mono text-[#141413]/65 break-all"
                       >
-                        SHA-256: <span className="text-slate-300">{truncateHash(rec.sha256)}</span>
+                        SHA-256: <span className="text-[#141413]/85">{truncateHash(rec.sha256)}</span>
                       </div>
                     )}
                   </div>
@@ -407,12 +407,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopySha256(rec)}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/50 transition-colors"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
                       >
                         {copiedId === rec.id ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+                          <Check className="w-3.5 h-3.5 text-[#0F6B45]" aria-hidden="true" />
                         ) : (
-                          <Copy className="w-3.5 h-3.5 text-[#8A94A6]" aria-hidden="true" />
+                          <Copy className="w-3.5 h-3.5 text-[#141413]/65" aria-hidden="true" />
                         )}
                         <span>{copiedId === rec.id ? 'Copied' : 'Copy Hash'}</span>
                       </button>
@@ -434,7 +434,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             setDeletingId(null);
                           }
                         }}
-                        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] p-2.5 text-[#8A94A6] hover:border-[#B3122F]/60 hover:text-[#F8A5B3] transition-colors"
+                        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-[#141413]/15 bg-white p-2.5 text-[#141413]/65 hover:border-[#B3122F] hover:text-[#B3122F] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -448,10 +448,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </section>
 
       {/* Account & Data Removal Section */}
-      <section className="vx-bench-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-sm font-bold text-[#F8FAFC]">{t('prof.privacyControl')}</h3>
-          <p className="text-xs text-[#8A94A6] leading-relaxed max-w-xl">
+          <h3 className="text-sm font-bold text-[#141413]">{t('prof.privacyControl')}</h3>
+          <p className="text-xs text-[#141413]/65 leading-relaxed max-w-xl">
             {isSignedIn ? t('prof.privacySigned') : t('prof.privacyGuest')}
           </p>
         </div>
@@ -459,7 +459,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <button
             type="button"
             onClick={onOpenPrivacyPolicy}
-            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-[#141413]/18 bg-[#faf9f6] px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors"
           >
             {t('footer.privacyPolicy')}
           </button>
@@ -467,7 +467,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={onRequestDeleteAccount}
-              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/55 bg-[#B3122F]/15 px-4 py-2 text-xs font-bold text-[#F8A5B3] hover:bg-[#B3122F] hover:text-[#F8FAFC] transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/10 px-4 py-2 text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('hist.deleteAccount')}</span>

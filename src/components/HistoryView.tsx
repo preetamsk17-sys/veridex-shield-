@@ -127,12 +127,12 @@ const DATASET_FILTERS: Array<'All' | ResearchDatasetItem['category']> = [
 
 function getVerdictBadgeClasses(verdict: ThreatVerdict): string {
   if (verdict === 'Potentially Fraudulent') {
-    return 'border-[#B3122F]/55 bg-[#B3122F]/18 text-[#F8A5B3]';
+    return 'border-[#B3122F]/35 bg-[#B3122F]/10 text-[#B3122F]';
   }
   if (verdict === 'Suspicious') {
-    return 'border-amber-500/45 bg-amber-500/12 text-amber-200';
+    return 'border-[#8A5A00]/35 bg-[#8A5A00]/10 text-[#8A5A00]';
   }
-  return 'border-emerald-500/40 bg-emerald-500/12 text-emerald-200';
+  return 'border-[#0F6B45]/35 bg-[#0F6B45]/10 text-[#0F6B45]';
 }
 
 function getCaseFileVerdictClasses(verdict: ThreatVerdict): string {
@@ -418,20 +418,20 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
   };
 
   const insetFieldClass =
-    'rounded-xl border border-slate-400/20 bg-[#05080F] text-[#F8FAFC] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#7DB2FF] focus:ring-1 focus:ring-[#7DB2FF]/40 transition-colors';
+    'rounded-xl border border-[#141413]/15 bg-[#faf9f6] text-[#141413] placeholder:text-[#141413]/45 focus:outline-none focus:border-[#1D5FBF] focus:bg-white focus:ring-2 focus:ring-[#1D5FBF]/20 transition-colors';
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header & Sub-Navigation */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-400/15 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#141413]/12 pb-5">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7DB2FF]">
+          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#1D5FBF] font-semibold">
             VERIDEX EVIDENCE LEDGER
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#141413]">
             {t('hist.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-[#8A94A6] max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#141413]/65 max-w-2xl">
             {t('hist.subtitle')}
           </p>
         </div>
@@ -439,7 +439,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
         <div
           role="tablist"
           aria-label="History and forensic ledger sections"
-          className="flex items-center gap-1 rounded-xl border border-slate-400/15 bg-[#0B1120] p-1 w-full lg:w-auto overflow-x-auto whitespace-nowrap no-scrollbar"
+          className="flex items-center gap-1 rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-1 w-full lg:w-auto overflow-x-auto whitespace-nowrap no-scrollbar"
         >
           {(
             [
@@ -459,8 +459,8 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               onClick={() => setSubTab(key)}
               className={`px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === key
-                  ? 'bg-[#7DB2FF] text-[#05080F]'
-                  : 'text-[#8A94A6] hover:text-[#F8FAFC] hover:bg-slate-400/10'
+                  ? 'bg-[#1D5FBF] text-white shadow-sm'
+                  : 'text-[#141413]/70 hover:text-[#141413] hover:bg-white/60'
               }`}
             >
               {label}
@@ -474,20 +474,20 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
         <div className="space-y-6">
           {/* Session / Cloud Sync Status Strip */}
           {isAnySignedIn ? (
-            <div className="vx-bench-panel px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8A94A6]">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-emerald-300">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#141413]/70">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F6B45]">
                   <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
                   Synced
                 </span>
                 <span>
                   {t('hist.syncBanner')}{' '}
-                  <strong className="text-[#F8FAFC] break-all">{activeIdentityLabel}</strong>
+                  <strong className="text-[#141413] break-all">{activeIdentityLabel}</strong>
                 </span>
                 <button
                   type="button"
                   onClick={onOpenPrivacyPolicy}
-                  className="inline-flex items-center min-h-[44px] px-1 text-[#7DB2FF] underline underline-offset-4 hover:text-[#a8cbff]"
+                  className="inline-flex items-center min-h-[44px] px-1 text-[#1D5FBF] underline underline-offset-4 hover:text-[#14438a]"
                 >
                   {t('footer.privacyPolicy')}
                 </button>
@@ -495,22 +495,22 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               <button
                 type="button"
                 onClick={onRequestDeleteAccount}
-                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/55 bg-[#B3122F]/15 px-3.5 py-2 text-xs font-semibold text-[#F8A5B3] hover:bg-[#B3122F] hover:text-[#F8FAFC] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 px-3.5 py-2 text-xs font-semibold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('hist.deleteAccount')}</span>
               </button>
             </div>
           ) : (
-            <div className="vx-bench-panel px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5 text-xs text-[#8A94A6] leading-relaxed max-w-2xl">
-                <Lock className="w-4 h-4 text-[#7DB2FF] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 text-xs text-[#141413]/70 leading-relaxed max-w-2xl">
+                <Lock className="w-4 h-4 text-[#1D5FBF] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{t('hist.guestBanner')}</span>
               </div>
               <button
                 type="button"
                 onClick={onGoogleSignIn}
-                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-[#141413] px-4 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('prof.signInGoogle')}</span>
@@ -519,14 +519,14 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
           )}
 
           {/* Case Ledger Main Panel */}
-          <section className="vx-bench-panel p-4 sm:p-5 space-y-4">
+          <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 sm:p-5 space-y-4">
             {/* Title + Exports + Clear History */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
-                <h2 className="text-sm sm:text-base font-bold text-[#F8FAFC]">
+                <h2 className="text-sm sm:text-base font-bold text-[#141413]">
                   {t('hist.pastChecks', { count: filteredRecords.length })}
                 </h2>
-                <p className="text-xs text-[#8A94A6]">
+                <p className="text-xs text-[#141413]/65">
                   {t('hist.pastChecksNote')}
                 </p>
               </div>
@@ -537,17 +537,17 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                     <button
                       type="button"
                       onClick={handleExportJson}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#7DB2FF]" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 text-[#1D5FBF]" aria-hidden="true" />
                       <span>Export JSON</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleExportCsv}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#7DB2FF]" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 text-[#1D5FBF]" aria-hidden="true" />
                       <span>Export CSV</span>
                     </button>
                   </>
@@ -557,7 +557,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmClearOpen((open) => !open)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/45 bg-[#B3122F]/12 px-3.5 py-2 text-xs font-semibold text-[#F8A5B3] hover:bg-[#B3122F] hover:text-[#F8FAFC] transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 px-3.5 py-2 text-xs font-semibold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Clear History</span>
@@ -571,14 +571,14 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               <div
                 role="alertdialog"
                 aria-label="Confirm clearing saved scan history"
-                className="rounded-xl border border-[#B3122F]/50 bg-[#05080F] p-4 flex flex-wrap items-center justify-between gap-3"
+                className="rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/6 p-4 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="space-y-0.5 max-w-xl">
-                  <p className="text-xs font-bold text-[#F8FAFC]">
+                  <p className="text-xs font-bold text-[#141413]">
                     Remove {removableRecords.length} saved ledger{' '}
                     {removableRecords.length === 1 ? 'record' : 'records'}?
                   </p>
-                  <p className="text-xs text-[#8A94A6]">
+                  <p className="text-xs text-[#141413]/65">
                     This permanently clears your removable session or synced scan history. Built-in reference samples remain read-only.
                   </p>
                 </div>
@@ -587,7 +587,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                     type="button"
                     disabled={clearingAll}
                     onClick={() => setConfirmClearOpen(false)}
-                    className="min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-slate-400/40"
+                    className="min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413]/35"
                   >
                     Cancel
                   </button>
@@ -595,7 +595,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                     type="button"
                     disabled={clearingAll}
                     onClick={handleClearRemovableHistory}
-                    className="min-h-[44px] rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#961028] disabled:opacity-60"
+                    className="min-h-[44px] rounded-xl bg-[#B3122F] px-4 py-2 text-xs font-bold text-white hover:bg-[#961028] disabled:opacity-60"
                   >
                     {clearingAll ? 'Clearing...' : 'Confirm Clear'}
                   </button>
@@ -627,14 +627,14 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       onClick={() => setVerdictFilter(filterKey)}
                       className={`inline-flex items-center gap-2 min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                         active
-                          ? 'border-[#7DB2FF] bg-[#7DB2FF]/15 text-[#F8FAFC]'
-                          : 'border-slate-400/15 bg-[#05080F] text-[#8A94A6] hover:text-[#F8FAFC] hover:border-slate-400/35'
+                          ? 'border-[#1D5FBF] bg-[#1D5FBF]/10 text-[#1D5FBF]'
+                          : 'border-[#141413]/12 bg-[#faf9f6] text-[#141413]/70 hover:text-[#141413] hover:border-[#141413]/25'
                       }`}
                     >
                       <span>{label}</span>
                       <span
                         className={`font-mono text-[11px] tabular-nums ${
-                          active ? 'text-[#7DB2FF]' : 'text-[#8A94A6]'
+                          active ? 'text-[#1D5FBF]' : 'text-[#141413]/55'
                         }`}
                       >
                         {verdictCounts[filterKey]}
@@ -646,7 +646,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
 
               <div className="relative w-full lg:w-80">
                 <Search
-                  className="w-4 h-4 text-[#8A94A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#141413]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -661,9 +661,9 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
 
             {/* Structured Forensic Ledger List */}
             {filteredRecords.length === 0 ? (
-              <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#F8FAFC]">{t('hist.emptyTitle')}</p>
-                <p className="text-xs text-[#8A94A6]">{t('hist.emptyDesc')}</p>
+              <div className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-8 text-center space-y-2">
+                <p className="text-sm font-semibold text-[#141413]">{t('hist.emptyTitle')}</p>
+                <p className="text-xs text-[#141413]/65">{t('hist.emptyDesc')}</p>
                 {verdictFilter !== 'All' && (
                   <button
                     type="button"
@@ -671,7 +671,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       setVerdictFilter('All');
                       setHistorySearch('');
                     }}
-                    className="mt-2 inline-flex items-center justify-center min-h-[44px] rounded-xl border border-[#7DB2FF]/45 bg-[#7DB2FF]/12 px-4 py-2 text-xs font-semibold text-[#7DB2FF] hover:bg-[#7DB2FF]/20"
+                    className="mt-2 inline-flex items-center justify-center min-h-[44px] rounded-xl border border-[#1D5FBF]/35 bg-[#1D5FBF]/10 px-4 py-2 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/15"
                   >
                     Reset Filters
                   </button>
@@ -687,13 +687,13 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   return (
                     <article
                       key={rec.id}
-                      className="rounded-xl border border-slate-400/16 bg-[#05080F]/85 p-4 space-y-3.5 transition-colors hover:border-slate-400/30"
+                      className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-4 space-y-3.5 transition-colors hover:border-[#141413]/25"
                     >
                       {/* Row Top: Case Ledger ID, Verdict Pill, Risk Score, Timestamp */}
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                         <div className="min-w-0 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold tracking-wide text-[#7DB2FF] tabular-nums">
+                            <span className="font-mono text-xs font-bold tracking-wide text-[#1D5FBF] tabular-nums">
                               {ledgerId}
                             </span>
                             <span
@@ -703,12 +703,12 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                             >
                               {tVerdict(rec.verdict)}
                             </span>
-                            <span className="font-mono text-xs font-bold text-[#F8FAFC] tabular-nums">
+                            <span className="font-mono text-xs font-bold text-[#141413] tabular-nums">
                               {rec.riskScore}/100
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#8A94A6]">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#141413]/65">
                             <span>{formatScamCategoryLabel(rec.scamCategory)}</span>
                             <span aria-hidden="true">·</span>
                             <span>
@@ -722,21 +722,21 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                         {/* Review Status */}
                         <div className="text-xs shrink-0">
                           {rec.feedbackStatus === 'correct' ? (
-                            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F6B45]">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>
                                 {t('hist.correct')} ({tVerdict(rec.groundTruth || rec.verdict)})
                               </span>
                             </span>
                           ) : rec.feedbackStatus === 'incorrect' ? (
-                            <span className="inline-flex items-center gap-1.5 font-medium text-amber-300">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[#8A5A00]">
                               <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>
                                 {t('hist.override')}: {tVerdict(rec.groundTruth)}
                               </span>
                             </span>
                           ) : (
-                            <span className="font-mono text-[11px] text-[#8A94A6]">
+                            <span className="font-mono text-[11px] text-[#141413]/55">
                               {t('hist.unreviewed')}
                             </span>
                           )}
@@ -744,37 +744,37 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       </div>
 
                       {/* Evidence Preview + Truncated SHA-256 */}
-                      <div className="space-y-2 border-t border-slate-400/12 pt-3">
-                        <p className="text-xs sm:text-sm text-[#F8FAFC] leading-relaxed line-clamp-2 break-words">
+                      <div className="space-y-2 border-t border-[#141413]/10 pt-3">
+                        <p className="text-xs sm:text-sm text-[#141413]/85 leading-relaxed line-clamp-2 break-words">
                           {rec.inputPreview}
                         </p>
                         {rec.adminNote && (
-                          <p className="text-xs text-[#8A94A6] italic break-words">
+                          <p className="text-xs text-[#141413]/65 italic break-words">
                             Note: {rec.adminNote}
                           </p>
                         )}
                         {rec.sha256 && (
                           <div
                             title={rec.sha256}
-                            className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#8A94A6] break-all"
+                            className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#141413]/60 break-all"
                           >
-                            <span className="uppercase tracking-wider text-[10px] text-[#8A94A6]">
+                            <span className="uppercase tracking-wider text-[10px] text-[#141413]/55">
                               SHA-256
                             </span>
-                            <span className="text-slate-300">{truncateHash(rec.sha256)}</span>
+                            <span className="text-[#141413]/80">{truncateHash(rec.sha256)}</span>
                           </div>
                         )}
                       </div>
 
                       {/* Row Actions (>= 44px touch targets) */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/12 pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#141413]/10 pt-3">
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setActiveDossierRecord(rec)}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#7DB2FF]/45 bg-[#7DB2FF]/12 px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#7DB2FF]/22 transition-colors"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#1D5FBF]/30 bg-[#1D5FBF]/8 px-3.5 py-2 text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/15 transition-colors"
                           >
-                            <FileText className="w-3.5 h-3.5 text-[#7DB2FF]" aria-hidden="true" />
+                            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Reopen Dossier</span>
                           </button>
 
@@ -782,12 +782,12 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleCopySha256(rec)}
-                              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/50 transition-colors"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 transition-colors"
                             >
                               {isCopied ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+                                <Check className="w-3.5 h-3.5 text-[#0F6B45]" aria-hidden="true" />
                               ) : (
-                                <Copy className="w-3.5 h-3.5 text-[#8A94A6]" aria-hidden="true" />
+                                <Copy className="w-3.5 h-3.5 text-[#141413]/55" aria-hidden="true" />
                               )}
                               <span>{isCopied ? 'SHA-256 Copied' : 'Copy SHA-256'}</span>
                             </button>
@@ -796,9 +796,9 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleExportRecordPdf(rec)}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/50 transition-colors"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 transition-colors"
                           >
-                            <Download className="w-3.5 h-3.5 text-[#8A94A6]" aria-hidden="true" />
+                            <Download className="w-3.5 h-3.5 text-[#141413]/55" aria-hidden="true" />
                             <span>Export PDF</span>
                           </button>
                         </div>
@@ -820,7 +820,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                                 setActionBusyId(null);
                               }
                             }}
-                            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-emerald-400/50 hover:text-emerald-200 transition-colors"
+                            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#0F6B45]/50 hover:text-[#0F6B45] transition-colors"
                           >
                             {t('hist.correct')}
                           </button>
@@ -834,7 +834,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                               );
                               setOverrideNote(rec.adminNote || '');
                             }}
-                            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-amber-400/50 hover:text-amber-200 transition-colors"
+                            className="inline-flex items-center justify-center min-h-[44px] rounded-xl border border-[#141413]/15 bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#8A5A00]/50 hover:text-[#8A5A00] transition-colors"
                           >
                             {t('hist.override')}
                           </button>
@@ -852,7 +852,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                                   setActionBusyId(null);
                                 }
                               }}
-                              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-400/20 bg-[#0B1120] p-2.5 text-[#8A94A6] hover:border-[#B3122F]/60 hover:text-[#F8A5B3] transition-colors"
+                              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-[#141413]/15 bg-white p-2.5 text-[#141413]/60 hover:border-[#B3122F]/50 hover:text-[#B3122F] transition-colors"
                             >
                               <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -862,7 +862,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
 
                       {/* Inline Override Editor */}
                       {editingRecordId === rec.id && (
-                        <div className="rounded-xl border border-slate-400/20 bg-[#0B1120] p-3.5 space-y-3">
+                        <div className="rounded-xl border border-[#141413]/15 bg-white p-3.5 space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <select
                               value={overrideVerdict}
@@ -870,7 +870,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                               className={`w-full min-h-[44px] px-3 py-2 text-xs ${insetFieldClass}`}
                             >
                               {VERDICTS.map((v) => (
-                                <option key={v} value={v}>
+                                <option key={v} value={v} className="bg-white text-[#141413]">
                                   {v}
                                 </option>
                               ))}
@@ -887,7 +887,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingRecordId(null)}
-                              className="min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] px-3.5 py-2 text-xs font-medium text-[#8A94A6] hover:text-[#F8FAFC]"
+                              className="min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3.5 py-2 text-xs font-medium text-[#141413]/75 hover:text-[#141413]"
                             >
                               Cancel
                             </button>
@@ -907,7 +907,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                                   setActionBusyId(null);
                                 }
                               }}
-                              className="min-h-[44px] rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff]"
+                              className="min-h-[44px] rounded-xl bg-[#141413] px-4 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#1D5FBF]"
                             >
                               Save Override
                             </button>
@@ -922,12 +922,12 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
           </section>
 
           {/* Scam Radar Watchlist */}
-          <section className="vx-bench-panel p-4 sm:p-5 space-y-4">
+          <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4 sm:p-5 space-y-4">
             <div className="space-y-1">
-              <h2 className="text-sm sm:text-base font-bold text-[#F8FAFC]">
+              <h2 className="text-sm sm:text-base font-bold text-[#141413]">
                 {t('hist.watchlistTitle', { count: radarItems.length })}
               </h2>
-              <p className="text-xs text-[#8A94A6]">
+              <p className="text-xs text-[#141413]/65">
                 {t('hist.watchlistSubtitle')}
               </p>
             </div>
@@ -945,10 +945,10 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   });
                   setNewIndicator('');
                 }}
-                className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end rounded-xl border border-slate-400/15 bg-[#05080F] p-3.5"
+                className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5"
               >
                 <div className="md:col-span-4">
-                  <label className="block text-xs text-[#8A94A6] mb-1">URL / UPI / Phone / Hash</label>
+                  <label className="block text-xs text-[#141413]/75 mb-1 font-medium">URL / UPI / Phone / Hash</label>
                   <input
                     type="text"
                     required
@@ -959,7 +959,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-[#8A94A6] mb-1">Type</label>
+                  <label className="block text-xs text-[#141413]/75 mb-1 font-medium">Type</label>
                   <select
                     value={newIndicatorType}
                     onChange={(e) =>
@@ -967,25 +967,25 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                     }
                     className={`w-full min-h-[44px] px-2.5 py-2 text-xs ${insetFieldClass}`}
                   >
-                    <option value="url">URL</option>
-                    <option value="upi">UPI ID</option>
-                    <option value="phone">Phone</option>
-                    <option value="apk_hash">APK Hash</option>
+                    <option value="url" className="bg-white text-[#141413]">URL</option>
+                    <option value="upi" className="bg-white text-[#141413]">UPI ID</option>
+                    <option value="phone" className="bg-white text-[#141413]">Phone</option>
+                    <option value="apk_hash" className="bg-white text-[#141413]">APK Hash</option>
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-[#8A94A6] mb-1">Threat</label>
+                  <label className="block text-xs text-[#141413]/75 mb-1 font-medium">Threat</label>
                   <select
                     value={newThreatLevel}
                     onChange={(e) => setNewThreatLevel(e.target.value as ThreatVerdict)}
                     className={`w-full min-h-[44px] px-2.5 py-2 text-xs ${insetFieldClass}`}
                   >
-                    <option value="Potentially Fraudulent">Potentially Fraudulent</option>
-                    <option value="Suspicious">Suspicious</option>
+                    <option value="Potentially Fraudulent" className="bg-white text-[#141413]">Potentially Fraudulent</option>
+                    <option value="Suspicious" className="bg-white text-[#141413]">Suspicious</option>
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-[#8A94A6] mb-1">Category</label>
+                  <label className="block text-xs text-[#141413]/75 mb-1 font-medium">Category</label>
                   <input
                     type="text"
                     value={newCategory}
@@ -996,7 +996,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                 <div className="md:col-span-2">
                   <button
                     type="submit"
-                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#7DB2FF] px-3 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff]"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#141413] px-3 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Add</span>
@@ -1009,13 +1009,13 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               {radarItems.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-400/15 bg-[#05080F]/85 p-3.5 flex items-start justify-between gap-3"
+                  className="rounded-xl border border-[#141413]/12 bg-[#faf9f6] p-3.5 flex items-start justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
-                    <div className="font-mono text-xs font-bold text-[#7DB2FF] break-all">
+                    <div className="font-mono text-xs font-bold text-[#1D5FBF] break-all">
                       {item.indicator}
                     </div>
-                    <div className="text-xs text-[#8A94A6]">
+                    <div className="text-xs text-[#141413]/65">
                       {item.indicatorType.toUpperCase()} · {item.category} ·{' '}
                       <span className="font-mono tabular-nums">{item.reportCount} reports</span>
                     </div>
@@ -1025,7 +1025,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       type="button"
                       aria-label={`Remove radar indicator ${item.indicator}`}
                       onClick={() => onDeleteRadarIndicator(item.id)}
-                      className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#8A94A6] hover:text-[#F8A5B3] shrink-0"
+                      className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#141413]/55 hover:text-[#B3122F] shrink-0"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -1041,44 +1041,44 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
       {subTab === 'evaluation' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="vx-bench-panel p-4">
-              <div className="text-xs text-[#8A94A6]">Macro Precision</div>
-              <div className="font-mono text-2xl font-bold text-[#7DB2FF] tabular-nums mt-1">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4">
+              <div className="text-xs text-[#141413]/65">Macro Precision</div>
+              <div className="font-mono text-2xl font-bold text-[#1D5FBF] tabular-nums mt-1">
                 {(evalSummary.macroPrecision * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#8A94A6] mt-1">Labeled: {evalSummary.totalLabeled}</div>
+              <div className="text-xs text-[#141413]/60 mt-1">Labeled: {evalSummary.totalLabeled}</div>
             </div>
-            <div className="vx-bench-panel p-4">
-              <div className="text-xs text-[#8A94A6]">Macro Recall</div>
-              <div className="font-mono text-2xl font-bold text-[#F8FAFC] tabular-nums mt-1">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4">
+              <div className="text-xs text-[#141413]/65">Macro Recall</div>
+              <div className="font-mono text-2xl font-bold text-[#141413] tabular-nums mt-1">
                 {(evalSummary.macroRecall * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#8A94A6] mt-1">Capture rate</div>
+              <div className="text-xs text-[#141413]/60 mt-1">Capture rate</div>
             </div>
-            <div className="vx-bench-panel p-4">
-              <div className="text-xs text-[#8A94A6]">Macro F1-Score</div>
-              <div className="font-mono text-2xl font-bold text-emerald-300 tabular-nums mt-1">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4">
+              <div className="text-xs text-[#141413]/65">Macro F1-Score</div>
+              <div className="font-mono text-2xl font-bold text-[#0F6B45] tabular-nums mt-1">
                 {(evalSummary.macroF1 * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#8A94A6] mt-1">Harmonic balance</div>
+              <div className="text-xs text-[#141413]/60 mt-1">Harmonic balance</div>
             </div>
-            <div className="vx-bench-panel p-4">
-              <div className="text-xs text-[#8A94A6]">Overall Accuracy</div>
-              <div className="font-mono text-2xl font-bold text-[#F8FAFC] tabular-nums mt-1">
+            <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-4">
+              <div className="text-xs text-[#141413]/65">Overall Accuracy</div>
+              <div className="font-mono text-2xl font-bold text-[#141413] tabular-nums mt-1">
                 {(evalSummary.accuracy * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#8A94A6] mt-1">
+              <div className="text-xs text-[#141413]/60 mt-1">
                 FP: {evalSummary.falsePositives.length} · FN: {evalSummary.falseNegatives.length}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 vx-bench-panel p-5 space-y-4">
-              <h2 className="text-sm font-bold text-[#F8FAFC]">3×3 Confusion Matrix</h2>
-              <div className="overflow-x-auto rounded-xl border border-slate-400/15 bg-[#05080F]">
+            <div className="lg:col-span-7 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4">
+              <h2 className="text-sm font-bold text-[#141413]">3×3 Confusion Matrix</h2>
+              <div className="overflow-x-auto rounded-xl border border-[#141413]/12 bg-[#faf9f6]">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#0B1120] text-[#8A94A6]">
+                  <thead className="bg-[#f2f0ea] text-[#141413]/70">
                     <tr>
                       <th className="px-3 py-2.5 text-left font-medium">Actual \ Predicted</th>
                       {VERDICTS.map((v) => (
@@ -1088,10 +1088,10 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-400/12">
+                  <tbody className="divide-y divide-[#141413]/10">
                     {VERDICTS.map((actual) => (
                       <tr key={actual}>
-                        <td className="px-3 py-2.5 font-semibold text-[#F8FAFC]">{actual}</td>
+                        <td className="px-3 py-2.5 font-semibold text-[#141413]">{actual}</td>
                         {VERDICTS.map((pred) => {
                           const count = evalSummary.confusionMatrix[actual][pred];
                           const isDiag = actual === pred;
@@ -1099,7 +1099,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                             <td
                               key={pred}
                               className={`px-3 py-2.5 text-right font-mono tabular-nums ${
-                                isDiag ? 'bg-[#7DB2FF]/12 font-bold text-[#7DB2FF]' : 'text-slate-300'
+                                isDiag ? 'bg-[#1D5FBF]/10 font-bold text-[#1D5FBF]' : 'text-[#141413]/75'
                               }`}
                             >
                               {count}
@@ -1112,9 +1112,9 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                 </table>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-slate-400/15 bg-[#05080F]">
+              <div className="overflow-x-auto rounded-xl border border-[#141413]/12 bg-[#faf9f6]">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#0B1120] text-[#8A94A6]">
+                  <thead className="bg-[#f2f0ea] text-[#141413]/70">
                     <tr>
                       <th className="px-3 py-2.5 text-left font-medium">Class</th>
                       <th className="px-3 py-2.5 text-right font-medium">Precision</th>
@@ -1123,20 +1123,20 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                       <th className="px-3 py-2.5 text-right font-medium">Support</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-400/12">
+                  <tbody className="divide-y divide-[#141413]/10">
                     {evalSummary.perClass.map((cls) => (
                       <tr key={cls.label}>
-                        <td className="px-3 py-2.5 font-medium text-[#F8FAFC]">{cls.label}</td>
-                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-200">
+                        <td className="px-3 py-2.5 font-medium text-[#141413]">{cls.label}</td>
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#141413]/85">
                           {(cls.precision * 100).toFixed(1)}%
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-200">
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#141413]/85">
                           {(cls.recall * 100).toFixed(1)}%
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#7DB2FF]">
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums font-bold text-[#1D5FBF]">
                           {(cls.f1Score * 100).toFixed(1)}%
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#8A94A6]">
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#141413]/65">
                           {cls.support}
                         </td>
                       </tr>
@@ -1146,20 +1146,20 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5 vx-bench-panel p-5 space-y-4">
-              <h2 className="text-sm font-bold text-[#F8FAFC]">False Positive / Negative Review</h2>
+            <div className="lg:col-span-5 rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-4">
+              <h2 className="text-sm font-bold text-[#141413]">False Positive / Negative Review</h2>
               <div className="space-y-3">
-                <div className="rounded-xl border border-amber-500/35 bg-[#05080F] p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                <div className="rounded-xl border border-[#8A5A00]/30 bg-[#8A5A00]/6 p-3.5 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#8A5A00]">
                     <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>False Positives: {fpRecords.length}</span>
                   </div>
                   {fpRecords.length === 0 ? (
-                    <p className="text-xs text-[#8A94A6]">Zero false positives among labeled evaluations.</p>
+                    <p className="text-xs text-[#141413]/65">Zero false positives among labeled evaluations.</p>
                   ) : (
                     fpRecords.map((r) => (
-                      <div key={r.id} className="text-xs text-slate-300 border-t border-slate-400/12 pt-2">
-                        <div className="font-medium text-[#F8FAFC] break-words">
+                      <div key={r.id} className="text-xs text-[#141413]/75 border-t border-[#141413]/10 pt-2">
+                        <div className="font-medium text-[#141413] break-words">
                           {r.inputPreview.slice(0, 100)}
                         </div>
                       </div>
@@ -1167,17 +1167,17 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   )}
                 </div>
 
-                <div className="rounded-xl border border-[#B3122F]/45 bg-[#05080F] p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#F8A5B3]">
+                <div className="rounded-xl border border-[#B3122F]/30 bg-[#B3122F]/6 p-3.5 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#B3122F]">
                     <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>False Negatives: {fnRecords.length}</span>
                   </div>
                   {fnRecords.length === 0 ? (
-                    <p className="text-xs text-[#8A94A6]">Zero false negatives among labeled evaluations.</p>
+                    <p className="text-xs text-[#141413]/65">Zero false negatives among labeled evaluations.</p>
                   ) : (
                     fnRecords.map((r) => (
-                      <div key={r.id} className="text-xs text-slate-300 border-t border-slate-400/12 pt-2">
-                        <div className="font-medium text-[#F8FAFC] break-words">
+                      <div key={r.id} className="text-xs text-[#141413]/75 border-t border-[#141413]/10 pt-2">
+                        <div className="font-medium text-[#141413] break-words">
                           {r.inputPreview.slice(0, 100)}
                         </div>
                       </div>
@@ -1194,7 +1194,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
       {subTab === 'datasets' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-400/15 bg-[#0B1120] p-1">
+            <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-1">
               {DATASET_FILTERS.map((f) => (
                 <button
                   key={f}
@@ -1202,8 +1202,8 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   onClick={() => setDatasetFilter(f)}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                     datasetFilter === f
-                      ? 'bg-[#7DB2FF] text-[#05080F]'
-                      : 'text-[#8A94A6] hover:text-[#F8FAFC]'
+                      ? 'bg-[#1D5FBF] text-white shadow-sm'
+                      : 'text-[#141413]/70 hover:text-[#141413] hover:bg-white/60'
                   }`}
                 >
                   {f}
@@ -1212,7 +1212,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
             </div>
             <div className="relative w-full sm:w-72">
               <Search
-                className="w-4 h-4 text-[#8A94A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#141413]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -1227,21 +1227,21 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredDatasets.map((ds) => (
-              <article key={ds.id} className="vx-bench-panel p-5 space-y-3">
+              <article key={ds.id} className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Database className="w-4 h-4 text-[#7DB2FF] shrink-0" aria-hidden="true" />
-                    <h3 className="text-sm font-bold text-[#F8FAFC]">{ds.name}</h3>
+                    <Database className="w-4 h-4 text-[#1D5FBF] shrink-0" aria-hidden="true" />
+                    <h3 className="text-sm font-bold text-[#141413]">{ds.name}</h3>
                   </div>
-                  <span className="text-xs font-mono text-[#8A94A6] whitespace-nowrap">
+                  <span className="text-xs font-mono text-[#141413]/60 whitespace-nowrap">
                     {ds.recordsCount}
                   </span>
                 </div>
-                <div className="text-xs text-[#8A94A6]">
+                <div className="text-xs text-[#141413]/65">
                   {ds.category} · {ds.source}
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{ds.focus}</p>
-                <div className="rounded-xl border border-slate-400/15 bg-[#05080F] p-3 font-mono text-xs text-[#7DB2FF] break-all">
+                <p className="text-xs text-[#141413]/85 leading-relaxed">{ds.focus}</p>
+                <div className="rounded-xl border border-[#141413]/12 bg-[#f2f0ea] p-3 font-mono text-xs text-[#1D5FBF] break-all">
                   {ds.samplePattern}
                 </div>
               </article>
@@ -1256,7 +1256,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full sm:w-96">
               <Search
-                className="w-4 h-4 text-[#8A94A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#141413]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -1267,8 +1267,8 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                 className={`w-full min-h-[44px] pl-10 pr-3 py-2 text-xs ${insetFieldClass}`}
               />
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#8A94A6]">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#7DB2FF]">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#141413]/70">
+              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#1D5FBF]">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 <span>Cyber Helpline: 1930</span>
               </span>
@@ -1280,11 +1280,11 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <section className="vx-bench-panel p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[#F8FAFC]">
+            <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[#141413]">
                 Identity Theft, Credit Lock &amp; Aadhaar Safety
               </h2>
-              <p className="text-xs text-[#8A94A6] leading-relaxed">
+              <p className="text-xs text-[#141413]/65 leading-relaxed">
                 Lock your Aadhaar biometrics and set up credit alerts if your PAN or Aadhaar details were shared.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1299,7 +1299,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                     href={sanitizeSafeHref(item.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-slate-400/18 bg-[#05080F] px-3 py-2 font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                    className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
                   >
                     <span>{item.label}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1308,11 +1308,11 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               </div>
             </section>
 
-            <section className="vx-bench-panel p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[#F8FAFC]">
+            <section className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[#141413]">
                 Free Legal Aid &amp; Crisis Support
               </h2>
-              <p className="text-xs text-[#8A94A6] leading-relaxed">
+              <p className="text-xs text-[#141413]/65 leading-relaxed">
                 Reach out for free legal help via NALSA (15100), check e-Courts cases, or talk calmly anytime via Tele-MANAS.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1320,7 +1320,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   href="https://nalsa.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-slate-400/18 bg-[#05080F] px-3 py-2 font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
                 >
                   <span>NALSA Legal Aid (15100)</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1329,7 +1329,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   href="https://services.ecourts.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-slate-400/18 bg-[#05080F] px-3 py-2 font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
                 >
                   <span>e-Courts Case Status</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1338,14 +1338,14 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                   href="https://telemanas.mohfw.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-slate-400/18 bg-[#05080F] px-3 py-2 font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
                 >
                   <span>Tele-MANAS Portal</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </a>
                 <a
                   href="tel:14416"
-                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl bg-[#7DB2FF]/15 border border-[#7DB2FF]/45 px-3 py-2 font-bold text-[#7DB2FF] hover:bg-[#7DB2FF]/25 transition-colors"
+                  className="inline-flex items-center justify-between gap-1.5 min-h-[44px] rounded-xl bg-[#1D5FBF]/10 border border-[#1D5FBF]/30 px-3 py-2 font-bold text-[#1D5FBF] hover:bg-[#1D5FBF]/18 transition-colors"
                 >
                   <span>Call Tele-MANAS</span>
                   <span className="font-mono">14416</span>
@@ -1356,28 +1356,28 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredQa.map((item) => (
-              <article key={item.id} className="vx-bench-panel p-5 space-y-3">
+              <article key={item.id} className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-bold text-[#7DB2FF]">{item.category}</span>
-                  <HelpCircle className="w-4 h-4 text-[#8A94A6]" aria-hidden="true" />
+                  <span className="font-mono font-bold text-[#1D5FBF]">{item.category}</span>
+                  <HelpCircle className="w-4 h-4 text-[#141413]/45" aria-hidden="true" />
                 </div>
-                <h3 className="text-sm font-bold text-[#F8FAFC]">{item.title}</h3>
-                <div className="space-y-2 text-xs text-slate-300 leading-relaxed">
+                <h3 className="text-sm font-bold text-[#141413]">{item.title}</h3>
+                <div className="space-y-2 text-xs text-[#141413]/80 leading-relaxed">
                   <p>
-                    <strong className="text-[#F8FAFC]">What happened:</strong> {item.whatHappened}
+                    <strong className="text-[#141413]">What happened:</strong> {item.whatHappened}
                   </p>
                   <p>
-                    <strong className="text-[#F8FAFC]">Action:</strong> {item.immediateSolution}
+                    <strong className="text-[#141413]">Action:</strong> {item.immediateSolution}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-400/15">
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-[#141413]/10">
                   {item.portals.map((p) => (
                     <a
                       key={p.label}
                       href={sanitizeSafeHref(p.url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-slate-400/18 bg-[#05080F] px-3 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#7DB2FF]/60 hover:text-[#7DB2FF] transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-3 py-2 text-xs font-medium text-[#141413] hover:border-[#1D5FBF]/50 hover:text-[#1D5FBF] transition-colors"
                     >
                       <span>{p.label}</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1393,14 +1393,14 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
       {/* Sub-Tab 5: Cloud Sync & Android Companion */}
       {subTab === 'sync' && (
         <div className="space-y-5">
-          <div className="vx-bench-panel p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#7DB2FF]/12 border border-[#7DB2FF]/35 flex items-center justify-center shrink-0">
-                <Smartphone className="w-5 h-5 text-[#7DB2FF]" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-xl bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 flex items-center justify-center shrink-0">
+                <Smartphone className="w-5 h-5 text-[#1D5FBF]" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#F8FAFC]">Sync Across Your Devices</h2>
-                <p className="text-xs text-[#8A94A6]">
+                <h2 className="text-sm font-bold text-[#141413]">Sync Across Your Devices</h2>
+                <p className="text-xs text-[#141413]/65">
                   {isAnySignedIn
                     ? `Signed in as ${activeIdentityLabel} · Syncing across Web & Android`
                     : 'Sign in with Google to keep your scan history and devices synced.'}
@@ -1413,15 +1413,15 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                 <button
                   type="button"
                   onClick={onGoogleSignOut}
-                  className="inline-flex items-center gap-2 min-h-[44px] rounded-xl border border-slate-400/20 bg-[#05080F] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-[#7DB2FF]/60 transition-colors"
+                  className="inline-flex items-center gap-2 min-h-[44px] rounded-xl border border-[#141413]/15 bg-[#faf9f6] px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#1D5FBF]/50 transition-colors"
                 >
-                  <Cloud className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+                  <Cloud className="w-4 h-4 text-[#0F6B45]" aria-hidden="true" />
                   <span>Sign Out ({activeIdentityLabel})</span>
                 </button>
                 <button
                   type="button"
                   onClick={onRequestDeleteAccount}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/55 bg-[#B3122F]/15 px-3.5 py-2 text-xs font-bold text-[#F8A5B3] hover:bg-[#B3122F] hover:text-[#F8FAFC] transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl border border-[#B3122F]/35 bg-[#B3122F]/8 px-3.5 py-2 text-xs font-bold text-[#B3122F] hover:bg-[#B3122F] hover:text-white transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Delete Account &amp; Data</span>
@@ -1431,7 +1431,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
               <button
                 type="button"
                 onClick={onGoogleSignIn}
-                className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#7DB2FF] px-4 py-2 text-xs font-bold text-[#05080F] hover:bg-[#99c4ff] transition-colors"
+                className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[#141413] px-4 py-2 text-xs font-bold text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors"
               >
                 <LogIn className="w-4 h-4" aria-hidden="true" />
                 <span>Sign In with Google</span>
@@ -1462,13 +1462,13 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
         />
       )}
 
-      {/* Reopened Light Case-File Forensic Dossier Sheet (#E9EDF3) */}
+      {/* Reopened Light Case-File Forensic Dossier Sheet */}
       {activeDossierRecord && activeDossierAnalysis && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="vx-ledger-dossier-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05080F]/85 p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveDossierRecord(null);
           }}
@@ -1613,7 +1613,7 @@ export const HistoryView: React.FC<HistoryEvaluationResearchViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleExportRecordPdf(activeDossierRecord)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[4px] bg-[#101828] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#1d2939] transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[4px] bg-[#141413] px-4 py-2 text-xs font-semibold text-[#faf9f6] hover:bg-[#1D5FBF] transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Export Case PDF</span>

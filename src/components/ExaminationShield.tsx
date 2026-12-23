@@ -12,8 +12,8 @@ import {
 } from './shieldState';
 
 const _targetColor = new THREE.Color();
-const _mutedColor = new THREE.Color('#475569');
-const _lensNeutral = new THREE.Color('#7DB2FF');
+const _mutedColor = new THREE.Color('#94a3b8');
+const _lensNeutral = new THREE.Color('#1D5FBF');
 
 function detectSoftwareWebgl(): boolean {
   try {
@@ -36,10 +36,10 @@ function createBrushedTitaniumTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#707070';
+    ctx.fillStyle = '#d4d0c7';
     ctx.fillRect(0, 0, 256, 256);
     for (let y = 0; y < 256; y++) {
-      const grain = 92 + Math.round(Math.sin(y * 0.72) * 20 + (y % 7) * 5);
+      const grain = 196 + Math.round(Math.sin(y * 0.72) * 16 + (y % 7) * 4);
       ctx.fillStyle = `rgb(${grain},${grain},${grain})`;
       ctx.fillRect(0, y, 256, 1);
     }
@@ -165,8 +165,8 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.85;
-    renderer.setClearColor(0x05080f, 1);
+    renderer.toneMappingExposure = 0.95;
+    renderer.setClearColor(0xfaf9f6, 1);
 
     const canvas = renderer.domElement;
     canvas.style.display = 'block';
@@ -187,27 +187,27 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
     canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05080f);
+    scene.background = new THREE.Color(0xfaf9f6);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.06).texture;
     scene.environment = envTex;
-    scene.environmentIntensity = 0.44;
+    scene.environmentIntensity = 0.52;
     pmremGenerator.dispose();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 20);
     camera.position.set(0, -0.04, 5.65);
     camera.lookAt(0, 0, 0);
 
-    // Subtle soft top-angled directional lighting rig for brushed titanium
-    const keyLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
+    // Subtle studio lighting rig for brushed silver & cream stone
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
     keyLight.position.set(2.2, 4.6, 2.4);
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0x7db2ff, 0x05080f, 0.55);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe7e5dc, 0.85);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7db2ff, 0.65);
+    const rimLight = new THREE.DirectionalLight(0x1d5fbf, 0.45);
     rimLight.position.set(-2.4, -2.0, -1.8);
     scene.add(rimLight);
 
@@ -223,8 +223,8 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
     // Outer calibration ring
     const outerRingGeom = new THREE.TorusGeometry(1.52, 0.018, 12, 64);
     const outerRingMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      metalness: 0.8,
+      color: 0xb6b2a6,
+      metalness: 0.55,
       roughness: 0.36,
     });
     const outerRing = new THREE.Mesh(outerRingGeom, outerRingMat);
@@ -254,24 +254,24 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
       segGroup.rotation.z = angle;
 
       const plateMat = new THREE.MeshPhysicalMaterial({
-        color: 0x6c778b,
-        metalness: 0.78,
-        roughness: 0.42,
+        color: 0xd4d0c7,
+        metalness: 0.52,
+        roughness: 0.34,
         bumpMap: brushedTex,
         bumpScale: 0.02,
-        clearcoat: 0.12,
-        clearcoatRoughness: 0.45,
+        clearcoat: 0.16,
+        clearcoatRoughness: 0.38,
       });
 
       const plateMesh = new THREE.Mesh(sharedSegmentGeom, plateMat);
       segGroup.add(plateMesh);
 
       const pipMat = new THREE.MeshStandardMaterial({
-        color: 0x475569,
+        color: 0x94a3b8,
         emissive: 0x000000,
         emissiveIntensity: 0,
-        metalness: 0.4,
-        roughness: 0.22,
+        metalness: 0.35,
+        roughness: 0.25,
       });
       const pipMesh = new THREE.Mesh(sharedPipGeom, pipMat);
       segGroup.add(pipMesh);
@@ -294,9 +294,9 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
     // Central Optical Glass Lens Assembly
     const lensBackGeom = new THREE.CircleGeometry(0.41, 32);
     const lensBackMat = new THREE.MeshStandardMaterial({
-      color: 0x05080f,
-      metalness: 0.2,
-      roughness: 0.85,
+      color: 0xf2f0ea,
+      metalness: 0.1,
+      roughness: 0.75,
     });
     const lensBack = new THREE.Mesh(lensBackGeom, lensBackMat);
     lensBack.position.z = -0.02;
@@ -305,9 +305,9 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
 
     const lensBezelGeom = new THREE.TorusGeometry(0.45, 0.04, 18, 48);
     const lensBezelMat = new THREE.MeshStandardMaterial({
-      color: 0x475569,
-      metalness: 0.9,
-      roughness: 0.18,
+      color: 0x7c7a72,
+      metalness: 0.72,
+      roughness: 0.22,
     });
     const lensBezel = new THREE.Mesh(lensBezelGeom, lensBezelMat);
     lensBezel.position.z = 0.04;
@@ -316,11 +316,11 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
 
     const lensRimGeom = new THREE.TorusGeometry(0.415, 0.022, 16, 48);
     const lensRimMat = new THREE.MeshStandardMaterial({
-      color: 0x7db2ff,
-      emissive: 0x7db2ff,
-      emissiveIntensity: 0.32,
-      metalness: 0.3,
-      roughness: 0.2,
+      color: 0x1d5fbf,
+      emissive: 0x1d5fbf,
+      emissiveIntensity: 0.22,
+      metalness: 0.25,
+      roughness: 0.24,
     });
     const lensRim = new THREE.Mesh(lensRimGeom, lensRimMat);
     lensRim.position.z = 0.072;
@@ -328,7 +328,7 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
     disposables.push(lensRimGeom, lensRimMat);
 
     const corePupilGeom = new THREE.CircleGeometry(0.11, 24);
-    const corePupilMat = new THREE.MeshBasicMaterial({ color: 0x7db2ff });
+    const corePupilMat = new THREE.MeshBasicMaterial({ color: 0x1d5fbf });
     const corePupil = new THREE.Mesh(corePupilGeom, corePupilMat);
     corePupil.position.z = 0.02;
     rootGroup.add(corePupil);
@@ -336,14 +336,14 @@ const ExaminationShield: React.FC<ShieldVisualStateProps> = ({
 
     const glassDomeGeom = new THREE.SphereGeometry(0.4, 28, 20);
     const glassDomeMat = new THREE.MeshPhysicalMaterial({
-      color: 0x111a2e,
+      color: 0xffffff,
       metalness: 0.05,
       roughness: 0.08,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
       transmission: isSoftwareGl ? 0 : 0.72,
       transparent: true,
-      opacity: isSoftwareGl ? 0.5 : 0.92,
+      opacity: isSoftwareGl ? 0.35 : 0.88,
       ior: 1.52,
       depthWrite: false,
     });

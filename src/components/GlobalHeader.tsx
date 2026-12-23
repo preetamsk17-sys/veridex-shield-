@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ArrowLeft,
   CheckCircle2,
   ChevronDown,
   ShieldAlert,
@@ -97,13 +98,14 @@ interface GlobalHeaderProps {
   firebaseUser: User | null;
   onGoogleSignIn: () => void;
   onOpenPanicMode: () => void;
+  onBackToOverview?: () => void;
 }
 
 const VeridexGeometricEmblem: React.FC = () => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
-    className="w-4 h-4 text-[#7DB2FF] shrink-0"
+    className="w-4 h-4 text-[#1D5FBF] shrink-0"
     aria-hidden="true"
   >
     <path
@@ -114,7 +116,7 @@ const VeridexGeometricEmblem: React.FC = () => (
     />
     <path
       d="M8.8 11.8L11.1 14.1L15.4 9.5"
-      stroke="#E8EEF7"
+      stroke="#141413"
       strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -133,6 +135,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   firebaseUser,
   onGoogleSignIn,
   onOpenPanicMode,
+  onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
 
@@ -152,7 +155,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   ] as const;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[rgba(148,163,184,0.16)] bg-[#05080F]/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-[#141413]/12 bg-[#faf9f6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 md:h-16 max-w-7xl items-center justify-between gap-2 px-2 sm:px-3 lg:px-5">
         {/* Left Zone: Geometric Emblem + Wordmark + v0.2 + Primary Tabs (>= 768px) */}
         <div className="flex items-center gap-1 lg:gap-2.5 min-w-0 flex-1 overflow-hidden">
@@ -161,64 +164,79 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             title={t('brand.titleTip')}
             aria-current={activeTab === 'profile' ? 'page' : undefined}
             onClick={() => navigateTab('profile')}
-            className={`flex items-center gap-1 lg:gap-1.5 text-[#E8EEF7] font-semibold text-[13px] md:text-[12px] lg:text-[14px] tracking-tight whitespace-nowrap shrink-0 min-h-[44px] md:min-h-0 rounded-[8px] px-1 lg:px-1.5 py-1 -ml-1 transition-colors duration-150 ${
+            className={`flex items-center gap-1 lg:gap-1.5 text-[#141413] font-semibold text-[13px] md:text-[12px] lg:text-[14px] tracking-tight whitespace-nowrap shrink-0 min-h-[44px] md:min-h-0 rounded-[8px] px-1 lg:px-1.5 py-1 -ml-1 transition-colors duration-150 ${
               activeTab === 'profile'
-                ? 'bg-[#111A2E] ring-1 ring-[#7DB2FF]/45'
-                : 'hover:bg-[#0B1120]'
+                ? 'bg-white ring-1 ring-[#1D5FBF]/45 shadow-2xs'
+                : 'hover:bg-[#f2f0ea]'
             }`}
           >
-            <span className="w-7 h-7 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-[8px] bg-[#0B1120] border border-[rgba(148,163,184,0.16)] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-[8px] bg-white border border-[#141413]/12 flex items-center justify-center shrink-0">
               <VeridexGeometricEmblem />
             </span>
-            <span>{t('brand.name')}</span>
-            <span className="hidden 2xl:inline-flex rounded-[4px] border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8A94A6] leading-none">
+            <span className="vx-nav-wordmark">{t('brand.name')}</span>
+            <span className="hidden 2xl:inline-flex rounded-[4px] border border-[#141413]/12 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#141413]/65 leading-none">
               v0.2
             </span>
           </button>
 
           <span
             aria-hidden="true"
-            className="hidden xl:block h-5 w-px bg-[rgba(148,163,184,0.16)] shrink-0"
+            className="hidden sm:block h-4 w-px bg-[#141413]/12 shrink-0"
           />
 
-          <nav
-            aria-label="Primary Modules"
-            className="hidden md:flex items-center gap-0.5 lg:gap-1 min-w-0 overflow-x-auto no-scrollbar"
-          >
-            {navItems.map(([tabId, label]) => {
-              const isActive = activeTab === tabId;
-              return (
-                <button
-                  key={tabId}
-                  type="button"
-                  data-testid={tabId === 'recovery' ? 'menu-recovery-entry' : undefined}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => navigateTab(tabId)}
-                  className={`relative px-1.5 lg:px-2 py-1.5 rounded-[8px] text-[10.5px] lg:text-[11.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-[#111A2E] text-[#E8EEF7] border border-[rgba(125,178,255,0.35)]'
-                      : 'text-[#8A94A6] hover:bg-[#0B1120] hover:text-[#E8EEF7] border border-transparent'
-                  }`}
-                >
-                  <span>{label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-1.5 lg:inset-x-2 bottom-0 h-[2px] rounded-full bg-[#7DB2FF]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+          {onBackToOverview ? (
+            <button
+              type="button"
+              data-testid="back-to-overview-btn"
+              onClick={onBackToOverview}
+              className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-[#141413]/65 hover:text-[#141413] hover:bg-[#f2f0ea] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ArrowLeft
+                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+              <span>Back to Overview</span>
+            </button>
+          ) : (
+            <nav
+              aria-label="Primary Modules"
+              className="hidden md:flex items-center gap-0.5 lg:gap-1 min-w-0 overflow-x-auto no-scrollbar"
+            >
+              {navItems.map(([tabId, label]) => {
+                const isActive = activeTab === tabId;
+                return (
+                  <button
+                    key={tabId}
+                    type="button"
+                    data-testid={tabId === 'recovery' ? 'menu-recovery-entry' : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => navigateTab(tabId)}
+                    className={`relative px-1.5 lg:px-2 py-1.5 rounded-[8px] text-[10.5px] lg:text-[11.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-[#141413] border border-[#141413]/15 shadow-2xs'
+                        : 'text-[#141413]/65 hover:bg-[#f2f0ea] hover:text-[#141413] border border-transparent'
+                    }`}
+                  >
+                    <span>{label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-1.5 lg:inset-x-2 bottom-0 h-[2px] rounded-full bg-[#1D5FBF]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
         </div>
 
-        {/* Right Zone (Ordered by Calm Hierarchy): Engine Status -> Language -> Install & Auth -> Panic Mode */}
+        {/* Right Zone: Engine Status -> Language -> Install & Auth -> Panic Mode */}
         <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
           {!isOnline && (
             <span
               title="Offline Deterministic Mode Active"
-              className="inline-flex items-center gap-1 rounded-[8px] border border-[#FBBF24]/35 bg-[#0B1120] px-2 py-1 text-[11px] font-medium text-[#FBBF24] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 rounded-[8px] border border-amber-700/30 bg-amber-50 px-2 py-1 text-[11px] font-medium text-[#8A5A00] whitespace-nowrap shrink-0"
             >
               <WifiOff className="w-3 h-3" aria-hidden="true" />
               <span className="hidden xl:inline">{t('header.offline')}</span>
@@ -232,11 +250,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               onClick={() => setEnginesOpen((v) => !v)}
               aria-expanded={enginesOpen}
               aria-label={t('header.liveSafetyChecks')}
-              className="inline-flex items-center justify-center gap-1 lg:gap-1.5 rounded-full border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 font-mono text-[10px] lg:text-[11px] font-medium text-[#E8EEF7] hover:border-[rgba(125,178,255,0.45)] transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums"
+              className="inline-flex items-center justify-center gap-1 lg:gap-1.5 rounded-full border border-[#141413]/15 bg-white px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 font-mono text-[10px] lg:text-[11px] font-medium text-[#141413] hover:border-[#1D5FBF]/50 transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  isOnline && activeLiveCount > 0 ? 'bg-[#34D399]' : 'bg-[#FBBF24]'
+                  isOnline && activeLiveCount > 0 ? 'bg-[#0F6B45]' : 'bg-[#8A5A00]'
                 }`}
                 aria-hidden="true"
               />
@@ -251,17 +269,17 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               <span className="xl:hidden">
                 {isOnline ? `${activeLiveCount}/${totalEnginesCount}` : `${totalEnginesCount}`}
               </span>
-              <ChevronDown className="hidden lg:block w-3 h-3 text-[#8A94A6]" aria-hidden="true" />
+              <ChevronDown className="hidden lg:block w-3 h-3 text-[#141413]/60" aria-hidden="true" />
             </button>
 
             {enginesOpen && (
-              <div className="fixed inset-x-3 top-14 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-84 vx-bench-panel p-3.5 shadow-2xl shadow-black/80 z-50 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 border-b border-[rgba(148,163,184,0.16)] pb-2">
-                  <span className="text-xs font-semibold text-[#E8EEF7]">
+              <div className="fixed inset-x-3 top-14 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-84 rounded-2xl border border-[#141413]/15 bg-white p-3.5 shadow-xl shadow-[#141413]/10 z-50 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 border-b border-[#141413]/10 pb-2">
+                  <span className="text-xs font-semibold text-[#141413]">
                     {t('header.liveSafetyChecks')}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] font-mono tabular-nums text-[#7DB2FF]">
+                    <span className="text-[11px] font-mono tabular-nums text-[#1D5FBF] font-semibold">
                       {t('header.checksLiveShort', {
                         live: activeLiveCount,
                         total: totalEnginesCount,
@@ -271,7 +289,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                       type="button"
                       onClick={() => setEnginesOpen(false)}
                       aria-label="Close safety checks panel"
-                      className="rounded-[6px] p-1 text-[#8A94A6] hover:bg-[#111A2E] hover:text-[#E8EEF7] transition-colors duration-150"
+                      className="rounded-[6px] p-1 text-[#141413]/60 hover:bg-[#f2f0ea] hover:text-[#141413] transition-colors duration-150"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -281,15 +299,15 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                   {enginesList.map((eng) => (
                     <li
                       key={eng.id}
-                      className="flex items-center justify-between gap-2 text-xs rounded-[8px] border border-[rgba(148,163,184,0.1)] bg-[#111A2E]/65 px-2.5 py-1.5"
+                      className="flex items-center justify-between gap-2 text-xs rounded-[8px] border border-[#141413]/10 bg-[#faf9f6] px-2.5 py-1.5"
                     >
                       <div className="min-w-0">
-                        <div className="font-medium text-[#E8EEF7] truncate">{eng.name}</div>
-                        <div className="text-[11px] text-[#8A94A6] truncate">{eng.role}</div>
+                        <div className="font-medium text-[#141413] truncate">{eng.name}</div>
+                        <div className="text-[11px] text-[#141413]/65 truncate">{eng.role}</div>
                       </div>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
-                          eng.configured ? 'text-[#34D399]' : 'text-[#7DB2FF]'
+                          eng.configured ? 'text-[#0F6B45]' : 'text-[#1D5FBF]'
                         }`}
                       >
                         {eng.configured ? (
@@ -316,7 +334,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-label={t('header.interfaceLanguage')}
             value={language}
             onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-            className="rounded-[8px] border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-1 lg:px-2 py-1.5 min-h-[44px] md:min-h-0 max-w-[48px] lg:max-w-none text-[10.5px] lg:text-xs font-medium text-[#E8EEF7] hover:border-[rgba(148,163,184,0.32)] focus:border-[#7DB2FF] focus:outline-none transition-colors duration-150"
+            className="rounded-[8px] border border-[#141413]/15 bg-white px-1 lg:px-2 py-1.5 min-h-[44px] md:min-h-0 max-w-[48px] lg:max-w-none text-[10.5px] lg:text-xs font-medium text-[#141413] hover:border-[#141413]/35 focus:border-[#1D5FBF] focus:outline-none transition-colors duration-150"
           >
             {COMPACT_LANG_OPTIONS.map((opt) => (
               <option key={opt.code} value={opt.code}>
@@ -326,7 +344,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           </select>
 
           {/* 3. Secondary Utilities: Install App + Sign In / Account Pill */}
-          <span className="hidden md:inline-flex [&>button]:rounded-[8px] [&>button]:border-[rgba(148,163,184,0.16)] [&>button]:bg-[#0B1120] [&>button]:text-[#E8EEF7] [&>button]:hover:border-[rgba(125,178,255,0.45)] [&>button]:hover:bg-[#111A2E] [&>button]:px-1.5 lg:[&>button]:px-2.5 [&>button>span]:hidden lg:[&>button>span]:inline [&>button_svg]:text-[#7DB2FF]">
+          <span className="hidden md:inline-flex [&>button]:rounded-[8px] [&>button]:border-[#141413]/15 [&>button]:bg-white [&>button]:text-[#141413] [&>button]:hover:border-[#1D5FBF]/50 [&>button]:hover:bg-[#f2f0ea] [&>button]:px-1.5 lg:[&>button]:px-2.5 [&>button>span]:hidden lg:[&>button>span]:inline [&>button_svg]:text-[#1D5FBF]">
             <PWAInstallButton variant="header" />
           </span>
 
@@ -334,7 +352,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <button
               type="button"
               onClick={onGoogleSignIn}
-              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[rgba(125,178,255,0.35)] bg-[#111A2E] px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-[#7DB2FF] hover:bg-[#17233D] hover:text-[#E8EEF7] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#1D5FBF]/30 bg-white px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/8 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{t('header.signIn')}</span>
             </button>
@@ -342,17 +360,17 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <button
               type="button"
               onClick={() => navigateTab('profile')}
-              className="hidden sm:inline-flex items-center justify-center gap-1 rounded-[8px] border border-[rgba(52,211,153,0.35)] bg-[#0B1120] px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-medium text-[#34D399] hover:bg-[#111A2E] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#0F6B45]/30 bg-white px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-medium text-[#0F6B45] hover:bg-[#0F6B45]/8 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{firebaseUser.displayName?.split(' ')[0] || t('header.account')}</span>
             </button>
           )}
 
-          {/* 4. High-Contrast Emergency Panic Mode CTA (Zero Neon Glare) */}
+          {/* 4. High-Contrast Emergency Panic Mode CTA */}
           <button
             type="button"
             onClick={onOpenPanicMode}
-            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#F43F5E]/40 bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">{t('header.panicMode')}</span>
@@ -362,10 +380,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Horizontally Scrollable 5-Tab Navigation Bar (< 768px) */}
+      {/* Mobile Horizontally Scrollable Navigation Bar (< 768px) */}
       <nav
         aria-label="Primary Modules Mobile"
-        className="md:hidden border-t border-[rgba(148,163,184,0.16)] bg-[#05080F]/95 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar"
+        className="md:hidden border-t border-[#141413]/10 bg-[#faf9f6]/95 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar"
       >
         {navItems.map(([tabId, label]) => {
           const isActive = activeTab === tabId;
@@ -377,15 +395,15 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               onClick={() => navigateTab(tabId)}
               className={`relative inline-flex items-center justify-center px-3 py-2 min-h-[44px] rounded-[8px] text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-[#111A2E] text-[#E8EEF7] border border-[rgba(125,178,255,0.35)]'
-                  : 'text-[#8A94A6] hover:bg-[#0B1120] hover:text-[#E8EEF7] border border-transparent'
+                  ? 'bg-white text-[#141413] border border-[#141413]/15'
+                  : 'text-[#141413]/65 hover:bg-[#f2f0ea] hover:text-[#141413] border border-transparent'
               }`}
             >
               <span>{label}</span>
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-[#7DB2FF]"
+                  className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-[#1D5FBF]"
                 />
               )}
             </button>

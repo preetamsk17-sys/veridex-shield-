@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Box,
+  ArrowLeft,
   CheckCircle2,
   History,
   Link2Off,
@@ -92,13 +92,14 @@ interface MobileNavBarProps {
   firebaseUser: User | null;
   onGoogleSignIn: () => void;
   onOpenPanicMode: () => void;
+  onBackToOverview?: () => void;
 }
 
 const VeridexMobileEmblem: React.FC = () => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
-    className="w-4 h-4 text-[#7DB2FF] shrink-0"
+    className="w-4 h-4 text-[#1D5FBF] shrink-0"
     aria-hidden="true"
   >
     <path
@@ -109,7 +110,7 @@ const VeridexMobileEmblem: React.FC = () => (
     />
     <path
       d="M8.8 11.8L11.1 14.1L15.4 9.5"
-      stroke="#E8EEF7"
+      stroke="#141413"
       strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -125,6 +126,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   firebaseUser,
   onGoogleSignIn,
   onOpenPanicMode,
+  onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
   const recoveryPack = getRecoveryLocalePack(language);
@@ -146,11 +148,10 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   }, [menuOpen]);
 
   const bottomItems = [
-    { tabId: 'analyzer' as const, label: t('nav.scanner'), Icon: ScanSearch },
-    { tabId: 'social' as const, label: t('nav.social'), Icon: Shield },
-    { tabId: 'matrix' as const, label: t('nav.matrix'), Icon: Link2Off },
-    { tabId: 'pipeline3d' as const, label: t('nav.pipeline3d'), Icon: Box },
-    { tabId: 'history' as const, label: t('nav.history'), Icon: History },
+    { tabId: 'analyzer' as const, label: 'Media Scan', Icon: ScanSearch },
+    { tabId: 'matrix' as const, label: 'Link Killer', Icon: Link2Off },
+    { tabId: 'social' as const, label: 'Social Shield', Icon: Shield },
+    { tabId: 'history' as const, label: 'Case Dossiers', Icon: History },
   ];
 
   const moreSheet =
@@ -161,23 +162,23 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
             aria-modal="true"
             aria-label="Mobile menu and safety checks"
             onClick={() => setMenuOpen(false)}
-            className="fixed inset-0 z-50 md:hidden flex items-end bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 md:hidden flex items-end bg-[#141413]/45 backdrop-blur-xs"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-2xl border-t border-[rgba(148,163,184,0.16)] bg-[#0B1120] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl shadow-black/90 max-h-[85vh] flex flex-col gap-3.5"
+              className="w-full rounded-t-2xl border-t border-[#141413]/15 bg-[#faf9f6] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl max-h-[85vh] flex flex-col gap-3.5 text-[#141413]"
             >
               <div
                 aria-hidden="true"
-                className="w-10 h-1 rounded-full bg-[rgba(148,163,184,0.3)] mx-auto shrink-0"
+                className="w-10 h-1 rounded-full bg-[#141413]/20 mx-auto shrink-0"
               />
 
-              <div className="flex items-center justify-between gap-2 border-b border-[rgba(148,163,184,0.16)] pb-2.5 shrink-0">
+              <div className="flex items-center justify-between gap-2 border-b border-[#141413]/12 pb-2.5 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm font-semibold text-[#E8EEF7] truncate">
+                  <span className="text-sm font-semibold text-[#141413] truncate">
                     {t('brand.name')}
                   </span>
-                  <span className="rounded-[4px] border border-[rgba(148,163,184,0.16)] bg-[#111A2E] px-1.5 py-0.5 font-mono text-[10px] text-[#8A94A6] leading-none">
+                  <span className="rounded-[4px] border border-[#141413]/12 bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#141413]/65 leading-none">
                     v0.2
                   </span>
                 </div>
@@ -185,7 +186,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close mobile menu"
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 rounded-[8px] text-[#8A94A6] hover:bg-[#111A2E] hover:text-[#E8EEF7]"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 rounded-[8px] text-[#141413]/65 hover:bg-[#f2f0ea] hover:text-[#141413]"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -200,7 +201,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                       setMenuOpen(false);
                       onGoogleSignIn();
                     }}
-                    className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[rgba(125,178,255,0.38)] bg-[#111A2E] px-3 min-h-[44px] text-xs font-semibold text-[#7DB2FF] hover:bg-[#17233D] transition-colors duration-150"
+                    className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#1D5FBF]/35 bg-white px-3 min-h-[44px] text-xs font-semibold text-[#1D5FBF] hover:bg-[#1D5FBF]/8 transition-colors duration-150"
                   >
                     <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{t('header.signIn')}</span>
@@ -212,7 +213,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                       setMenuOpen(false);
                       navigateTab('profile');
                     }}
-                    className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[rgba(52,211,153,0.35)] bg-[#05080F] px-3 min-h-[44px] text-xs font-medium text-[#34D399] hover:bg-[#111A2E] transition-colors duration-150"
+                    className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#0F6B45]/35 bg-white px-3 min-h-[44px] text-xs font-medium text-[#0F6B45] hover:bg-[#0F6B45]/8 transition-colors duration-150"
                   >
                     <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">
@@ -221,7 +222,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                   </button>
                 )}
 
-                <span className="flex-1 min-w-[130px] [&>button]:w-full [&>button]:justify-center [&>button]:min-h-[44px] [&>button]:rounded-[8px] [&>button]:border-[rgba(148,163,184,0.16)] [&>button]:bg-[#05080F] [&>button]:text-[#E8EEF7]">
+                <span className="flex-1 min-w-[130px] [&>button]:w-full [&>button]:justify-center [&>button]:min-h-[44px] [&>button]:rounded-[8px] [&>button]:border-[#141413]/15 [&>button]:bg-white [&>button]:text-[#141413]">
                   <PWAInstallButton variant="header" alwaysShowLabel />
                 </span>
               </div>
@@ -234,14 +235,14 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                   setMenuOpen(false);
                   navigateTab('recovery');
                 }}
-                className="w-full inline-flex items-center justify-between gap-2 rounded-[8px] border border-[rgba(125,178,255,0.38)] bg-[#111A2E] px-3.5 min-h-[44px] text-xs font-semibold text-[#E8EEF7] hover:border-[#7DB2FF] hover:text-[#7DB2FF] transition-colors shrink-0"
+                className="w-full inline-flex items-center justify-between gap-2 rounded-[8px] border border-[#1D5FBF]/30 bg-white px-3.5 min-h-[44px] text-xs font-semibold text-[#141413] hover:border-[#1D5FBF] hover:text-[#1D5FBF] transition-colors shrink-0"
               >
                 <span>{recoveryPack.entryLabel}</span>
-                <span className="font-mono text-[10px] text-[#7DB2FF]">10 STEPS →</span>
+                <span className="font-mono text-[10px] text-[#1D5FBF]">10 STEPS →</span>
               </button>
 
               {!isOnline && (
-                <div className="flex items-center gap-2 rounded-[8px] border border-[#FBBF24]/35 bg-[#05080F] px-3 py-2 text-xs text-[#FBBF24] shrink-0">
+                <div className="flex items-center gap-2 rounded-[8px] border border-amber-700/30 bg-amber-50 px-3 py-2 text-xs text-[#8A5A00] shrink-0">
                   <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{t('header.offline')}</span>
                 </div>
@@ -250,13 +251,13 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
               {/* Live Safety Checks (8/8 Engine Status) */}
               <div className="flex flex-col min-h-0 gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#E8EEF7]">
+                  <span className="text-xs font-semibold text-[#141413]">
                     {t('header.liveSafetyChecks')}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#7DB2FF]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#1D5FBF] font-semibold">
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        isOnline && activeLiveCount > 0 ? 'bg-[#34D399]' : 'bg-[#FBBF24]'
+                        isOnline && activeLiveCount > 0 ? 'bg-[#0F6B45]' : 'bg-[#8A5A00]'
                       }`}
                       aria-hidden="true"
                     />
@@ -271,15 +272,15 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                   {enginesList.map((eng) => (
                     <li
                       key={eng.id}
-                      className="flex items-center justify-between gap-2 text-xs rounded-[8px] border border-[rgba(148,163,184,0.12)] bg-[#111A2E]/65 px-2.5 py-2"
+                      className="flex items-center justify-between gap-2 text-xs rounded-[8px] border border-[#141413]/12 bg-white px-2.5 py-2"
                     >
                       <div className="min-w-0">
-                        <div className="font-medium text-[#E8EEF7] truncate">{eng.name}</div>
-                        <div className="text-[11px] text-[#8A94A6] truncate">{eng.role}</div>
+                        <div className="font-medium text-[#141413] truncate">{eng.name}</div>
+                        <div className="text-[11px] text-[#141413]/65 truncate">{eng.role}</div>
                       </div>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
-                          eng.configured ? 'text-[#34D399]' : 'text-[#7DB2FF]'
+                          eng.configured ? 'text-[#0F6B45]' : 'text-[#1D5FBF]'
                         }`}
                       >
                         {eng.configured ? (
@@ -307,22 +308,33 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   return (
     <>
       {/* Compact Mobile Top Bar (< 768px): 3 crisp items on 1 row */}
-      <header className="no-print md:hidden sticky top-0 z-40 h-14 border-b border-[rgba(148,163,184,0.16)] bg-[#05080F]/95 backdrop-blur-md">
+      <header className="no-print md:hidden sticky top-0 z-40 h-14 border-b border-[#141413]/12 bg-[#faf9f6]/95 backdrop-blur-md">
         <div className="mx-auto flex h-full items-center justify-between gap-1.5 px-2.5">
-          {/* Item 1 (Left): Emblem + Compact Brand Name */}
-          <button
-            type="button"
-            title={t('brand.titleTip')}
-            onClick={() => navigateTab('analyzer')}
-            className="flex items-center gap-1.5 min-h-[44px] min-w-0 rounded-[8px] px-1 -ml-1 text-[#E8EEF7] hover:bg-[#0B1120] transition-colors duration-150"
-          >
-            <span className="w-7 h-7 rounded-[8px] bg-[#0B1120] border border-[rgba(148,163,184,0.16)] flex items-center justify-center shrink-0">
-              <VeridexMobileEmblem />
-            </span>
-            <span className="text-[13px] font-semibold tracking-tight whitespace-nowrap">
-              Veridex<span className="hidden min-[390px]:inline"> Shield</span>
-            </span>
-          </button>
+          {/* Item 1 (Left): Back to Overview or Emblem + Compact Brand Name */}
+          {onBackToOverview ? (
+            <button
+              type="button"
+              onClick={onBackToOverview}
+              className="flex items-center gap-1 min-h-[44px] min-w-0 rounded-[8px] px-1.5 -ml-1 text-xs font-medium text-[#141413]/75 hover:text-[#141413] hover:bg-[#f2f0ea] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">Overview</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              title={t('brand.titleTip')}
+              onClick={() => navigateTab('analyzer')}
+              className="flex items-center gap-1.5 min-h-[44px] min-w-0 rounded-[8px] px-1 -ml-1 text-[#141413] hover:bg-[#f2f0ea] transition-colors duration-150"
+            >
+              <span className="w-7 h-7 rounded-[8px] bg-white border border-[#141413]/12 flex items-center justify-center shrink-0">
+                <VeridexMobileEmblem />
+              </span>
+              <span className="text-[13px] font-semibold tracking-tight whitespace-nowrap">
+                Veridex<span className="hidden min-[390px]:inline"> Shield</span>
+              </span>
+            </button>
+          )}
 
           {/* Items 2 & 3 + More Drawer Trigger (Right) */}
           <div className="flex items-center gap-1 shrink-0">
@@ -330,7 +342,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
               aria-label={t('header.interfaceLanguage')}
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="rounded-[8px] border border-[rgba(148,163,184,0.16)] bg-[#0B1120] px-1.5 py-1.5 min-h-[44px] max-w-[66px] text-[11px] font-medium text-[#E8EEF7] focus:border-[#7DB2FF] focus:outline-none transition-colors duration-150"
+              className="rounded-[8px] border border-[#141413]/15 bg-white px-1.5 py-1.5 min-h-[44px] max-w-[66px] text-[11px] font-medium text-[#141413] focus:border-[#1D5FBF] focus:outline-none transition-colors duration-150"
             >
               {COMPACT_LANG_OPTIONS.map((opt) => (
                 <option key={opt.code} value={opt.code}>
@@ -344,13 +356,13 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="More options & safety checks"
-              className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[rgba(148,163,184,0.16)] bg-[#0B1120] text-[#E8EEF7] hover:border-[rgba(125,178,255,0.45)] transition-colors duration-150 shrink-0"
+              className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[#141413]/15 bg-white text-[#141413] hover:border-[#1D5FBF]/50 transition-colors duration-150 shrink-0"
             >
-              <Menu className="w-4 h-4 text-[#8A94A6]" aria-hidden="true" />
+              <Menu className="w-4 h-4 text-[#141413]/75" aria-hidden="true" />
               {!isOnline && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#FBBF24]"
+                  className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#8A5A00]"
                 />
               )}
             </button>
@@ -358,7 +370,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
             <button
               type="button"
               onClick={onOpenPanicMode}
-              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#F43F5E]/40 bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('header.panicShort')}</span>
@@ -370,9 +382,9 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
       {/* Fixed Thumb-Zone 5-Tab Bottom Navigation Bar (< 768px) */}
       <nav
         aria-label="Primary Modules Mobile"
-        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[rgba(148,163,184,0.16)] bg-[#05080F]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#141413]/12 bg-[#faf9f6]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 items-stretch min-h-[56px] px-0.5">
+        <div className="grid grid-cols-4 items-stretch min-h-[56px] px-0.5">
           {bottomItems.map(({ tabId, label, Icon }) => {
             const isActive = activeTab === tabId;
             return (
@@ -384,13 +396,13 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                 title={label}
                 onClick={() => navigateTab(tabId)}
                 className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] min-w-0 px-0.5 py-1 rounded-[8px] transition-colors duration-150 ${
-                  isActive ? 'text-[#7DB2FF]' : 'text-[#8A94A6] active:text-[#E8EEF7]'
+                  isActive ? 'text-[#1D5FBF] font-semibold' : 'text-[#141413]/65 active:text-[#141413]'
                 }`}
               >
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-2.5 h-[2px] rounded-full bg-[#7DB2FF]"
+                    className="absolute top-0 inset-x-2.5 h-[2px] rounded-full bg-[#1D5FBF]"
                   />
                 )}
                 <Icon className="w-[17px] h-[17px] shrink-0" aria-hidden="true" />
