@@ -26,25 +26,19 @@ const VERIDEX_PWA_MANIFEST: Partial<ManifestOptions> = {
   },
   icons: [
     {
-      src: '/favicon.svg',
-      sizes: 'any',
-      type: 'image/svg+xml',
-      purpose: 'any maskable',
-    },
-    {
-      src: '/pwa-192x192.png',
+      src: '/icons/icon-192.png',
       sizes: '192x192',
       type: 'image/png',
       purpose: 'any',
     },
     {
-      src: '/pwa-512x512.png',
+      src: '/icons/icon-512.png',
       sizes: '512x512',
       type: 'image/png',
       purpose: 'any',
     },
     {
-      src: '/pwa-maskable-512x512.png',
+      src: '/icons/icon-maskable-512.png',
       sizes: '512x512',
       type: 'image/png',
       purpose: 'maskable',
@@ -60,7 +54,16 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.json',
-        includeAssets: ['favicon.svg', 'icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'robots.txt', 'sitemap.xml', 'sw-push.js'],
+        includeAssets: [
+          'favicon.svg',
+          'icons/icon-192.png',
+          'icons/icon-512.png',
+          'icons/icon-maskable-512.png',
+          'icons/apple-touch-icon-180.png',
+          'robots.txt',
+          'sitemap.xml',
+          'sw-push.js',
+        ],
         manifest: VERIDEX_PWA_MANIFEST,
         workbox: {
           importScripts: ['sw-push.js'],
