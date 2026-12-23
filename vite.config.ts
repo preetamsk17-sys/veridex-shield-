@@ -54,9 +54,10 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.json',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'robots.txt', 'sitemap.xml'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'robots.txt', 'sitemap.xml', 'sw-push.js'],
         manifest: VERIDEX_PWA_MANIFEST,
         workbox: {
+          importScripts: ['sw-push.js'],
           skipWaiting: true,
           clientsClaim: true,
           cleanupOutdatedCaches: true,

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
+  Bell,
   CheckCircle2,
   History,
   Link2Off,
@@ -92,6 +93,8 @@ interface MobileNavBarProps {
   firebaseUser: User | null;
   onGoogleSignIn: () => void;
   onOpenPanicMode: () => void;
+  onOpenThreatIntel?: () => void;
+  hasUnreadThreatIntel?: boolean;
   onBackToOverview?: () => void;
 }
 
@@ -126,6 +129,8 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   firebaseUser,
   onGoogleSignIn,
   onOpenPanicMode,
+  onOpenThreatIntel,
+  hasUnreadThreatIntel = false,
   onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
@@ -366,6 +371,24 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                 />
               )}
             </button>
+
+            {onOpenThreatIntel && (
+              <button
+                type="button"
+                data-testid="mobile-threat-bell"
+                onClick={onOpenThreatIntel}
+                aria-label="Open live cyber and scam advisories"
+                className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[#141413]/15 bg-white text-[#141413]/80 hover:border-[#141413]/35 transition-colors duration-150 shrink-0"
+              >
+                <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {hasUnreadThreatIntel && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#B3122F] ring-2 ring-white"
+                  />
+                )}
+              </button>
+            )}
 
             <button
               type="button"

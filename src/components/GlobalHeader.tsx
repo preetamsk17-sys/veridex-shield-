@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowLeft,
+  Bell,
   CheckCircle2,
   ChevronDown,
   ShieldAlert,
@@ -98,6 +99,8 @@ interface GlobalHeaderProps {
   firebaseUser: User | null;
   onGoogleSignIn: () => void;
   onOpenPanicMode: () => void;
+  onOpenThreatIntel?: () => void;
+  hasUnreadThreatIntel?: boolean;
   onBackToOverview?: () => void;
 }
 
@@ -135,6 +138,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   firebaseUser,
   onGoogleSignIn,
   onOpenPanicMode,
+  onOpenThreatIntel,
+  hasUnreadThreatIntel = false,
   onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
@@ -363,6 +368,25 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               className="hidden sm:inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#0F6B45]/30 bg-white px-1.5 lg:px-2.5 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-medium text-[#0F6B45] hover:bg-[#0F6B45]/8 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{firebaseUser.displayName?.split(' ')[0] || t('header.account')}</span>
+            </button>
+          )}
+
+          {onOpenThreatIntel && (
+            <button
+              type="button"
+              data-testid="header-threat-bell"
+              onClick={onOpenThreatIntel}
+              aria-label="Open live cyber and scam advisories"
+              title="Live Cyber & Scam Advisories"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-colors duration-150 shrink-0 cursor-pointer shadow-2xs"
+            >
+              <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {hasUnreadThreatIntel && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#B3122F] ring-2 ring-white"
+                />
+              )}
             </button>
           )}
 

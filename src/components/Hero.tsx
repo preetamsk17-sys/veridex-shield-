@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ShieldAlert } from "lucide-react";
+import { ArrowRight, Bell, ShieldAlert } from "lucide-react";
 import {
   DecodeSubtitle,
   DotGridCanvas,
@@ -17,6 +17,8 @@ interface HeroProps {
   onLaunchWorkspace?: () => void;
   onSkipToScanner?: () => void;
   onOpenPanicMode?: () => void;
+  onOpenThreatIntel?: () => void;
+  hasUnreadThreatIntel?: boolean;
   onPasteOnLanding?: (payload: { text?: string; file?: File }) => void;
   onDropFileOnLanding?: (file: File) => void;
 }
@@ -44,6 +46,8 @@ export default function Hero({
   onLaunchWorkspace,
   onSkipToScanner,
   onOpenPanicMode,
+  onOpenThreatIntel,
+  hasUnreadThreatIntel = false,
   onPasteOnLanding,
   onDropFileOnLanding,
 }: HeroProps) {
@@ -429,17 +433,39 @@ export default function Hero({
             </span>
           </div>
 
-          {onOpenPanicMode && (
-            <button
-              type="button"
-              data-testid="landing-panic-btn"
-              onClick={onOpenPanicMode}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Panic Mode</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenThreatIntel && (
+              <button
+                type="button"
+                data-testid="landing-threat-bell"
+                onClick={onOpenThreatIntel}
+                aria-label="Open live cyber and scam advisories"
+                title="Live Cyber & Scam Advisories"
+                className="relative inline-flex h-[40px] w-[40px] items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-colors duration-150 shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF]"
+              >
+                <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {hasUnreadThreatIntel && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="threat-bell-dot"
+                    className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#B3122F] ring-2 ring-white"
+                  />
+                )}
+              </button>
+            )}
+
+            {onOpenPanicMode && (
+              <button
+                type="button"
+                data-testid="landing-panic-btn"
+                onClick={onOpenPanicMode}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
+              >
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Panic Mode</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Centerpiece Editorial Brand Typography */}

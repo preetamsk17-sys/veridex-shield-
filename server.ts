@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { createClient, type Client as LibsqlClient } from '@libsql/client';
+import * as webpush from 'web-push';
+import type { PushSubscription } from 'web-push';
 import {
   buildDeterministicChatReply,
   extractChatActionPills,
@@ -42,6 +44,13 @@ import {
   normalizeLedgerId,
   type SignedVerdictPayload,
 } from './src/utils/verdictVerification.ts';
+import {
+  FALLBACK_THREAT_INTEL,
+  THREAT_INTEL_FEEDS,
+  deduplicateThreatIntel,
+  parseRssFeedXml,
+  type ThreatIntelItem,
+} from './src/utils/threatIntel.ts';
 import type { SupportedLanguage } from './src/data/veridexData.ts';
 import { parseEd25519PrivateKeyInput } from './server/ed25519KeyParser.ts';
 import {
@@ -526,8 +535,7 @@ function isSafeExternalUrl(rawUrl: string): boolean {
       host === '::' ||
       host.startsWith('::ffff:') ||
       host.startsWith('fe80:') ||
-      host.startsWith('fc') ||
-      host.startsWith('fd') ||
+      /^f[cd][0-9a-f]{0,2}:/i.test(host) ||
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||
       host.startsWith('169.254.') ||
@@ -1486,6 +1494,7 @@ async function startServer() {
   const aiApiLimiter = createRateLimiter({ windowMs: 60_000, max: 45, keyPrefix: 'ai' });
   const authApiLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'auth' });
   const reviewWriteLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'reviews_write' });
+  const pushApiLimiter = createRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: 'push' });
 
   function isValidLibsqlUrl(rawUrl: string | null): rawUrl is string {
     if (!rawUrl) return false;
@@ -2100,6 +2109,293 @@ async function startServer() {
       res.json(snapshot);
     } catch {
       res.status(500).json({ error: 'Unable to load threat intelligence pulse.' });
+    }
+  });
+
+  // Web Push VAPID Configuration (env vars preferred; ephemeral in-memory fallback for preview)
+  const DEFAULT_VAPID_SUBJECT = 'mailto:alerts@veridexshield.in';
+  function normalizeVapidSubject(raw: string | null | undefined): string {
+    const trimmed = typeof raw === 'string' ? raw.trim() : '';
+    if (!trimmed) return DEFAULT_VAPID_SUBJECT;
+    if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+        return parsed.toString();
+      }
+    } catch {
+      // Fall through to safe default
+    }
+    return DEFAULT_VAPID_SUBJECT;
+  }
+
+  const vapidEnvPublic = getEnvSecret('VAPID_PUBLIC_KEY');
+  const vapidEnvPrivate = getEnvSecret('VAPID_PRIVATE_KEY');
+  const vapidSubject = normalizeVapidSubject(getEnvSecret('VAPID_SUBJECT'));
+  const activeVapidKeys =
+    vapidEnvPublic && vapidEnvPrivate
+      ? { publicKey: vapidEnvPublic, privateKey: vapidEnvPrivate }
+      : webpush.generateVAPIDKeys();
+  try {
+    webpush.setVapidDetails(vapidSubject, activeVapidKeys.publicKey, activeVapidKeys.privateKey);
+  } catch {
+    console.warn('Invalid VAPID env configuration detected; using ephemeral in-memory VAPID keys and default subject.');
+    const fallbackKeys = webpush.generateVAPIDKeys();
+    activeVapidKeys.publicKey = fallbackKeys.publicKey;
+    activeVapidKeys.privateKey = fallbackKeys.privateKey;
+    webpush.setVapidDetails(
+      DEFAULT_VAPID_SUBJECT,
+      activeVapidKeys.publicKey,
+      activeVapidKeys.privateKey
+    );
+  }
+
+  const MAX_PUSH_SUBSCRIPTIONS = 5_000;
+  const pushSubscriptions = new Map<string, PushSubscription>();
+  let lastSeenLiveThreatIds: Set<string> | null = null;
+
+  function validatePushSubscription(input: unknown): PushSubscription | null {
+    if (!input || typeof input !== 'object') return null;
+    const raw = input as {
+      endpoint?: unknown;
+      keys?: { p256dh?: unknown; auth?: unknown };
+    };
+    if (typeof raw.endpoint !== 'string') return null;
+    const endpoint = raw.endpoint.trim();
+    if (!endpoint || endpoint.length > 2048) return null;
+    let parsed: URL;
+    try {
+      parsed = new URL(endpoint);
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'https:' || !isSafeExternalUrl(endpoint)) return null;
+    const p256dh = typeof raw.keys?.p256dh === 'string' ? raw.keys.p256dh.trim() : '';
+    const auth = typeof raw.keys?.auth === 'string' ? raw.keys.auth.trim() : '';
+    if (!p256dh || !auth || p256dh.length > 256 || auth.length > 128) return null;
+    return {
+      endpoint,
+      keys: { p256dh, auth },
+    };
+  }
+
+  async function dispatchWebPushToSubscribers(item: ThreatIntelItem): Promise<void> {
+    if (pushSubscriptions.size === 0) return;
+    const payload = JSON.stringify({
+      id: item.id,
+      region: item.region,
+      title: `VERIDEX INTEL • ${item.region}: ${item.title}`.slice(0, 120),
+      body: item.summary.slice(0, 180),
+      url: '/?alerts=open',
+      tag: `veridex-intel-${item.id}`,
+    });
+
+    const entries = Array.from(pushSubscriptions.entries());
+    await Promise.allSettled(
+      entries.map(async ([endpoint, subscription]) => {
+        try {
+          await webpush.sendNotification(subscription, payload, { TTL: 3600 });
+        } catch (err) {
+          const statusCode = (err as { statusCode?: number } | null)?.statusCode;
+          if (statusCode === 404 || statusCode === 410) {
+            pushSubscriptions.delete(endpoint);
+          }
+        }
+      })
+    );
+  }
+
+  const THREAT_INTEL_CACHE_TTL_MS = 5 * 60 * 1000;
+  const THREAT_INTEL_FETCH_TIMEOUT_MS = 5000;
+  const THREAT_INTEL_MAX_ITEMS = 20;
+  let threatIntelCache: {
+    items: ThreatIntelItem[];
+    sourceMode: 'live' | 'mixed' | 'fallback';
+    updatedAt: string;
+    expiresAt: number;
+  } | null = null;
+  let threatIntelInFlight: Promise<{
+    items: ThreatIntelItem[];
+    sourceMode: 'live' | 'mixed' | 'fallback';
+    updatedAt: string;
+  }> | null = null;
+
+  async function fetchThreatIntelFeeds(): Promise<{
+    items: ThreatIntelItem[];
+    sourceMode: 'live' | 'mixed' | 'fallback';
+    updatedAt: string;
+  }> {
+    const fetchOne = async (feed: (typeof THREAT_INTEL_FEEDS)[number]) => {
+      if (!isSafeExternalUrl(feed.url)) return [] as ThreatIntelItem[];
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), THREAT_INTEL_FETCH_TIMEOUT_MS);
+      try {
+        const response = await fetch(feed.url, {
+          method: 'GET',
+          signal: controller.signal,
+          redirect: 'follow',
+          headers: {
+            Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.1',
+            'User-Agent': 'VeridexShield-ThreatFeed/1.0 (+https://veridexshield.in)',
+          },
+        });
+        if (!response.ok) return [] as ThreatIntelItem[];
+        if (response.url && !isSafeExternalUrl(response.url)) return [] as ThreatIntelItem[];
+        const xmlText = (await response.text()).slice(0, 500_000);
+        return parseRssFeedXml(xmlText, feed, 12);
+      } catch {
+        return [] as ThreatIntelItem[];
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
+
+    const settled = await Promise.allSettled(THREAT_INTEL_FEEDS.map(fetchOne));
+    const fulfilledItems = settled.flatMap((result) =>
+      result.status === 'fulfilled' ? result.value : []
+    );
+    const liveItems = deduplicateThreatIntel(fulfilledItems).slice(0, THREAT_INTEL_MAX_ITEMS);
+    const liveIndia = liveItems.filter((item) => item.region === 'INDIA');
+    const liveGlobal = liveItems.filter((item) => item.region === 'GLOBAL');
+
+    const fallbackIndia = FALLBACK_THREAT_INTEL.filter((item) => item.region === 'INDIA');
+    const fallbackGlobal = FALLBACK_THREAT_INTEL.filter((item) => item.region === 'GLOBAL');
+
+    let finalItems: ThreatIntelItem[];
+    let sourceMode: 'live' | 'mixed' | 'fallback';
+
+    if (liveIndia.length >= 2 && liveGlobal.length >= 2) {
+      finalItems = liveItems;
+      sourceMode = 'live';
+    } else if (liveItems.length > 0) {
+      finalItems = deduplicateThreatIntel([
+        ...liveIndia,
+        ...(liveIndia.length < 2 ? fallbackIndia : []),
+        ...liveGlobal,
+        ...(liveGlobal.length < 2 ? fallbackGlobal : []),
+      ]).slice(0, THREAT_INTEL_MAX_ITEMS);
+      sourceMode = 'mixed';
+    } else {
+      finalItems = FALLBACK_THREAT_INTEL.slice(0, THREAT_INTEL_MAX_ITEMS);
+      sourceMode = 'fallback';
+    }
+
+    // Dispatch Web Push alerts when brand-new live advisories arrive after initial warm cache
+    if (liveItems.length > 0) {
+      const nextLiveIds = new Set(liveItems.map((i) => i.id));
+      if (lastSeenLiveThreatIds !== null) {
+        const newlyArrived = liveItems.filter((item) => !lastSeenLiveThreatIds!.has(item.id));
+        if (newlyArrived.length > 0) {
+          void dispatchWebPushToSubscribers(newlyArrived[0]);
+        }
+      }
+      lastSeenLiveThreatIds = nextLiveIds;
+    }
+
+    const updatedAt = new Date().toISOString();
+    threatIntelCache = {
+      items: finalItems,
+      sourceMode,
+      updatedAt,
+      expiresAt: Date.now() + THREAT_INTEL_CACHE_TTL_MS,
+    };
+
+    return { items: finalItems, sourceMode, updatedAt };
+  }
+
+  app.get('/api/threat-intel', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === '1';
+      if (!forceRefresh && threatIntelCache && threatIntelCache.expiresAt > Date.now()) {
+        return res.json({
+          items: threatIntelCache.items,
+          sourceMode: threatIntelCache.sourceMode,
+          updatedAt: threatIntelCache.updatedAt,
+          cached: true,
+        });
+      }
+
+      if (!threatIntelInFlight) {
+        threatIntelInFlight = fetchThreatIntelFeeds().finally(() => {
+          threatIntelInFlight = null;
+        });
+      }
+
+      const payload = await threatIntelInFlight;
+      return res.json({
+        ...payload,
+        cached: false,
+      });
+    } catch {
+      return res.json({
+        items: FALLBACK_THREAT_INTEL.slice(0, THREAT_INTEL_MAX_ITEMS),
+        sourceMode: 'fallback',
+        updatedAt: new Date().toISOString(),
+        cached: false,
+      });
+    }
+  });
+
+  app.get('/api/push/public-key', (_req, res) => {
+    res.json({ publicKey: activeVapidKeys.publicKey });
+  });
+
+  app.post('/api/push/subscribe', pushApiLimiter, (req, res) => {
+    const sub = validatePushSubscription(req.body?.subscription ?? req.body);
+    if (!sub) {
+      res.status(400).json({ error: 'Valid HTTPS Web Push subscription is required.' });
+      return;
+    }
+    if (!pushSubscriptions.has(sub.endpoint) && pushSubscriptions.size >= MAX_PUSH_SUBSCRIPTIONS) {
+      const oldestKey = pushSubscriptions.keys().next().value;
+      if (oldestKey) pushSubscriptions.delete(oldestKey);
+    }
+    pushSubscriptions.set(sub.endpoint, sub);
+    res.status(201).json({ subscribed: true });
+  });
+
+  app.post('/api/push/unsubscribe', pushApiLimiter, (req, res) => {
+    const rawEndpoint =
+      typeof req.body?.endpoint === 'string'
+        ? req.body.endpoint.trim()
+        : typeof req.body?.subscription?.endpoint === 'string'
+          ? req.body.subscription.endpoint.trim()
+          : '';
+    if (!rawEndpoint || rawEndpoint.length > 2048) {
+      res.status(400).json({ error: 'Valid push endpoint is required.' });
+      return;
+    }
+    pushSubscriptions.delete(rawEndpoint);
+    res.json({ subscribed: false });
+  });
+
+  app.post('/api/push/test', pushApiLimiter, async (req, res) => {
+    const sub = validatePushSubscription(req.body?.subscription ?? req.body);
+    if (!sub) {
+      res.status(400).json({ error: 'Valid HTTPS Web Push subscription is required.' });
+      return;
+    }
+    const sample =
+      threatIntelCache?.items.find((i) => i.region === 'INDIA') ||
+      threatIntelCache?.items[0] ||
+      FALLBACK_THREAT_INTEL[0];
+    const payload = JSON.stringify({
+      id: `test-${sample.id}`,
+      region: sample.region,
+      title: `VERIDEX INTEL • ${sample.region}: ${sample.title}`.slice(0, 120),
+      body: sample.summary.slice(0, 180),
+      url: '/?alerts=open',
+      tag: 'veridex-intel-test',
+    });
+    try {
+      await webpush.sendNotification(sub, payload, { TTL: 60 });
+      res.json({ sent: true });
+    } catch (err) {
+      const statusCode = (err as { statusCode?: number } | null)?.statusCode;
+      if (statusCode === 404 || statusCode === 410) {
+        pushSubscriptions.delete(sub.endpoint);
+      }
+      res.status(502).json({ error: 'Push delivery failed. Please re-enable device alerts.' });
     }
   });
 

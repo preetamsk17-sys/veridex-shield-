@@ -60,6 +60,16 @@ import {
 import { SocialShieldView } from './components/SocialShieldView';
 import { LinkKillerAndMatrixView } from './components/LinkKillerAndMatrixView';
 import { ThreeShieldScene } from './components/ThreeShieldScene';
+import { ThreatBellDrawer } from './components/ThreatBellDrawer';
+import {
+  ThreatLiquidToastStack,
+  type ThreatToastEntry,
+} from './components/ThreatLiquidToastStack';
+import {
+  FALLBACK_THREAT_INTEL,
+  type ThreatIntelItem,
+  type ThreatIntelRegion,
+} from './utils/threatIntel';
 import {
   HistoryEvaluationResearchView,
   type HistoryRecordItem,
@@ -122,6 +132,31 @@ export default function App() {
   const [linkKillerStep, setLinkKillerStep] = useState<1 | 2 | 3>(1);
   const [panicOpen, setPanicOpen] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [threatDrawerOpen, setThreatDrawerOpen] = useState(false);
+  const [threatIntelItems, setThreatIntelItems] = useState<ThreatIntelItem[]>([]);
+  const [threatIntelLoading, setThreatIntelLoading] = useState(false);
+  const [threatIntelMode, setThreatIntelMode] = useState<'live' | 'mixed' | 'fallback'>('live');
+  const [threatIntelUpdatedAt, setThreatIntelUpdatedAt] = useState<string | null>(null);
+  const [threatIntelSeenId, setThreatIntelSeenId] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      return window.localStorage.getItem('veridex_threat_intel_seen_v1') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [threatToasts, setThreatToasts] = useState<ThreatToastEntry[]>([]);
+  const [drawerInitialRegion, setDrawerInitialRegion] = useState<ThreatIntelRegion | undefined>(undefined);
+  const [drawerRegionSyncKey, setDrawerRegionSyncKey] = useState(0);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushNote, setPushNote] = useState<string | null>(null);
+  const seenToastIdsRef = useRef<Set<string> | null>(null);
+  const pushSupported =
+    typeof window !== 'undefined' &&
+    'Notification' in window &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window;
   const landingStageRef = useRef<HTMLElement | null>(null);
   const skipNextHeadingFocusRef = useRef(false);
   const forceWorkspaceOnInit =
@@ -141,7 +176,7 @@ export default function App() {
     returnToLanding,
   } = useViewMorph({
     forceWorkspaceOnInit,
-    disabled: panicOpen || deleteAccountOpen,
+    disabled: panicOpen || deleteAccountOpen || threatDrawerOpen,
     landingRef: landingStageRef,
     onReturnLanding: handleReturnLandingReset,
   });
@@ -410,6 +445,283 @@ export default function App() {
       }
     },
     [handoffFileToExistingDropHandler, handoffTextToExistingPasteHandler]
+  );
+
+  const enqueueThreatToasts = useCallback(
+    (incoming: ThreatIntelItem[], label?: string) => {
+      if (incoming.length === 0) return;
+      const now = Date.now();
+      const entries: ThreatToastEntry[] = incoming.slice(0, 3).map((item, idx) => ({
+        toastId: `${item.id}-${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        item,
+        createdAt: now,
+        label,
+      }));
+      setThreatToasts((prev) => [...entries, ...prev].slice(0, 3));
+    },
+    []
+  );
+
+  const dismissThreatToast = useCallback((toastId: string) => {
+    setThreatToasts((prev) => prev.filter((t) => t.toastId !== toastId));
+  }, []);
+
+  const loadThreatIntel = useCallback(
+    async (forceRefresh = false) => {
+      setThreatIntelLoading(true);
+      try {
+        const res = await fetch(
+          forceRefresh ? '/api/threat-intel?refresh=1' : '/api/threat-intel'
+        );
+        if (!res.ok) throw new Error('feed unavailable');
+        const data = (await res.json()) as {
+          items?: ThreatIntelItem[];
+          sourceMode?: 'live' | 'mixed' | 'fallback';
+          updatedAt?: string;
+        };
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          const freshItems = data.items;
+          setThreatIntelItems(freshItems);
+          setThreatIntelMode(data.sourceMode || 'live');
+          setThreatIntelUpdatedAt(data.updatedAt || new Date().toISOString());
+
+          const nextIds = new Set(freshItems.map((item) => item.id));
+          if (seenToastIdsRef.current === null) {
+            seenToastIdsRef.current = nextIds;
+          } else {
+            const newlySeen = freshItems.filter(
+              (item) => !seenToastIdsRef.current!.has(item.id)
+            );
+            for (const id of nextIds) seenToastIdsRef.current.add(id);
+            while (seenToastIdsRef.current.size > 200) {
+              const oldest = seenToastIdsRef.current.values().next().value;
+              if (!oldest) break;
+              seenToastIdsRef.current.delete(oldest);
+            }
+            if (newlySeen.length > 0 && !document.hidden) {
+              enqueueThreatToasts(newlySeen.slice(0, 3), 'Just now');
+            }
+          }
+        } else {
+          setThreatIntelItems(FALLBACK_THREAT_INTEL);
+          setThreatIntelMode('fallback');
+          setThreatIntelUpdatedAt(new Date().toISOString());
+        }
+      } catch {
+        setThreatIntelItems((prev) => (prev.length > 0 ? prev : FALLBACK_THREAT_INTEL));
+        setThreatIntelMode('fallback');
+        setThreatIntelUpdatedAt(new Date().toISOString());
+      } finally {
+        setThreatIntelLoading(false);
+      }
+    },
+    [enqueueThreatToasts]
+  );
+
+  useEffect(() => {
+    void loadThreatIntel(false);
+    const POLL_MS = 3 * 60 * 1000;
+    const intervalId = window.setInterval(() => {
+      if (!document.hidden) {
+        void loadThreatIntel(false);
+      }
+    }, POLL_MS);
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [loadThreatIntel]);
+
+  // Open Threat Intel drawer when launched from OS notification (?alerts=open) or SW postMessage
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('alerts') === 'open') {
+      setThreatDrawerOpen(true);
+      params.delete('alerts');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+
+    if ('serviceWorker' in navigator) {
+      const onSwMessage = (event: MessageEvent) => {
+        if (event.data?.type === 'VERIDEX_OPEN_ALERTS') {
+          setThreatDrawerOpen(true);
+        }
+      };
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+      return () => {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      };
+    }
+    return undefined;
+  }, []);
+
+  // Sync existing Web Push subscription state if a Service Worker is active
+  useEffect(() => {
+    if (!pushSupported) return;
+    let cancelled = false;
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => reg?.pushManager.getSubscription())
+      .then((sub) => {
+        if (!cancelled && sub) {
+          setPushEnabled(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pushSupported]);
+
+  const latestThreatIntelSignature = useMemo(() => {
+    const first = threatIntelItems[0];
+    return first ? `${first.id}:${first.publishedAt}` : '';
+  }, [threatIntelItems]);
+
+  const hasUnreadThreatIntel = Boolean(
+    latestThreatIntelSignature && latestThreatIntelSignature !== threatIntelSeenId
+  );
+
+  const handleOpenThreatIntel = useCallback(
+    (region?: ThreatIntelRegion) => {
+      if (region === 'INDIA' || region === 'GLOBAL') {
+        setDrawerInitialRegion(region);
+        setDrawerRegionSyncKey((k) => k + 1);
+      }
+      setThreatDrawerOpen(true);
+      if (latestThreatIntelSignature) {
+        setThreatIntelSeenId(latestThreatIntelSignature);
+        try {
+          window.localStorage.setItem(
+            'veridex_threat_intel_seen_v1',
+            latestThreatIntelSignature
+          );
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      if (threatIntelItems.length === 0) {
+        void loadThreatIntel(false);
+      }
+    },
+    [latestThreatIntelSignature, threatIntelItems.length, loadThreatIntel]
+  );
+
+  const handleSelectThreatToast = useCallback(
+    (item: ThreatIntelItem, toastId: string) => {
+      dismissThreatToast(toastId);
+      handleOpenThreatIntel(item.region);
+    },
+    [dismissThreatToast, handleOpenThreatIntel]
+  );
+
+  const handleTestPopup = useCallback(() => {
+    const pool = threatIntelItems.length > 0 ? threatIntelItems : FALLBACK_THREAT_INTEL;
+    const sample =
+      pool.find((i) => i.region === 'INDIA') || pool[0] || FALLBACK_THREAT_INTEL[0];
+    enqueueThreatToasts([sample], 'Preview');
+  }, [threatIntelItems, enqueueThreatToasts]);
+
+  const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const output = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; i++) {
+      output[i] = rawData.charCodeAt(i);
+    }
+    return output;
+  };
+
+  const handleToggleDevicePush = useCallback(async () => {
+    if (!pushSupported) {
+      setPushNote('Device notifications are not supported in this browser.');
+      return;
+    }
+    setPushBusy(true);
+    setPushNote(null);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) {
+        setPushNote(
+          'Install the app or open the built version to enable lock-screen alerts. In-page pop-ups stay active automatically.'
+        );
+        setPushEnabled(false);
+        return;
+      }
+
+      if (pushEnabled) {
+        const existing = await reg.pushManager.getSubscription();
+        if (existing) {
+          await fetch('/api/push/unsubscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: existing.endpoint }),
+          }).catch(() => {});
+          await existing.unsubscribe().catch(() => {});
+        }
+        setPushEnabled(false);
+        setPushNote('Device screen alerts paused.');
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setPushNote('Notification permission was declined. In-page alerts still work.');
+        setPushEnabled(false);
+        return;
+      }
+
+      const keyResp = await fetch('/api/push/public-key');
+      if (!keyResp.ok) throw new Error('Unable to fetch alert key');
+      const { publicKey } = (await keyResp.json()) as { publicKey?: string };
+      if (!publicKey) throw new Error('Alert key unavailable');
+
+      const appServerKey = urlBase64ToUint8Array(publicKey);
+      const subscription =
+        (await reg.pushManager.getSubscription()) ||
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: appServerKey.buffer as ArrayBuffer,
+        }));
+
+      const saveResp = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: subscription.toJSON() }),
+      });
+      if (!saveResp.ok) throw new Error('Could not register device alerts');
+
+      setPushEnabled(true);
+      setPushNote('Device screen alerts active for new cyber advisories.');
+    } catch {
+      setPushNote('Could not turn on device alerts right now. In-page pop-ups stay active.');
+    } finally {
+      setPushBusy(false);
+    }
+  }, [pushEnabled, pushSupported]);
+
+  const handleTestSimilarAdvisory = useCallback(
+    (_item: ThreatIntelItem) => {
+      setThreatDrawerOpen(false);
+      skipNextHeadingFocusRef.current = true;
+      setActiveTab('analyzer');
+      openWorkspace({
+        source: 'handoff',
+        onAfterSwitch: () => {
+          window.requestAnimationFrame(() => {
+            const inputEl = document.getElementById('veridex-input');
+            if (inputEl instanceof HTMLTextAreaElement) {
+              inputEl.focus({ preventScroll: true });
+              inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+        },
+      });
+    },
+    [openWorkspace]
   );
 
   const handleSkipToScanner = useCallback(() => {
@@ -1036,6 +1348,8 @@ export default function App() {
         onLaunchWorkspace={enterWorkspace}
         onSkipToScanner={handleSkipToScanner}
         onOpenPanicMode={() => setPanicOpen(true)}
+        onOpenThreatIntel={() => handleOpenThreatIntel()}
+        hasUnreadThreatIntel={hasUnreadThreatIntel}
         onPasteOnLanding={handlePasteOnLanding}
         onDropFileOnLanding={handoffFileToExistingDropHandler}
       />
@@ -1061,6 +1375,8 @@ export default function App() {
             firebaseUser={firebaseUser}
             onGoogleSignIn={handleGoogleSignIn}
             onOpenPanicMode={() => setPanicOpen(true)}
+            onOpenThreatIntel={() => handleOpenThreatIntel()}
+            hasUnreadThreatIntel={hasUnreadThreatIntel}
             onBackToOverview={returnToOverview}
           />
         </div>
@@ -1073,6 +1389,8 @@ export default function App() {
           firebaseUser={firebaseUser}
           onGoogleSignIn={handleGoogleSignIn}
           onOpenPanicMode={() => setPanicOpen(true)}
+          onOpenThreatIntel={() => handleOpenThreatIntel()}
+          hasUnreadThreatIntel={hasUnreadThreatIntel}
           onBackToOverview={returnToOverview}
         />
 
@@ -1396,6 +1714,33 @@ export default function App() {
         }
         latestScan={latestScanContext}
         onNavigateTab={(tab) => navigateTab(tab, tab === 'matrix' ? { linkStep: 2 } : undefined)}
+      />
+
+      {/* Quiet Live Cyber & Scam Advisories Slide-Over Drawer */}
+      <ThreatBellDrawer
+        open={threatDrawerOpen}
+        onClose={() => setThreatDrawerOpen(false)}
+        items={threatIntelItems}
+        loading={threatIntelLoading}
+        sourceMode={threatIntelMode}
+        updatedAt={threatIntelUpdatedAt}
+        onRefresh={() => void loadThreatIntel(true)}
+        onTestSimilar={handleTestSimilarAdvisory}
+        onTestPopup={handleTestPopup}
+        pushSupported={pushSupported}
+        pushEnabled={pushEnabled}
+        pushBusy={pushBusy}
+        pushNote={pushNote}
+        onTogglePush={() => void handleToggleDevicePush()}
+        initialRegion={drawerInitialRegion}
+        regionSyncKey={drawerRegionSyncKey}
+      />
+
+      {/* Apple-Style Liquid Glass Stacked Cyber Threat Notification Pills */}
+      <ThreatLiquidToastStack
+        toasts={threatToasts}
+        onDismiss={dismissThreatToast}
+        onSelect={handleSelectThreatToast}
       />
     </div>
   );

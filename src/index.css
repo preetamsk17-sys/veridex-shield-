@@ -720,6 +720,23 @@ html[data-vt-active="true"] .vx-morph-stage {
   transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Liquid Glass Stacked Cyber Threat Notification Pills */
+@keyframes vxLiquidPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vx-liquid-toast {
+  animation: vxLiquidPopIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vx-aurora-glow,
   .vx-marquee-track,
@@ -733,7 +750,8 @@ html[data-vt-active="true"] .vx-morph-stage {
   .vx-status-entrance,
   .animate-fadeIn,
   .vx-letter-reveal,
-  .vx-line-rise {
+  .vx-line-rise,
+  .vx-liquid-toast {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
