@@ -14,6 +14,7 @@ import { type SupportedLanguage } from '../data/veridexData';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { ThreatEngineStatusItem } from './AnalyzerWorkbench';
 import { PWAInstallButton } from './PWAInstallButton';
+import { VeridexLogo } from './VeridexLogo';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
 
 export type PrimaryTab =
@@ -104,29 +105,6 @@ interface GlobalHeaderProps {
   onBackToOverview?: () => void;
 }
 
-const VeridexGeometricEmblem: React.FC = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className="w-4 h-4 text-[#1D5FBF] shrink-0"
-    aria-hidden="true"
-  >
-    <path
-      d="M12 2.5L4.5 5.6V11.4C4.5 16.3 7.7 20.6 12 22C16.3 20.6 19.5 16.3 19.5 11.4V5.6L12 2.5Z"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8.8 11.8L11.1 14.1L15.4 9.5"
-      stroke="#141413"
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   activeTab,
   navigateTab,
@@ -175,8 +153,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 : 'hover:bg-[#f2f0ea]'
             }`}
           >
-            <span className="w-7 h-7 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-[8px] bg-white border border-[#141413]/12 flex items-center justify-center shrink-0">
-              <VeridexGeometricEmblem />
+            <span className="flex items-center justify-center shrink-0">
+              <VeridexLogo variant="mark" size={28} />
             </span>
             <span className="vx-nav-wordmark">{t('brand.name')}</span>
             <span className="hidden 2xl:inline-flex rounded-[4px] border border-[#141413]/12 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#141413]/65 leading-none">

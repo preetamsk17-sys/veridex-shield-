@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { ChevronRight, ShieldAlert, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { isHighSeverityIndiaScam, type ThreatIntelItem } from '../utils/threatIntel';
+import { VeridexLogo } from './VeridexLogo';
 
 export interface ThreatToastEntry {
   toastId: string;
@@ -44,12 +45,12 @@ const ThreatLiquidToastItem: React.FC<{
       data-testid="threat-liquid-toast"
       className="vx-liquid-toast pointer-events-auto relative flex w-full items-start gap-3 rounded-[26px] border border-white/25 bg-[#141413]/78 px-3.5 py-3 text-[#faf9f6] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_18px_40px_-12px_rgba(20,20,19,0.35)] transition-all duration-300"
     >
-      {/* Left Veridex Shield Badge */}
+      {/* Left Veridex Seam Tile Badge */}
       <div
-        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/20 text-white ${badgeColorClass}`}
+        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/25 ${badgeColorClass}`}
         aria-hidden="true"
       >
-        <ShieldAlert className="h-5 w-5" />
+        <VeridexLogo variant="mark" size={28} />
       </div>
 
       {/* Main Clickable Content */}

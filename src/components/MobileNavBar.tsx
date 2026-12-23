@@ -22,6 +22,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import type { ThreatEngineStatusItem } from './AnalyzerWorkbench';
 import type { PrimaryTab } from './GlobalHeader';
 import { PWAInstallButton } from './PWAInstallButton';
+import { VeridexLogo } from './VeridexLogo';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
 
 const COMPACT_LANG_OPTIONS: Array<{ code: SupportedLanguage; label: string }> = [
@@ -97,29 +98,6 @@ interface MobileNavBarProps {
   hasUnreadThreatIntel?: boolean;
   onBackToOverview?: () => void;
 }
-
-const VeridexMobileEmblem: React.FC = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className="w-4 h-4 text-[#1D5FBF] shrink-0"
-    aria-hidden="true"
-  >
-    <path
-      d="M12 2.5L4.5 5.6V11.4C4.5 16.3 7.7 20.6 12 22C16.3 20.6 19.5 16.3 19.5 11.4V5.6L12 2.5Z"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8.8 11.8L11.1 14.1L15.4 9.5"
-      stroke="#141413"
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   activeTab,
@@ -332,8 +310,8 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
               onClick={() => navigateTab('analyzer')}
               className="flex items-center gap-1.5 min-h-[44px] min-w-0 rounded-[8px] px-1 -ml-1 text-[#141413] hover:bg-[#f2f0ea] transition-colors duration-150"
             >
-              <span className="w-7 h-7 rounded-[8px] bg-white border border-[#141413]/12 flex items-center justify-center shrink-0">
-                <VeridexMobileEmblem />
+              <span className="flex items-center justify-center shrink-0">
+                <VeridexLogo variant="mark" size={28} />
               </span>
               <span className="text-[13px] font-semibold tracking-tight whitespace-nowrap">
                 Veridex<span className="hidden min-[390px]:inline"> Shield</span>

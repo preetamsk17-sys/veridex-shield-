@@ -10,8 +10,8 @@ const VERIDEX_PWA_MANIFEST: Partial<ManifestOptions> = {
   name: 'Veridex Shield',
   short_name: 'Veridex',
   description: 'Check suspicious messages, links, calls, and files calmly — with step-by-step recovery help.',
-  theme_color: '#060B19',
-  background_color: '#060B19',
+  theme_color: '#FAF9F6',
+  background_color: '#FAF9F6',
   display: 'standalone',
   start_url: '/',
   scope: '/',
@@ -25,6 +25,12 @@ const VERIDEX_PWA_MANIFEST: Partial<ManifestOptions> = {
     },
   },
   icons: [
+    {
+      src: '/favicon.svg',
+      sizes: 'any',
+      type: 'image/svg+xml',
+      purpose: 'any maskable',
+    },
     {
       src: '/pwa-192x192.png',
       sizes: '192x192',
@@ -54,7 +60,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.json',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'robots.txt', 'sitemap.xml', 'sw-push.js'],
+        includeAssets: ['favicon.svg', 'icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'robots.txt', 'sitemap.xml', 'sw-push.js'],
         manifest: VERIDEX_PWA_MANIFEST,
         workbox: {
           importScripts: ['sw-push.js'],
