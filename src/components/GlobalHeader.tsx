@@ -16,6 +16,7 @@ import type { ThreatEngineStatusItem } from './AnalyzerWorkbench';
 import { PWAInstallButton } from './PWAInstallButton';
 import { VeridexLogo } from './VeridexLogo';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
+import { triggerHaptic } from '../utils/haptics';
 
 export type PrimaryTab =
   | 'analyzer'
@@ -356,7 +357,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               onClick={onOpenThreatIntel}
               aria-label="Open live cyber and scam advisories"
               title="Live Cyber & Scam Advisories"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-colors duration-150 shrink-0 cursor-pointer shadow-2xs"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] shrink-0 cursor-pointer shadow-2xs"
             >
               <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
               {hasUnreadThreatIntel && (
@@ -371,8 +372,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           {/* 4. High-Contrast Emergency Panic Mode CTA */}
           <button
             type="button"
-            onClick={onOpenPanicMode}
-            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+            onClick={() => {
+              triggerHaptic(12);
+              onOpenPanicMode();
+            }}
+            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">{t('header.panicMode')}</span>

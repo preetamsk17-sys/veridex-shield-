@@ -8,6 +8,7 @@ import {
   EngineOrbit,
   useLowPowerTier,
 } from "./LandingFx";
+import { triggerHaptic } from "../utils/haptics";
 
 interface HeroProps {
   active?: boolean;
@@ -69,7 +70,10 @@ export default function Hero({
   const [spotlightVisible, setSpotlightVisible] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [revealInstant, setRevealInstant] = useState<boolean>(prefersReducedMotion);
+  const [revealArmed, setRevealArmed] = useState<boolean>(prefersReducedMotion);
   const [ripples, setRipples] = useState<TapRipple[]>([]);
+  const [wordmarkRipples, setWordmarkRipples] = useState<TapRipple[]>([]);
+  const touchActiveRef = useRef(false);
 
   const setRefs = (el: HTMLElement | null) => {
     localRef.current = el;
@@ -108,7 +112,7 @@ export default function Hero({
         const w = Math.max(180, Math.round(wm.getBoundingClientRect().width));
         wm.style.setProperty("--wordmark-w", `${w}px`);
       }
-      if (!lowPower && canHoverRef.current) {
+      if (!lowPower && !prefersReducedMotion) {
         letterCentersRef.current = letterOuterRefs.current.map((el) => {
           if (!el) return { cx: 0, cy: 0 };
           const r = el.getBoundingClientRect();
@@ -123,7 +127,7 @@ export default function Hero({
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", measure);
     };
-  }, [active, revealKey, lowPower]);
+  }, [active, revealKey, lowPower, prefersReducedMotion]);
 
   // Reset transforms whenever hero leaves or low-power mode turns on
   useEffect(() => {
@@ -136,25 +140,44 @@ export default function Hero({
     }
   }, [active, lowPower]);
 
-  // Re-run redaction reveal on each landing entry; any user input completes it instantly
+  // Re-run redaction reveal on each landing entry, armed cleanly after first paint via rAF
   useEffect(() => {
     if (!active) {
       setSpotlightVisible(false);
       setIsDragging(false);
+      setRevealArmed(false);
+      touchActiveRef.current = false;
       pointerRef.current.inside = false;
       if (buttonRef.current) {
-        buttonRef.current.style.transform = "translate3d(0px, 0px, 0)";
+        buttonRef.current.style.transform = "";
       }
       return;
     }
 
     if (prefersReducedMotion) {
       setRevealInstant(true);
+      setRevealArmed(true);
       return;
     }
 
     setRevealInstant(false);
-    const completeInstantly = () => {
+    setRevealArmed(false);
+
+    let rafInner: number | null = null;
+    const rafOuter = window.requestAnimationFrame(() => {
+      rafInner = window.requestAnimationFrame(() => {
+        setRevealArmed(true);
+      });
+    });
+
+    const completeInstantly = (e: Event) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest(".vx-hero-wordmark")
+      ) {
+        return;
+      }
+      setRevealArmed(true);
       setRevealInstant(true);
     };
 
@@ -164,6 +187,8 @@ export default function Hero({
     window.addEventListener("touchstart", completeInstantly, { passive: true, once: true });
 
     return () => {
+      window.cancelAnimationFrame(rafOuter);
+      if (rafInner !== null) window.cancelAnimationFrame(rafInner);
       window.removeEventListener("pointerdown", completeInstantly);
       window.removeEventListener("keydown", completeInstantly);
       window.removeEventListener("wheel", completeInstantly);
@@ -215,8 +240,7 @@ export default function Hero({
     });
   };
 
-  const handleSectionPointerEnter = () => {
-    if (!active || !canHoverRef.current || lowPower) return;
+  const measureLetterCenters = () => {
     letterCentersRef.current = letterOuterRefs.current.map((el) => {
       if (!el) return { cx: 0, cy: 0 };
       const r = el.getBoundingClientRect();
@@ -224,66 +248,73 @@ export default function Hero({
     });
   };
 
-  const handleSectionMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!active || !canHoverRef.current || !localRef.current) return;
-    const rect = localRef.current.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    const relY = e.clientY - rect.top;
-    const clientX = e.clientX;
-    const clientY = e.clientY;
+  const applyLetterPhysics = (clientX: number, clientY: number) => {
+    const centers = letterCentersRef.current;
+    letterOuterRefs.current.forEach((el, idx) => {
+      if (!el || !centers[idx]) return;
+      const dx = centers[idx].cx - clientX;
+      const dy = centers[idx].cy - clientY;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= LETTER_RADIUS_PX || dist < 0.001) {
+        el.style.transition = "transform 460ms cubic-bezier(0.22, 1.4, 0.36, 1)";
+        el.style.transform = "translate3d(0px, 0px, 0) rotate(0deg)";
+        return;
+      }
+      const force = 1 - dist / LETTER_RADIUS_PX;
+      const eased = force * force;
+      const pushX = Math.max(
+        -MAX_LETTER_PUSH_PX,
+        Math.min(MAX_LETTER_PUSH_PX, (dx / dist) * MAX_LETTER_PUSH_PX * eased)
+      );
+      const pushY = Math.max(
+        -MAX_LETTER_PUSH_PX,
+        Math.min(MAX_LETTER_PUSH_PX, (dy / dist) * MAX_LETTER_PUSH_PX * eased)
+      );
+      const tilt = Math.max(
+        -MAX_LETTER_TILT_DEG,
+        Math.min(MAX_LETTER_TILT_DEG, (dx / LETTER_RADIUS_PX) * MAX_LETTER_TILT_DEG * 2 * eased)
+      );
+      el.style.transition = "transform 110ms linear";
+      el.style.transform = `translate3d(${pushX.toFixed(2)}px, ${pushY.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+    });
+  };
 
-    pointerRef.current = { x: relX, y: relY, inside: true };
-
-    if (!spotlightVisible) {
-      setSpotlightVisible(true);
-    }
+  const scheduleInteractionFrame = (clientX: number, clientY: number) => {
+    const section = localRef.current;
+    if (!section) return;
+    const rect = section.getBoundingClientRect();
+    pointerRef.current = { x: clientX - rect.left, y: clientY - rect.top, inside: true };
 
     if (rafRef.current !== null) return;
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
-      const section = localRef.current;
-      if (!section) return;
+      const targetSection = localRef.current;
+      if (!targetSection) return;
 
-      // Spotlight CSS vars written once per animation frame
-      section.style.setProperty("--mouse-x", `${pointerRef.current.x.toFixed(1)}px`);
-      section.style.setProperty("--mouse-y", `${pointerRef.current.y.toFixed(1)}px`);
+      targetSection.style.setProperty("--mouse-x", `${pointerRef.current.x.toFixed(1)}px`);
+      targetSection.style.setProperty("--mouse-y", `${pointerRef.current.y.toFixed(1)}px`);
 
-      // Wake 2D dot-grid canvas if active
-      if (!lowPower) {
-        const canvas = section.querySelector<HTMLCanvasElement>('[data-testid="hero-dot-canvas"]');
+      if (!lowPower && !prefersReducedMotion) {
+        const canvas = targetSection.querySelector<HTMLCanvasElement>(
+          '[data-testid="hero-dot-canvas"]'
+        );
         canvas?.dispatchEvent(new Event("vx-pointer-wake"));
-
-        // Per-letter repulsion physics (up to 8px drift, 3deg tilt)
-        const centers = letterCentersRef.current;
-        letterOuterRefs.current.forEach((el, idx) => {
-          if (!el || !centers[idx]) return;
-          const dx = centers[idx].cx - clientX;
-          const dy = centers[idx].cy - clientY;
-          const dist = Math.hypot(dx, dy);
-          if (dist >= LETTER_RADIUS_PX || dist < 0.001) {
-            el.style.transition = "transform 460ms cubic-bezier(0.22, 1.4, 0.36, 1)";
-            el.style.transform = "translate3d(0px, 0px, 0) rotate(0deg)";
-            return;
-          }
-          const force = (1 - dist / LETTER_RADIUS_PX);
-          const eased = force * force;
-          const pushX = Math.max(
-            -MAX_LETTER_PUSH_PX,
-            Math.min(MAX_LETTER_PUSH_PX, (dx / dist) * MAX_LETTER_PUSH_PX * eased)
-          );
-          const pushY = Math.max(
-            -MAX_LETTER_PUSH_PX,
-            Math.min(MAX_LETTER_PUSH_PX, (dy / dist) * MAX_LETTER_PUSH_PX * eased)
-          );
-          const tilt = Math.max(
-            -MAX_LETTER_TILT_DEG,
-            Math.min(MAX_LETTER_TILT_DEG, (dx / LETTER_RADIUS_PX) * MAX_LETTER_TILT_DEG * 2 * eased)
-          );
-          el.style.transition = "transform 110ms linear";
-          el.style.transform = `translate3d(${pushX.toFixed(2)}px, ${pushY.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-        });
+        applyLetterPhysics(clientX, clientY);
       }
     });
+  };
+
+  const handleSectionPointerEnter = () => {
+    if (!active || !canHoverRef.current || lowPower) return;
+    measureLetterCenters();
+  };
+
+  const handleSectionMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!active || !canHoverRef.current || !localRef.current) return;
+    if (!spotlightVisible) {
+      setSpotlightVisible(true);
+    }
+    scheduleInteractionFrame(e.clientX, e.clientY);
   };
 
   const handleSectionMouseLeave = () => {
@@ -294,6 +325,50 @@ export default function Hero({
       canvas?.dispatchEvent(new Event("vx-pointer-wake"));
       resetLetterPhysics();
     }
+  };
+
+  const handleWordmarkTouchStart = (e: React.TouchEvent<HTMLHeadingElement>) => {
+    if (!active || prefersReducedMotion) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchActiveRef.current = true;
+    measureLetterCenters();
+    setSpotlightVisible(true);
+    scheduleInteractionFrame(touch.clientX, touch.clientY);
+
+    const wm = wordmarkRef.current;
+    if (wm) {
+      const rect = wm.getBoundingClientRect();
+      const size = Math.max(88, Math.min(140, Math.round(rect.height * 1.15)));
+      const id = ++rippleIdRef.current;
+      setWordmarkRipples((prev) => [
+        ...prev.slice(-2),
+        {
+          id,
+          x: touch.clientX - rect.left - size / 2,
+          y: touch.clientY - rect.top - size / 2,
+          size,
+        },
+      ]);
+    }
+  };
+
+  const handleWordmarkTouchMove = (e: React.TouchEvent<HTMLHeadingElement>) => {
+    if (!active || prefersReducedMotion || !touchActiveRef.current) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    scheduleInteractionFrame(touch.clientX, touch.clientY);
+  };
+
+  const handleWordmarkTouchEnd = () => {
+    touchActiveRef.current = false;
+    setSpotlightVisible(false);
+    pointerRef.current.inside = false;
+    if (!lowPower && !prefersReducedMotion) {
+      const canvas = localRef.current?.querySelector<HTMLCanvasElement>('[data-testid="hero-dot-canvas"]');
+      canvas?.dispatchEvent(new Event("vx-pointer-wake"));
+    }
+    resetLetterPhysics();
   };
 
   const handleButtonMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -312,10 +387,13 @@ export default function Hero({
     if (!buttonRef.current) return;
     buttonRef.current.style.transition =
       "transform 420ms cubic-bezier(0.22, 1.4, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease";
-    buttonRef.current.style.transform = "translate3d(0px, 0px, 0)";
+    buttonRef.current.style.transform = "";
   };
 
   const handleButtonPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "touch" && buttonRef.current) {
+      buttonRef.current.style.transform = "";
+    }
     if (prefersReducedMotion || e.pointerType !== "touch" || !buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
@@ -374,7 +452,7 @@ export default function Hero({
         active
           ? "opacity-100 scale-100 pointer-events-auto"
           : "opacity-0 scale-[0.96] pointer-events-none"
-      } ${revealInstant ? "vx-reveal-instant" : ""} ${
+      } ${revealInstant ? "vx-reveal-instant" : !revealArmed ? "vx-reveal-pending" : ""} ${
         isDragging ? "ring-2 ring-inset ring-[#1D5FBF] bg-[#f2f0ea]" : ""
       }`}
     >
@@ -441,7 +519,7 @@ export default function Hero({
                 onClick={onOpenThreatIntel}
                 aria-label="Open live cyber and scam advisories"
                 title="Live Cyber & Scam Advisories"
-                className="relative inline-flex h-[40px] w-[40px] items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-colors duration-150 shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF]"
+                className="relative inline-flex h-[40px] w-[40px] items-center justify-center rounded-[8px] border border-[#141413]/14 bg-white text-[#141413]/80 hover:text-[#141413] hover:border-[#141413]/35 transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF]"
               >
                 <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
                 {hasUnreadThreatIntel && (
@@ -458,8 +536,11 @@ export default function Hero({
               <button
                 type="button"
                 data-testid="landing-panic-btn"
-                onClick={onOpenPanicMode}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
+                onClick={() => {
+                  triggerHaptic(12);
+                  onOpenPanicMode();
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
               >
                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Panic Mode</span>
@@ -486,8 +567,28 @@ export default function Hero({
           <h1
             ref={wordmarkRef}
             aria-label="Veridex"
-            className="vx-hero-wordmark relative z-10 font-display text-6xl sm:text-8xl lg:text-[116px] font-bold tracking-[-0.04em] leading-[0.98] text-[#141413] select-none flex items-baseline justify-center"
+            onTouchStart={handleWordmarkTouchStart}
+            onTouchMove={handleWordmarkTouchMove}
+            onTouchEnd={handleWordmarkTouchEnd}
+            onTouchCancel={handleWordmarkTouchEnd}
+            className="vx-hero-wordmark relative z-10 font-display text-6xl sm:text-8xl lg:text-[116px] font-bold tracking-[-0.04em] leading-[0.98] text-[#141413] select-none touch-none flex items-baseline justify-center"
           >
+            {wordmarkRipples.map((r) => (
+              <span
+                key={`wm-rip-${r.id}`}
+                aria-hidden="true"
+                onAnimationEnd={() =>
+                  setWordmarkRipples((prev) => prev.filter((item) => item.id !== r.id))
+                }
+                className="vx-wordmark-ripple pointer-events-none absolute z-0 rounded-full bg-[#141413]/12"
+                style={{
+                  left: r.x,
+                  top: r.y,
+                  width: r.size,
+                  height: r.size,
+                }}
+              />
+            ))}
             {BRAND_LETTERS.map((char, idx) => (
               <span
                 key={`${char}-${idx}`}
@@ -558,11 +659,14 @@ export default function Hero({
               ref={buttonRef}
               type="button"
               data-testid="hero-launch-workspace"
-              onClick={onLaunchWorkspace}
+              onClick={() => {
+                triggerHaptic(12);
+                onLaunchWorkspace?.();
+              }}
               onMouseMove={handleButtonMouseMove}
               onMouseLeave={handleButtonMouseLeave}
               onPointerDown={handleButtonPointerDown}
-              className="group relative overflow-hidden inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-[#141413] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#faf9f6] shadow-md shadow-[#141413]/12 hover:bg-[#1D5FBF] hover:shadow-lg hover:shadow-[#1D5FBF]/20 cursor-pointer will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
+              className="group relative overflow-hidden inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-[#141413] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#faf9f6] shadow-md shadow-[#141413]/12 hover:bg-[#1D5FBF] hover:shadow-lg hover:shadow-[#1D5FBF]/20 transition-transform duration-150 active:scale-[0.97] cursor-pointer will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
             >
               {ripples.map((r) => (
                 <span

@@ -23,6 +23,7 @@ import type { ThreatEngineStatusItem } from './AnalyzerWorkbench';
 import type { PrimaryTab } from './GlobalHeader';
 import { PWAInstallButton } from './PWAInstallButton';
 import { VeridexLogo } from './VeridexLogo';
+import { triggerHaptic } from '../utils/haptics';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
 
 const COMPACT_LANG_OPTIONS: Array<{ code: SupportedLanguage; label: string }> = [
@@ -356,7 +357,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
                 data-testid="mobile-threat-bell"
                 onClick={onOpenThreatIntel}
                 aria-label="Open live cyber and scam advisories"
-                className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[#141413]/15 bg-white text-[#141413]/80 hover:border-[#141413]/35 transition-colors duration-150 shrink-0"
+                className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[#141413]/15 bg-white text-[#141413]/80 hover:border-[#141413]/35 transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] shrink-0"
               >
                 <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
                 {hasUnreadThreatIntel && (
@@ -370,8 +371,11 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
 
             <button
               type="button"
-              onClick={onOpenPanicMode}
-              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-colors duration-150 whitespace-nowrap shrink-0"
+              onClick={() => {
+                triggerHaptic(12);
+                onOpenPanicMode();
+              }}
+              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0"
             >
               <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('header.panicShort')}</span>

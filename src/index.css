@@ -566,6 +566,14 @@
   opacity: 0 !important;
 }
 
+.vx-reveal-pending .vx-letter-reveal,
+.vx-reveal-pending .vx-redaction-bar,
+.vx-reveal-pending .vx-line-rise,
+.vx-reveal-pending .vx-scan-line,
+.vx-reveal-pending .vx-scan-invert {
+  animation-play-state: paused !important;
+}
+
 .vx-reveal-instant .vx-scan-line,
 .vx-reveal-instant .vx-scan-invert {
   animation: none !important;
@@ -733,7 +741,42 @@ html[data-vt-active="true"] .vx-morph-stage {
 }
 
 .vx-liquid-toast {
-  animation: vxLiquidPopIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vxLiquidPopIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 639px) {
+  @keyframes vxLiquidSlideMobile {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -28px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  .vx-liquid-toast {
+    animation-name: vxLiquidSlideMobile;
+  }
+}
+
+.vx-drawer-backdrop {
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.vx-drawer-panel {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.vx-drawer-panel-dragging {
+  transition: none !important;
+}
+
+.vx-wordmark-ripple {
+  animation: vxTapRipple 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -760,7 +803,8 @@ html[data-vt-active="true"] .vx-morph-stage {
   .vx-redaction-bar,
   .vx-scan-line,
   .vx-scan-invert,
-  .vx-tap-ripple {
+  .vx-tap-ripple,
+  .vx-wordmark-ripple {
     animation: none !important;
     opacity: 0 !important;
   }

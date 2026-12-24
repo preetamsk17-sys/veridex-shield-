@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { SAMPLE_PRESETS, LANGUAGE_LABELS, type SupportedLanguage } from '../data/veridexData';
+import { triggerHaptic } from '../utils/haptics';
 import {
   analyzeThreatDeterministic,
   isAllowlistedHost,
@@ -1688,11 +1689,14 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
             type="button"
             data-testid="hero-check-now-desktop"
             disabled={isAnalyzing}
-            onClick={() => handleAnalyze()}
-            className={`w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-all duration-200 cursor-pointer ${
+            onClick={() => {
+              triggerHaptic(12);
+              handleAnalyze();
+            }}
+            className={`w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-[transform,background-color,box-shadow] duration-150 cursor-pointer ${
               isAnalyzing
                 ? 'bg-[#141413]/80 text-[#faf9f6] cursor-wait'
-                : 'bg-[#141413] text-[#faf9f6] hover:bg-[#1D5FBF] shadow-xs hover:-translate-y-0.5 active:translate-y-0'
+                : 'bg-[#141413] text-[#faf9f6] hover:bg-[#1D5FBF] shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]'
             }`}
           >
             {isAnalyzing ? (
@@ -1743,9 +1747,10 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                       setRawFileSha256('');
                       setApkInspection(null);
                       setMediaMetadata(null);
+                      triggerHaptic(12);
                       handleAnalyze(preset.content, preset.channel, demoFile);
                     }}
-                    className="whitespace-nowrap rounded-full border border-[#141413]/12 bg-[#faf9f6] px-3 py-1 min-h-[32px] text-[11px] font-medium text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#1D5FBF] disabled:opacity-50 transition-colors cursor-pointer"
+                    className="whitespace-nowrap rounded-full border border-[#141413]/12 bg-[#faf9f6] px-3 py-1 min-h-[32px] text-[11px] font-medium text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#1D5FBF] disabled:opacity-50 transition-[transform,color,border-color,background-color] duration-150 active:scale-[0.97] cursor-pointer"
                   >
                     {t(key)}
                   </button>

@@ -74,13 +74,63 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
   const [regionFilter, setRegionFilter] = useState<ThreatIntelRegion>(
     initialRegion || 'INDIA'
   );
+  const [rendered, setRendered] = useState(open);
+  const [entered, setEntered] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const touchStateRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    axis: 'none' | 'x' | 'y';
+  }>({ startX: 0, startY: 0, startTime: 0, axis: 'none' });
+  const exitTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (initialRegion) {
       setRegionFilter(initialRegion);
     }
   }, [initialRegion, regionSyncKey]);
+
+  // Mount/unmount smoothly with GPU-accelerated transform + opacity transitions
+  useEffect(() => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+
+    if (open) {
+      setRendered(true);
+      setDragX(0);
+      setIsDragging(false);
+      let rafInner: number | null = null;
+      const rafOuter = window.requestAnimationFrame(() => {
+        rafInner = window.requestAnimationFrame(() => {
+          setEntered(true);
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(rafOuter);
+        if (rafInner !== null) window.cancelAnimationFrame(rafInner);
+      };
+    }
+
+    setEntered(false);
+    exitTimerRef.current = window.setTimeout(() => {
+      setRendered(false);
+      setDragX(0);
+      setIsDragging(false);
+      exitTimerRef.current = null;
+    }, 300);
+
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,6 +154,53 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
     };
   }, [open, onClose]);
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStateRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: performance.now(),
+      axis: 'none',
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    const state = touchStateRef.current;
+    const dx = touch.clientX - state.startX;
+    const dy = touch.clientY - state.startY;
+
+    if (state.axis === 'none') {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      state.axis = Math.abs(dx) > Math.abs(dy) && dx > 0 ? 'x' : 'y';
+      if (state.axis === 'x') {
+        setIsDragging(true);
+      }
+    }
+
+    if (state.axis !== 'x') return;
+    const clamped = Math.max(0, dx);
+    setDragX(clamped);
+  };
+
+  const handleTouchEnd = () => {
+    const state = touchStateRef.current;
+    const elapsed = Math.max(1, performance.now() - state.startTime);
+    const velocity = dragX / elapsed;
+    const shouldDismiss = state.axis === 'x' && (dragX > 90 || (velocity > 0.45 && dragX > 40));
+    state.axis = 'none';
+    setIsDragging(false);
+
+    if (shouldDismiss) {
+      setEntered(false);
+      onClose();
+    } else {
+      setDragX(0);
+    }
+  };
+
   const effectiveItems = items.length > 0 ? items : FALLBACK_THREAT_INTEL;
 
   const counts = useMemo(() => {
@@ -121,11 +218,21 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
     [effectiveItems, regionFilter]
   );
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!rendered || typeof document === 'undefined') return null;
+
+  const backdropFactor = isDragging ? Math.max(0, 1 - dragX / 360) : 1;
+  const panelTransform = !entered
+    ? 'translate3d(100%, 0, 0)'
+    : dragX > 0
+      ? `translate3d(${dragX}px, 0, 0)`
+      : 'translate3d(0, 0, 0)';
 
   const drawer = (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-[#141413]/35 backdrop-blur-[2px]"
+      className={`vx-drawer-backdrop no-print fixed inset-0 z-50 flex justify-end bg-[#141413]/35 backdrop-blur-[2px] ${
+        entered ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+      style={isDragging ? { opacity: backdropFactor, transition: 'none' } : undefined}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -134,8 +241,20 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col bg-[#faf9f6] text-[#141413] border-l border-[#141413]/12 shadow-2xl"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        className={`vx-drawer-panel flex h-full w-full max-w-md flex-col bg-[#faf9f6] text-[#141413] border-l border-[#141413]/12 shadow-2xl ${
+          isDragging ? 'vx-drawer-panel-dragging' : ''
+        } ${entered ? 'opacity-100' : 'opacity-90'}`}
+        style={{ transform: panelTransform }}
       >
+        {/* Subtle Mobile Swipe Affordance Bar */}
+        <div className="sm:hidden flex justify-center pt-2 pb-0.5 shrink-0" aria-hidden="true">
+          <span className="h-1 w-9 rounded-full bg-[#141413]/15" />
+        </div>
+
         {/* Drawer Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#141413]/10 bg-[#faf9f6] px-5 py-4 shrink-0">
           <div className="min-w-0 space-y-1">
@@ -161,7 +280,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               data-testid="threat-test-popup-btn"
               aria-label="Test Pop-Up"
               title="Test Pop-Up"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/75 hover:text-[#1D5FBF] hover:border-[#1D5FBF]/40 transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/75 hover:text-[#1D5FBF] hover:border-[#1D5FBF]/40 transition-[transform,color,border-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -171,7 +290,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               disabled={loading}
               aria-label="Refresh advisories"
               title="Refresh advisories"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/70 hover:text-[#141413] hover:border-[#141413]/30 transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/70 hover:text-[#141413] hover:border-[#141413]/30 transition-[transform,color,border-color] duration-150 active:scale-[0.97] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw
                 className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}
@@ -184,7 +303,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               onClick={onClose}
               aria-label="Close advisories drawer"
               data-testid="threat-drawer-close"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/70 hover:text-[#141413] hover:border-[#141413]/30 transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#141413]/12 bg-white text-[#141413]/70 hover:text-[#141413] hover:border-[#141413]/30 transition-[transform,color,border-color] duration-150 active:scale-[0.97] cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -212,7 +331,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               data-testid="threat-device-push-toggle"
               disabled={pushBusy || !pushSupported}
               onClick={onTogglePush}
-              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-[transform,background-color,border-color] duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 ${
                 pushEnabled
                   ? 'border-[#0F6B45] bg-[#0F6B45]'
                   : 'border-[#141413]/20 bg-white'
@@ -247,7 +366,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               aria-selected={regionFilter === 'INDIA'}
               data-testid="threat-filter-india"
               onClick={() => setRegionFilter('INDIA')}
-              className={`flex-1 inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex-1 inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] cursor-pointer ${
                 regionFilter === 'INDIA'
                   ? 'bg-[#141413] text-[#faf9f6] shadow-2xs'
                   : 'text-[#141413]/70 hover:text-[#141413]'
@@ -268,7 +387,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
               aria-selected={regionFilter === 'GLOBAL'}
               data-testid="threat-filter-global"
               onClick={() => setRegionFilter('GLOBAL')}
-              className={`flex-1 inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex-1 inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] cursor-pointer ${
                 regionFilter === 'GLOBAL'
                   ? 'bg-[#141413] text-[#faf9f6] shadow-2xs'
                   : 'text-[#141413]/70 hover:text-[#141413]'
@@ -287,7 +406,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
         </div>
 
         {/* Scrollable Advisory Cards */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3 overscroll-contain">
           {loading && items.length === 0 ? (
             <div className="space-y-3" aria-busy="true">
               {[0, 1, 2].map((idx) => (
@@ -364,7 +483,7 @@ export const ThreatBellDrawer: React.FC<ThreatBellDrawerProps> = ({
                       type="button"
                       data-testid="threat-test-similar-btn"
                       onClick={() => onTestSimilar(item)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#141413]/14 bg-[#faf9f6] px-3 py-1 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-[#faf9f6] hover:border-[#141413] transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#141413]/14 bg-[#faf9f6] px-3 py-1 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-[#faf9f6] hover:border-[#141413] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer"
                     >
                       <span>Test Similar Link/Message</span>
                       <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
