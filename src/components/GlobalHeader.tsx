@@ -17,6 +17,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { VeridexLogo } from './VeridexLogo';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
 import { triggerHaptic } from '../utils/haptics';
+import { TouchRippleLayer, useTapRipples } from './TouchRipple';
 
 export type PrimaryTab =
   | 'analyzer'
@@ -122,6 +123,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
+  const panicRipples = useTapRipples();
 
   const enginesList = threatEngines.length > 0 ? threatEngines : FALLBACK_ENGINES;
   const totalEnginesCount = enginesList.length;
@@ -372,16 +374,22 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           {/* 4. High-Contrast Emergency Panic Mode CTA */}
           <button
             type="button"
+            onPointerDown={panicRipples.spawnRipple}
             onClick={() => {
               triggerHaptic(12);
               onOpenPanicMode();
             }}
-            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+            className="relative inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-1.5 lg:px-3 py-1.5 min-h-[44px] md:min-h-0 text-[10.5px] lg:text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
           >
-            <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">{t('header.panicMode')}</span>
-            <span className="hidden min-[430px]:inline lg:hidden">{t('header.panicShort')}</span>
-            <span className="min-[430px]:hidden">{t('header.panicShort')}</span>
+            <TouchRippleLayer
+              ripples={panicRipples.ripples}
+              onDone={panicRipples.clearRipple}
+              tone="crimson"
+            />
+            <ShieldAlert className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10 hidden lg:inline">{t('header.panicMode')}</span>
+            <span className="relative z-10 hidden min-[430px]:inline lg:hidden">{t('header.panicShort')}</span>
+            <span className="relative z-10 min-[430px]:hidden">{t('header.panicShort')}</span>
           </button>
         </div>
       </div>

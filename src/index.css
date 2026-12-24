@@ -688,6 +688,123 @@
   will-change: transform, opacity;
 }
 
+@keyframes vxRippleRingOut {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.92;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.vx-ripple-ring {
+  animation: vxRippleRingOut 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Mobile-visible continuous ambient spring wave & gold/ink light sweep across VERIDEX */
+@keyframes vxMobileIdleWave {
+  0%, 62%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    transform: translate3d(0, -5px, 0) scale(1.03);
+  }
+  38% {
+    transform: translate3d(0, 1px, 0) scale(0.995);
+  }
+}
+
+@keyframes vxMobileGoldShimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  42% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0.9;
+  }
+  48%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vxGoldGlintPulse {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleX(1.08);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scaleX(1);
+  }
+}
+
+.vx-mobile-gold-shimmer {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .vx-mobile-idle-wave {
+    display: inline-block;
+    animation: vxMobileIdleWave 3.6s cubic-bezier(0.22, 1.35, 0.36, 1) infinite;
+    will-change: transform;
+  }
+
+  .vx-mobile-gold-shimmer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(158, 119, 40, 0.0) 30%,
+      rgba(223, 190, 111, 0.72) 48%,
+      rgba(255, 246, 220, 0.9) 52%,
+      rgba(158, 119, 40, 0.55) 56%,
+      transparent 75%
+    );
+    mix-blend-mode: overlay;
+    animation: vxMobileGoldShimmer 4.2s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
+    will-change: transform, opacity;
+  }
+}
+
+.vx-reveal-pending .vx-mobile-idle-wave,
+.vx-reveal-pending .vx-mobile-gold-shimmer {
+  animation-play-state: paused !important;
+}
+
+.vx-letter-glint {
+  color: #8A6420;
+  text-shadow:
+    0 -2px 10px rgba(223, 190, 111, 0.65),
+    0 2px 14px rgba(158, 119, 40, 0.35);
+}
+
+.vx-letter-glint-bar {
+  animation: vxGoldGlintPulse 240ms cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.vx-letter-glint-neighbor {
+  color: #4A3A18;
+  text-shadow: 0 -1px 8px rgba(223, 190, 111, 0.4);
+}
+
 /* Wordmark View Transitions API morph */
 [data-morph-view="landing"] .vx-hero-wordmark {
   view-transition-name: veridex-wordmark;
@@ -741,17 +858,21 @@ html[data-vt-active="true"] .vx-morph-stage {
 }
 
 .vx-liquid-toast {
-  animation: vxLiquidPopIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vxLiquidPopIn 480ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 @media (max-width: 639px) {
   @keyframes vxLiquidSlideMobile {
-    from {
+    0% {
       opacity: 0;
-      transform: translate3d(0, -28px, 0) scale(0.95);
+      transform: translate3d(0, -34px, 0) scale(0.92);
     }
-    to {
+    70% {
+      opacity: 1;
+      transform: translate3d(0, 3px, 0) scale(1.01);
+    }
+    100% {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
@@ -767,12 +888,28 @@ html[data-vt-active="true"] .vx-morph-stage {
 }
 
 .vx-drawer-panel {
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 380ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 
 .vx-drawer-panel-dragging {
   transition: none !important;
+}
+
+@keyframes vxCardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.vx-card-stagger {
+  animation: vxCardStaggerIn 360ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .vx-wordmark-ripple {
@@ -804,9 +941,17 @@ html[data-vt-active="true"] .vx-morph-stage {
   .vx-scan-line,
   .vx-scan-invert,
   .vx-tap-ripple,
-  .vx-wordmark-ripple {
+  .vx-ripple-ring,
+  .vx-wordmark-ripple,
+  .vx-mobile-gold-shimmer {
     animation: none !important;
     opacity: 0 !important;
+  }
+  .vx-mobile-idle-wave,
+  .vx-card-stagger {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   .vx-morph-stage {
     transition: none !important;

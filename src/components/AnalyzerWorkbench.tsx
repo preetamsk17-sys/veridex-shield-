@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SAMPLE_PRESETS, LANGUAGE_LABELS, type SupportedLanguage } from '../data/veridexData';
 import { triggerHaptic } from '../utils/haptics';
+import { TouchRippleLayer, useTapRipples } from './TouchRipple';
 import {
   analyzeThreatDeterministic,
   isAllowlistedHost,
@@ -179,7 +180,31 @@ const HERO_DEMO_CHIPS: Array<{
 const DEEPFAKE_WARNING_TEMPLATE =
   'URGENT SAFETY ALERT: Fraudsters have used AI tools to create fake/morphed images/videos using my identity to blackmail me. Do NOT open, believe, reply to, or forward any suspicious messages or links sent in my name, and please block/report the sender immediately.';
 
-
+const SampleChipRippleButton: React.FC<{
+  label: string;
+  disabled: boolean;
+  onSelect: () => void;
+}> = ({ label, disabled, onSelect }) => {
+  const chipRipples = useTapRipples();
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onPointerDown={(e) => {
+        if (!disabled) chipRipples.spawnRipple(e);
+      }}
+      onClick={onSelect}
+      className="relative whitespace-nowrap rounded-full border border-[#141413]/12 bg-[#faf9f6] px-3 py-1 min-h-[32px] text-[11px] font-medium text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#1D5FBF] disabled:opacity-50 transition-[transform,color,border-color,background-color] duration-150 active:scale-[0.97] cursor-pointer"
+    >
+      <TouchRippleLayer
+        ripples={chipRipples.ripples}
+        onDone={chipRipples.clearRipple}
+        tone="ink"
+      />
+      <span className="relative z-10">{label}</span>
+    </button>
+  );
+};
 
 export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   radarIndicators,
@@ -199,6 +224,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
   technicalDetailsSlot,
 }) => {
   const { t, tVerdict } = useLanguage();
+  const analyzeRipples = useTapRipples();
   const canMountWebglShield = useDesktopWebglEligibility();
   const [channel, setChannel] = useState<AnalysisChannel>('Auto');
   const [inputText, setInputText] = useState<string>('');
@@ -1689,22 +1715,30 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
             type="button"
             data-testid="hero-check-now-desktop"
             disabled={isAnalyzing}
+            onPointerDown={(e) => {
+              if (!isAnalyzing) analyzeRipples.spawnRipple(e);
+            }}
             onClick={() => {
               triggerHaptic(12);
               handleAnalyze();
             }}
-            className={`w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-[transform,background-color,box-shadow] duration-150 cursor-pointer ${
+            className={`relative w-full min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-[transform,background-color,box-shadow] duration-150 cursor-pointer ${
               isAnalyzing
                 ? 'bg-[#141413]/80 text-[#faf9f6] cursor-wait'
                 : 'bg-[#141413] text-[#faf9f6] hover:bg-[#1D5FBF] shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]'
             }`}
           >
+            <TouchRippleLayer
+              ripples={analyzeRipples.ripples}
+              onDone={analyzeRipples.clearRipple}
+              tone="gold"
+            />
             {isAnalyzing ? (
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="relative z-10 w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
-              <ScanSearch className="w-4 h-4" aria-hidden="true" />
+              <ScanSearch className="relative z-10 w-4 h-4" aria-hidden="true" />
             )}
-            <span>{isAnalyzing ? t('scanner.checking') : 'Analyze Now'}</span>
+            <span className="relative z-10">{isAnalyzing ? t('scanner.checking') : 'Analyze Now'}</span>
           </button>
 
           {/* Compact Progress Indicator (Visible Only While Scanning) */}
@@ -1731,11 +1765,11 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                 const preset = SAMPLE_PRESETS.find((p) => p.id === id);
                 if (!preset) return null;
                 return (
-                  <button
+                  <SampleChipRippleButton
                     key={id}
-                    type="button"
+                    label={t(key)}
                     disabled={isAnalyzing}
-                    onClick={() => {
+                    onSelect={() => {
                       const demoFile = preset.channel === 'Media / APK' ? 'Airtel_Gift.apk' : '';
                       setChannel(preset.channel);
                       setInputText(preset.content);
@@ -1750,10 +1784,7 @@ export const AnalyzerWorkbench: React.FC<AnalyzerWorkbenchProps> = ({
                       triggerHaptic(12);
                       handleAnalyze(preset.content, preset.channel, demoFile);
                     }}
-                    className="whitespace-nowrap rounded-full border border-[#141413]/12 bg-[#faf9f6] px-3 py-1 min-h-[32px] text-[11px] font-medium text-[#141413]/75 hover:border-[#1D5FBF] hover:text-[#1D5FBF] disabled:opacity-50 transition-[transform,color,border-color,background-color] duration-150 active:scale-[0.97] cursor-pointer"
-                  >
-                    {t(key)}
-                  </button>
+                  />
                 );
               })}
             </div>

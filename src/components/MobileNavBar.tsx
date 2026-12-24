@@ -24,6 +24,7 @@ import type { PrimaryTab } from './GlobalHeader';
 import { PWAInstallButton } from './PWAInstallButton';
 import { VeridexLogo } from './VeridexLogo';
 import { triggerHaptic } from '../utils/haptics';
+import { TouchRippleLayer, useTapRipples } from './TouchRipple';
 import { getRecoveryLocalePack } from '../v2/recoveryContent';
 
 const COMPACT_LANG_OPTIONS: Array<{ code: SupportedLanguage; label: string }> = [
@@ -113,6 +114,7 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
   onBackToOverview,
 }) => {
   const { language, setLanguage, t } = useLanguage();
+  const panicRipples = useTapRipples();
   const recoveryPack = getRecoveryLocalePack(language);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -371,14 +373,20 @@ export const MobileNavBar: React.FC<MobileNavBarProps> = ({
 
             <button
               type="button"
+              onPointerDown={panicRipples.spawnRipple}
               onClick={() => {
                 triggerHaptic(12);
                 onOpenPanicMode();
               }}
-              className="inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0"
+              className="relative inline-flex items-center justify-center gap-1 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-2 min-[390px]:px-2.5 min-h-[44px] text-[11px] font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0"
             >
-              <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('header.panicShort')}</span>
+              <TouchRippleLayer
+                ripples={panicRipples.ripples}
+                onDone={panicRipples.clearRipple}
+                tone="crimson"
+              />
+              <ShieldAlert className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="relative z-10">{t('header.panicShort')}</span>
             </button>
           </div>
         </div>

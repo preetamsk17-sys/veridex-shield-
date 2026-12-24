@@ -20,12 +20,14 @@ const AUTO_DISMISS_MS = 9000;
 
 const ThreatLiquidToastItem: React.FC<{
   entry: ThreatToastEntry;
+  index: number;
   onDismiss: (toastId: string) => void;
   onSelect: (item: ThreatIntelItem, toastId: string) => void;
-}> = ({ entry, onDismiss, onSelect }) => {
+}> = ({ entry, index, onDismiss, onSelect }) => {
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [dismissing, setDismissing] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const touchRef = useRef<{
     startX: number;
     startY: number;
@@ -83,6 +85,7 @@ const ThreatLiquidToastItem: React.FC<{
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       state.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
       setDragging(true);
+      setHasInteracted(true);
       didSwipeRef.current = true;
     }
 
@@ -138,17 +141,20 @@ const ThreatLiquidToastItem: React.FC<{
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
       style={
-        hasDynamicTransform
+        hasDynamicTransform || hasInteracted
           ? {
-              transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+              transform: `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${(offset.x * 0.025).toFixed(2)}deg)`,
               opacity: dynamicOpacity,
+              animation: 'none',
               transition: dragging
                 ? 'none'
                 : dismissing
                   ? 'transform 220ms cubic-bezier(0.32, 0, 0.67, 0), opacity 200ms ease'
                   : 'transform 320ms cubic-bezier(0.22, 1.4, 0.36, 1), opacity 200ms ease',
             }
-          : undefined
+          : {
+              animationDelay: `${index * 65}ms`,
+            }
       }
       className="vx-liquid-toast pointer-events-auto relative flex w-full items-start gap-3 rounded-[26px] border border-white/25 bg-[#141413]/78 px-3.5 py-3 text-[#faf9f6] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_18px_40px_-12px_rgba(20,20,19,0.35)] touch-none"
     >
@@ -228,10 +234,11 @@ export const ThreatLiquidToastStack: React.FC<ThreatLiquidToastStackProps> = ({
       className="no-print pointer-events-none fixed inset-x-3 top-3 sm:inset-x-auto sm:top-4 sm:right-4 z-[80] flex w-auto sm:w-[min(410px,calc(100vw-2rem))] flex-col gap-[10px]"
       aria-label="Cyber threat notifications"
     >
-      {visible.map((entry) => (
+      {visible.map((entry, idx) => (
         <ThreatLiquidToastItem
           key={entry.toastId}
           entry={entry}
+          index={idx}
           onDismiss={onDismiss}
           onSelect={onSelect}
         />

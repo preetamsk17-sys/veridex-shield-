@@ -9,6 +9,7 @@ import {
   useLowPowerTier,
 } from "./LandingFx";
 import { triggerHaptic } from "../utils/haptics";
+import { TouchRippleLayer, useTapRipples } from "./TouchRipple";
 
 interface HeroProps {
   active?: boolean;
@@ -71,9 +72,11 @@ export default function Hero({
   const [isDragging, setIsDragging] = useState(false);
   const [revealInstant, setRevealInstant] = useState<boolean>(prefersReducedMotion);
   const [revealArmed, setRevealArmed] = useState<boolean>(prefersReducedMotion);
-  const [ripples, setRipples] = useState<TapRipple[]>([]);
+  const [activeTouchIdx, setActiveTouchIdx] = useState<number | null>(null);
   const [wordmarkRipples, setWordmarkRipples] = useState<TapRipple[]>([]);
   const touchActiveRef = useRef(false);
+  const launchRipples = useTapRipples();
+  const panicRipples = useTapRipples();
 
   const setRefs = (el: HTMLElement | null) => {
     localRef.current = el;
@@ -327,6 +330,46 @@ export default function Hero({
     }
   };
 
+  const findClosestLetterIndex = (clientX: number): number => {
+    const centers = letterCentersRef.current;
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i];
+      if (!c) continue;
+      const d = Math.abs(c.cx - clientX);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  };
+
+  const applyTouchWave = (clientX: number) => {
+    const idx = findClosestLetterIndex(clientX);
+    if (idx < 0) return;
+    setActiveTouchIdx((prev) => (prev === idx ? prev : idx));
+
+    letterOuterRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const dist = Math.abs(i - idx);
+      el.style.transition = "transform 180ms cubic-bezier(0.22, 1.45, 0.36, 1)";
+      if (dist === 0) {
+        el.style.transform = "translate3d(0px, -12px, 0) scale(1.08)";
+      } else if (dist === 1) {
+        const tilt = i < idx ? -2.4 : 2.4;
+        const nudge = i < idx ? -2 : 2;
+        el.style.transform = `translate3d(${nudge}px, -6px, 0) scale(1.04) rotate(${tilt}deg)`;
+      } else if (dist === 2) {
+        const tilt = i < idx ? -1.1 : 1.1;
+        el.style.transform = `translate3d(0px, -2px, 0) scale(1.015) rotate(${tilt}deg)`;
+      } else {
+        el.style.transform = "translate3d(0px, 0px, 0) scale(1) rotate(0deg)";
+      }
+    });
+  };
+
   const handleWordmarkTouchStart = (e: React.TouchEvent<HTMLHeadingElement>) => {
     if (!active || prefersReducedMotion) return;
     const touch = e.touches[0];
@@ -334,12 +377,24 @@ export default function Hero({
     touchActiveRef.current = true;
     measureLetterCenters();
     setSpotlightVisible(true);
-    scheduleInteractionFrame(touch.clientX, touch.clientY);
+    applyTouchWave(touch.clientX);
+
+    const section = localRef.current;
+    if (section) {
+      const sRect = section.getBoundingClientRect();
+      pointerRef.current = { x: touch.clientX - sRect.left, y: touch.clientY - sRect.top, inside: true };
+      section.style.setProperty("--mouse-x", `${pointerRef.current.x.toFixed(1)}px`);
+      section.style.setProperty("--mouse-y", `${pointerRef.current.y.toFixed(1)}px`);
+      if (!lowPower) {
+        const canvas = section.querySelector<HTMLCanvasElement>('[data-testid="hero-dot-canvas"]');
+        canvas?.dispatchEvent(new Event("vx-pointer-wake"));
+      }
+    }
 
     const wm = wordmarkRef.current;
     if (wm) {
       const rect = wm.getBoundingClientRect();
-      const size = Math.max(88, Math.min(140, Math.round(rect.height * 1.15)));
+      const size = Math.max(88, Math.min(148, Math.round(rect.height * 1.2)));
       const id = ++rippleIdRef.current;
       setWordmarkRipples((prev) => [
         ...prev.slice(-2),
@@ -357,11 +412,30 @@ export default function Hero({
     if (!active || prefersReducedMotion || !touchActiveRef.current) return;
     const touch = e.touches[0];
     if (!touch) return;
-    scheduleInteractionFrame(touch.clientX, touch.clientY);
+    applyTouchWave(touch.clientX);
+    const section = localRef.current;
+    if (section) {
+      const sRect = section.getBoundingClientRect();
+      pointerRef.current = { x: touch.clientX - sRect.left, y: touch.clientY - sRect.top, inside: true };
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(() => {
+          rafRef.current = null;
+          const target = localRef.current;
+          if (!target) return;
+          target.style.setProperty("--mouse-x", `${pointerRef.current.x.toFixed(1)}px`);
+          target.style.setProperty("--mouse-y", `${pointerRef.current.y.toFixed(1)}px`);
+          if (!lowPower) {
+            const canvas = target.querySelector<HTMLCanvasElement>('[data-testid="hero-dot-canvas"]');
+            canvas?.dispatchEvent(new Event("vx-pointer-wake"));
+          }
+        });
+      }
+    }
   };
 
   const handleWordmarkTouchEnd = () => {
     touchActiveRef.current = false;
+    setActiveTouchIdx(null);
     setSpotlightVisible(false);
     pointerRef.current.inside = false;
     if (!lowPower && !prefersReducedMotion) {
@@ -394,13 +468,9 @@ export default function Hero({
     if (e.pointerType === "touch" && buttonRef.current) {
       buttonRef.current.style.transform = "";
     }
-    if (prefersReducedMotion || e.pointerType !== "touch" || !buttonRef.current) return;
-    const rect = buttonRef.current.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    const id = ++rippleIdRef.current;
-    const x = e.clientX - rect.left - size / 2;
-    const y = e.clientY - rect.top - size / 2;
-    setRipples((prev) => [...prev.slice(-2), { id, x, y, size }]);
+    if (!prefersReducedMotion) {
+      launchRipples.spawnRipple(e);
+    }
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLElement>) => {
@@ -536,14 +606,22 @@ export default function Hero({
               <button
                 type="button"
                 data-testid="landing-panic-btn"
+                onPointerDown={(e) => {
+                  if (!prefersReducedMotion) panicRipples.spawnRipple(e);
+                }}
                 onClick={() => {
                   triggerHaptic(12);
                   onOpenPanicMode();
                 }}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
+                className="relative inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#B3122F] bg-[#B3122F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#990F28] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3122F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
               >
-                <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Panic Mode</span>
+                <TouchRippleLayer
+                  ripples={panicRipples.ripples}
+                  onDone={panicRipples.clearRipple}
+                  tone="crimson"
+                />
+                <ShieldAlert className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">Panic Mode</span>
               </button>
             )}
           </div>
@@ -580,7 +658,7 @@ export default function Hero({
                 onAnimationEnd={() =>
                   setWordmarkRipples((prev) => prev.filter((item) => item.id !== r.id))
                 }
-                className="vx-wordmark-ripple pointer-events-none absolute z-0 rounded-full bg-[#141413]/12"
+                className="vx-wordmark-ripple pointer-events-none absolute z-0 rounded-full border-2 border-[#DFBE6F]/85 bg-[#DFBE6F]/16"
                 style={{
                   left: r.x,
                   top: r.y,
@@ -589,30 +667,78 @@ export default function Hero({
                 }}
               />
             ))}
-            {BRAND_LETTERS.map((char, idx) => (
-              <span
-                key={`${char}-${idx}`}
-                ref={(el) => {
-                  letterOuterRefs.current[idx] = el;
-                }}
-                aria-hidden="true"
-                className="inline-block will-change-transform"
-              >
-                <span className="relative inline-block overflow-hidden align-bottom py-[0.06em] -my-[0.06em]">
+            {BRAND_LETTERS.map((char, idx) => {
+              const touchDist =
+                activeTouchIdx === null ? 99 : Math.abs(idx - activeTouchIdx);
+              const isPrimaryTouch = touchDist === 0;
+              const isNeighborTouch = touchDist === 1;
+              return (
+                <span
+                  key={`${char}-${idx}`}
+                  ref={(el) => {
+                    letterOuterRefs.current[idx] = el;
+                  }}
+                  aria-hidden="true"
+                  data-touch-state={
+                    isPrimaryTouch ? "lifted" : isNeighborTouch ? "neighbor" : "rest"
+                  }
+                  className="inline-block will-change-transform"
+                >
                   <span
-                    className="vx-letter-reveal inline-block"
-                    style={{ animationDelay: `${idx * 45 + 80}ms` }}
+                    className={
+                      !prefersReducedMotion && activeTouchIdx === null
+                        ? "vx-mobile-idle-wave relative"
+                        : "inline-block relative"
+                    }
+                    style={
+                      !prefersReducedMotion && activeTouchIdx === null
+                        ? { animationDelay: `${1400 + idx * 100}ms` }
+                        : undefined
+                    }
                   >
-                    {char}
+                    <span className="relative inline-block overflow-hidden align-bottom py-[0.06em] -my-[0.06em]">
+                      <span
+                        className={`vx-letter-reveal inline-block transition-[color,text-shadow] duration-150 ${
+                          isPrimaryTouch
+                            ? "vx-letter-glint"
+                            : isNeighborTouch
+                              ? "vx-letter-glint-neighbor"
+                              : ""
+                        }`}
+                        style={{ animationDelay: `${idx * 45 + 80}ms` }}
+                      >
+                        {char}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="vx-redaction-bar"
+                        style={{ animationDelay: `${idx * 45 + 60}ms` }}
+                      />
+                    </span>
+                    {(isPrimaryTouch || isNeighborTouch) && (
+                      <span
+                        aria-hidden="true"
+                        data-testid={isPrimaryTouch ? "hero-letter-glint" : undefined}
+                        className={`vx-letter-glint-bar pointer-events-none absolute -top-1.5 inset-x-[6%] rounded-full bg-gradient-to-r from-[#9E7728] via-[#DFBE6F] to-[#9E7728] ${
+                          isPrimaryTouch ? "h-[3px]" : "h-[2px] opacity-70"
+                        }`}
+                      />
+                    )}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="vx-redaction-bar"
-                    style={{ animationDelay: `${idx * 45 + 60}ms` }}
-                  />
                 </span>
+              );
+            })}
+
+            {/* Continuous ambient mobile gold/ink light-sweep across wordmark */}
+            {!prefersReducedMotion && (
+              <span
+                aria-hidden="true"
+                data-testid="hero-mobile-shimmer"
+                className="pointer-events-none absolute inset-0 overflow-hidden z-20"
+              >
+                <span className="vx-mobile-gold-shimmer" />
               </span>
-            ))}
+            )}
 
             {/* Clip-path invert overlay & sweeping 2px ink scan line */}
             {!prefersReducedMotion && (
@@ -666,24 +792,13 @@ export default function Hero({
               onMouseMove={handleButtonMouseMove}
               onMouseLeave={handleButtonMouseLeave}
               onPointerDown={handleButtonPointerDown}
-              className="group relative overflow-hidden inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-[#141413] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#faf9f6] shadow-md shadow-[#141413]/12 hover:bg-[#1D5FBF] hover:shadow-lg hover:shadow-[#1D5FBF]/20 transition-transform duration-150 active:scale-[0.97] cursor-pointer will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
+              className="group relative inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-[#141413] px-8 py-3.5 text-sm font-semibold tracking-tight text-[#faf9f6] shadow-md shadow-[#141413]/12 hover:bg-[#1D5FBF] hover:shadow-lg hover:shadow-[#1D5FBF]/20 transition-[transform,background-color,box-shadow] duration-150 active:scale-[0.97] cursor-pointer will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5FBF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf9f6]"
             >
-              {ripples.map((r) => (
-                <span
-                  key={r.id}
-                  aria-hidden="true"
-                  onAnimationEnd={() =>
-                    setRipples((prev) => prev.filter((item) => item.id !== r.id))
-                  }
-                  className="vx-tap-ripple pointer-events-none absolute rounded-full bg-white/40"
-                  style={{
-                    left: r.x,
-                    top: r.y,
-                    width: r.size,
-                    height: r.size,
-                  }}
-                />
-              ))}
+              <TouchRippleLayer
+                ripples={launchRipples.ripples}
+                onDone={launchRipples.clearRipple}
+                tone="gold"
+              />
               <span className="relative z-10">Launch Workspace</span>
               <ArrowRight
                 className="relative z-10 w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
