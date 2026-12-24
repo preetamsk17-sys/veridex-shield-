@@ -4,12 +4,12 @@ import {
   Database,
   Lock,
   Mail,
-  ShieldCheck,
   Trash2,
   UserCheck,
 } from 'lucide-react';
 import { buildDataDeletionMailto, PRIVACY_CONTACT_EMAIL } from '../utils/privacy';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 interface PrivacyPolicyViewProps {
   isSignedIn: boolean;
@@ -34,7 +34,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#1D5FBF]">
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <VeridexLogo variant="mono" size={14} className="text-[#1D5FBF]" />
             <span>{t('priv.badge')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#141413] mt-1">

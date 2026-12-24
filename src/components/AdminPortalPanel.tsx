@@ -27,6 +27,7 @@ import type {
 } from '../utils/reviews';
 import type { ServerAdminStatus } from './HistoryEvaluationResearchView';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 interface AdminPortalPanelProps {
   serverAdminToken: string | null;
@@ -376,7 +377,7 @@ export const AdminPortalPanel: React.FC<AdminPortalPanelProps> = ({
       {/* Admin Top Bar */}
       <div className="rounded-2xl border border-[#141413]/12 bg-white shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-[#1D5FBF]" aria-hidden="true" />
+          <VeridexLogo variant="mark" size={24} />
           <div className="text-xs">
             <span className="font-bold text-[#141413]">Admin Session Active</span>
             {serverAdminStatus.adminUserId && (

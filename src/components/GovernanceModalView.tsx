@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, Shield, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { getGovernanceTopicContent, type GovernanceTopicId } from '../data/governanceContent';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 interface GovernanceModalViewProps {
   topic: GovernanceTopicId | null;
@@ -35,7 +36,7 @@ export const GovernanceModalView: React.FC<GovernanceModalViewProps> = ({ topic,
         <div className="flex items-start justify-between gap-4 border-b border-[#141413]/12 bg-white px-5 sm:px-6 py-4">
           <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#1D5FBF]">
-              <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <VeridexLogo variant="mono" size={14} className="text-[#1D5FBF]" />
               <span>{content.badge}</span>
             </div>
             <h2 className="text-lg font-extrabold text-[#141413]">{content.title}</h2>

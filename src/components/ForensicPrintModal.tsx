@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Download, Printer, Shield, X } from 'lucide-react';
+import { Download, Printer, X } from 'lucide-react';
 import {
   generateForensicPdf,
   sanitizeSubsystemText,
@@ -8,6 +8,7 @@ import {
 import type { DeterministicAnalysisResult } from '../utils/scamEngine';
 import type { ApkInspectionResult, MediaMetadataSummary, ParsedUpiUri } from '../utils/binaryForensics';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 export interface ForensicDossierPrintData {
   reportId: string;
@@ -73,7 +74,7 @@ export const ForensicPrintModal: React.FC<ForensicPrintModalProps> = ({ open, da
         {/* Modal Action Toolbar (hidden when printing) */}
         <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#141413]/12 bg-[#faf9f6] px-5 py-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1D5FBF]">
-            <Shield className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <VeridexLogo variant="mark" size={20} />
             <span>{data.ledgerId}</span>
             <span className="text-[#141413]/35">·</span>
             <span className="text-[#141413]/65 font-normal">v0.2 Case Dossier</span>
@@ -138,14 +139,17 @@ export const ForensicPrintModal: React.FC<ForensicPrintModalProps> = ({ open, da
           <article className="print-only-sheet rounded-xl border border-[#141413]/15 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             {/* Document Masthead */}
             <header className="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div className="font-mono text-[11px] font-bold tracking-wider text-slate-600">
-                  {t('dossier.formalTitle')}
+              <div className="flex items-start gap-3">
+                <VeridexLogo variant="mark" size={34} className="mt-0.5 shrink-0" />
+                <div>
+                  <div className="font-mono text-[11px] font-bold tracking-wider text-slate-600">
+                    {t('dossier.formalTitle')}
+                  </div>
+                  <h2 className="text-xl font-extrabold text-slate-900 mt-1">
+                    {tVerdict(data.analysis.verdict)} — {data.analysis.scamLabel}
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-1">{t('dossier.formalSub')}</p>
                 </div>
-                <h2 className="text-xl font-extrabold text-slate-900 mt-1">
-                  {tVerdict(data.analysis.verdict)} — {data.analysis.scamLabel}
-                </h2>
-                <p className="text-xs text-slate-600 mt-1">{t('dossier.formalSub')}</p>
               </div>
               <div className="rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-right shrink-0">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">

@@ -3989,8 +3989,8 @@ RESPONSE STYLE:
   });
 
   app.get('/favicon.ico', (_req, res) => {
-    const publicPng = path.resolve(__dirname, 'public', 'pwa-192x192.png');
-    const distPng = path.resolve(__dirname, 'dist', 'pwa-192x192.png');
+    const publicPng = path.resolve(__dirname, 'public', 'icons', 'icon-192.png');
+    const distPng = path.resolve(__dirname, 'dist', 'icons', 'icon-192.png');
     const targetPng = fs.existsSync(publicPng) ? publicPng : distPng;
     if (fs.existsSync(targetPng)) {
       res.setHeader('Content-Type', 'image/png');
@@ -3998,11 +3998,13 @@ RESPONSE STYLE:
       res.sendFile(targetPng);
       return;
     }
-    const publicSvg = path.resolve(__dirname, 'public', 'icon.svg');
-    if (fs.existsSync(publicSvg)) {
+    const publicSvg = path.resolve(__dirname, 'public', 'favicon.svg');
+    const distSvg = path.resolve(__dirname, 'dist', 'favicon.svg');
+    const targetSvg = fs.existsSync(publicSvg) ? publicSvg : distSvg;
+    if (fs.existsSync(targetSvg)) {
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.sendFile(publicSvg);
+      res.sendFile(targetSvg);
       return;
     }
     res.status(204).end();

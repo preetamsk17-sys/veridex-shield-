@@ -5,7 +5,6 @@ import {
   MessageCircle,
   PhoneCall,
   Send,
-  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -18,6 +17,7 @@ import {
 } from '../utils/chatSupport';
 import { sanitizePlainInput, sanitizeSafeHref } from '../utils/urlSanitizer';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 interface ChatMessage {
   id: string;
@@ -218,8 +218,8 @@ export const SupportChatDrawer: React.FC<SupportChatDrawerProps> = ({
           {/* Drawer Header */}
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#141413]/12 bg-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#1D5FBF]/30 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#141413]/15 flex items-center justify-center shrink-0">
+                <VeridexLogo variant="mark" size={24} />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#141413] truncate">

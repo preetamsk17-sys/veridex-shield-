@@ -1,7 +1,7 @@
 import React from 'react';
-import { Shield } from 'lucide-react';
 import type { GovernanceTopicId } from '../data/governanceContent';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 export type FooterNavTab = 'analyzer' | 'social' | 'matrix' | 'pipeline3d' | 'history' | 'privacy';
 
@@ -29,8 +29,8 @@ export const EnterpriseFooter: React.FC<EnterpriseFooterProps> = ({
         {/* Top Command Status Strip */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#141413]/12">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1D5FBF]/10 border border-[#1D5FBF]/25 flex items-center justify-center shrink-0">
-              <Shield className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+            <div className="w-8 h-8 rounded-lg bg-white border border-[#141413]/15 flex items-center justify-center shrink-0">
+              <VeridexLogo variant="mark" size={24} />
             </div>
             <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[#141413]">
               {t('footer.brandBanner')}

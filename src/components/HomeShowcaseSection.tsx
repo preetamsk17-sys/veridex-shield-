@@ -12,7 +12,6 @@ import {
   Newspaper,
   Play,
   Printer,
-  ShieldCheck,
   SlidersHorizontal,
   Users,
   X,
@@ -22,6 +21,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { ForensicPrintModal, type ForensicDossierPrintData } from './ForensicPrintModal';
 import { LinkXRayCard } from './LinkXRayCard';
 import { formatUtcSealTimestamp } from './verdictCaseFileModel';
+import { VeridexLogo } from './VeridexLogo';
 
 export interface HomeShowcaseSectionProps {
   onRunLiveSample: (payload: string, fileName: string) => void;
@@ -485,7 +485,7 @@ export const HomeShowcaseSection: React.FC<HomeShowcaseSectionProps> = ({
       <section aria-label={t('protects.heading')} className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#141413]/70 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+            <VeridexLogo variant="mono" size={16} className="text-[#1D5FBF]" />
             <span>{t('protects.heading')}</span>
           </h2>
         </div>

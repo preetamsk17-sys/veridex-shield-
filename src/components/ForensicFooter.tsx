@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Mail,
   PhoneCall,
-  Shield,
   X,
 } from 'lucide-react';
 import {
@@ -17,6 +16,7 @@ import type { SupportedLanguage } from '../data/veridexData';
 import { PRIVACY_CONTACT_EMAIL, buildDataDeletionMailto } from '../utils/privacy';
 import { sanitizeSafeHref } from '../utils/urlSanitizer';
 import { useLanguage } from '../contexts/LanguageContext';
+import { VeridexLogo } from './VeridexLogo';
 
 export type FooterNavTab = 'analyzer' | 'social' | 'matrix' | 'pipeline3d' | 'history' | 'privacy';
 
@@ -419,7 +419,7 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#141413]/12">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-white border border-[#141413]/15 flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+                <VeridexLogo variant="mark" size={24} />
               </div>
               <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-[#141413]">
                 {t('footer.brandBanner')}
@@ -676,7 +676,7 @@ export const ForensicFooter: React.FC<ForensicFooterProps> = ({
             <div className="flex items-start justify-between gap-4 border-b border-[#141413]/12 bg-white px-5 sm:px-6 py-4">
               <div className="space-y-1 min-w-0">
                 <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#1D5FBF]">
-                  <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <VeridexLogo variant="mono" size={14} className="text-[#1D5FBF]" />
                   <span>{modalContent.badge}</span>
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-[#141413]">

@@ -8,7 +8,6 @@ import {
   PhoneCall,
   Send,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   Volume2,
   VolumeX,
@@ -84,6 +83,7 @@ import { PrivacyPolicyView } from './components/PrivacyPolicyView';
 import { DeleteAccountModal } from './components/DeleteAccountModal';
 import { ForensicFooter } from './components/ForensicFooter';
 import Hero from './components/Hero';
+import { VeridexLogo } from './components/VeridexLogo';
 import { VerifiableLedgerView } from './components/VerifiableLedgerView';
 import { RecoveryV2 } from './v2/RecoveryV2';
 import { getRecoveryLocalePack } from './v2/recoveryContent';
@@ -2199,8 +2199,8 @@ const BenchAiHelperDrawer: React.FC<BenchAiHelperDrawerProps> = ({
           {/* Drawer Header */}
           <div className="flex items-center justify-between gap-2 px-3.5 py-3 border-b border-[#141413]/12 bg-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#1D5FBF]/30 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#1D5FBF]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-[#faf9f6] border border-[#141413]/15 flex items-center justify-center shrink-0">
+                <VeridexLogo variant="mark" size={24} />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#141413] truncate">{t('chat.title')}</div>
