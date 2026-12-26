@@ -41,6 +41,7 @@ import {
 import { initTrafficAnalytics, trackPageView } from './utils/analytics';
 import { isPrivacyPath, PRIVACY_ROUTE_PATH } from './utils/privacy';
 import { sanitizePlainInput, sanitizeSafeHref } from './utils/urlSanitizer';
+import { safeStorageGet, safeStorageSet } from './utils/safeStorage';
 import {
   LANGUAGE_LABELS,
   PANIC_MODE_SCRIPTS,
@@ -139,11 +140,7 @@ export default function App() {
   const [threatIntelUpdatedAt, setThreatIntelUpdatedAt] = useState<string | null>(null);
   const [threatIntelSeenId, setThreatIntelSeenId] = useState<string>(() => {
     if (typeof window === 'undefined') return '';
-    try {
-      return window.localStorage.getItem('veridex_threat_intel_seen_v1') || '';
-    } catch {
-      return '';
-    }
+    return safeStorageGet('veridex_threat_intel_seen_v1') || '';
   });
   const [threatToasts, setThreatToasts] = useState<ThreatToastEntry[]>([]);
   const [drawerInitialRegion, setDrawerInitialRegion] = useState<ThreatIntelRegion | undefined>(undefined);
@@ -593,14 +590,7 @@ export default function App() {
       setThreatDrawerOpen(true);
       if (latestThreatIntelSignature) {
         setThreatIntelSeenId(latestThreatIntelSignature);
-        try {
-          window.localStorage.setItem(
-            'veridex_threat_intel_seen_v1',
-            latestThreatIntelSignature
-          );
-        } catch {
-          // Ignore storage errors
-        }
+        safeStorageSet('veridex_threat_intel_seen_v1', latestThreatIntelSignature);
       }
       if (threatIntelItems.length === 0) {
         void loadThreatIntel(false);

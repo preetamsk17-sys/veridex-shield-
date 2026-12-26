@@ -456,6 +456,8 @@ const liveFeedCounts: Record<ThreatFeedSource, number> = {
 let lastFeedSyncIso: string | null = null;
 let syncPromise: Promise<void> | null = null;
 let syncTimerStarted = false;
+let startupSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let periodicSyncInterval: ReturnType<typeof setInterval> | null = null;
 
 const LIVE_GLOBAL_FEEDS: ReadonlyArray<{
   sourceFeed: Exclude<ThreatFeedSource, 'VeridexCommunity'>;
@@ -529,7 +531,7 @@ export async function syncGlobalThreatFeeds(getDb: () => Promise<LibsqlClient>):
     const allParsed: ParsedFeedIndicator[] = [];
     const urlhausAuthKey = process.env.URLHAUS_AUTH_KEY?.trim();
 
-    await Promise.all(
+    await Promise.allSettled(
       LIVE_GLOBAL_FEEDS.map(async (feed) => {
         const feedHeaders =
           feed.sourceFeed === 'URLhaus' && urlhausAuthKey ? { 'Auth-Key': urlhausAuthKey } : undefined;
@@ -607,15 +609,30 @@ export function startThreatFeedScheduler(getDb: () => Promise<LibsqlClient>): vo
   syncTimerStarted = true;
 
   // Non-blocking startup sync
-  setTimeout(() => {
+  startupSyncTimer = setTimeout(() => {
+    startupSyncTimer = null;
     void syncGlobalThreatFeeds(getDb);
-  }, 500).unref();
+  }, 500);
+  startupSyncTimer.unref();
 
   // Refresh every 6 hours automatically
   const sixHoursMs = 6 * 60 * 60 * 1000;
-  setInterval(() => {
+  periodicSyncInterval = setInterval(() => {
     void syncGlobalThreatFeeds(getDb);
-  }, sixHoursMs).unref();
+  }, sixHoursMs);
+  periodicSyncInterval.unref();
+}
+
+export function stopThreatFeedScheduler(): void {
+  if (startupSyncTimer !== null) {
+    clearTimeout(startupSyncTimer);
+    startupSyncTimer = null;
+  }
+  if (periodicSyncInterval !== null) {
+    clearInterval(periodicSyncInterval);
+    periodicSyncInterval = null;
+  }
+  syncTimerStarted = false;
 }
 
 export async function matchThreatFeedIndicators(

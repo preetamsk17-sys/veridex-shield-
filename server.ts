@@ -58,6 +58,7 @@ import {
   matchThreatFeedIndicators,
   recordAnonymizedThreatArtifacts,
   startThreatFeedScheduler,
+  stopThreatFeedScheduler,
 } from './server/threatFeeds.ts';
 import {
   VERDICT_CACHE_TTL_MS,
@@ -67,6 +68,244 @@ import {
   lookupCachedVerdictInDb,
   storeCachedVerdictInDb,
 } from './server/verdictCache.ts';
+import {
+  DEFAULT_JSON_LIMIT,
+  LARGE_BODY_ROUTES,
+  REQUEST_TIMEOUT_MS,
+  UPLOAD_JSON_LIMIT,
+  createCorsMiddleware,
+  createGlobalErrorHandler,
+  createIpRateLimiter,
+  createRequestTimeoutMiddleware,
+  createSecurityHeadersMiddleware,
+  sanitizeErrorMessage,
+} from './src/server/security.ts';
+import { z } from 'zod';
+import { safeFetch } from './src/server/safeFetch.ts';
+import {
+  MAX_CONCURRENT_HEAVY_SCANS,
+  createHeavyScanSemaphore,
+  validateBase64Upload,
+} from './src/server/uploadGuards.ts';
+
+const VERDICT_ENUM = z.enum(['Safe', 'Suspicious', 'Potentially Fraudulent']);
+const SUPPORTED_LANG_ENUM = z.enum(['en', 'kn', 'hi', 'ta', 'te', 'mr', 'bn']);
+
+function validateBody<T extends z.ZodTypeAny>(schema: T) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const message =
+        issue?.code === 'unrecognized_keys'
+          ? `Unexpected field(s): ${issue.keys.join(', ')}.`
+          : issue?.message || 'Invalid request body.';
+      res.status(400).json({ error: message });
+      return;
+    }
+    req.body = parsed.data;
+    next();
+  };
+}
+
+const reviewBodySchema = z
+  .object({
+    authorName: z.string().max(120),
+    rating: z.union([z.number(), z.string().max(8)]),
+    category: z.string().max(80).nullable().optional(),
+    comment: z.string().max(2000),
+  })
+  .strict();
+
+const whoisBodySchema = z
+  .object({
+    urlOrDomain: z.string().trim().min(1, 'Valid public URL or domain name (max 1024 chars) is required.').max(1024),
+  })
+  .strict();
+
+const trafficHitBodySchema = z
+  .object({
+    verdict: z.string().max(64).optional(),
+  })
+  .strict();
+
+const pushSubscriptionInnerSchema = z
+  .object({
+    endpoint: z.string().trim().min(1).max(2048),
+    expirationTime: z.number().nullable().optional(),
+    keys: z
+      .object({
+        p256dh: z.string().min(1).max(512),
+        auth: z.string().min(1).max(256),
+      })
+      .strict(),
+  })
+  .strict();
+
+const pushSubscribeBodySchema = z.union([
+  z.object({ subscription: pushSubscriptionInnerSchema }).strict(),
+  pushSubscriptionInnerSchema,
+]);
+
+const pushUnsubscribeBodySchema = z
+  .object({
+    endpoint: z.string().trim().min(1).max(2048).optional(),
+    subscription: z.object({ endpoint: z.string().trim().min(1).max(2048) }).strict().optional(),
+  })
+  .strict();
+
+const signVerdictBodySchema = z
+  .object({
+    ledgerId: z.string().max(64),
+    sha256: z.string().max(128),
+    verdict: VERDICT_ENUM,
+    riskScore: z.number().finite().min(0).max(100).optional(),
+    scamCategory: z.string().min(1).max(120),
+    scamLabel: z.string().max(200).optional(),
+    channel: z.string().max(64).optional(),
+    issuedAtIso: z.string().min(1).max(64),
+  })
+  .strict();
+
+const scanBodySchema = z
+  .object({
+    content: z.string().max(32_000).optional(),
+    channel: z.string().max(64).optional(),
+    urls: z.array(z.string().max(2048)).max(10).optional(),
+    imageBase64: z.string().max(14_500_000).optional(),
+    imageMimeType: z.string().max(128).optional(),
+    mediaBase64: z.string().max(14_500_000).optional(),
+    mediaMimeType: z.string().max(128).optional(),
+    fileName: z.string().max(255).optional(),
+    fileSha256: z.string().max(128).optional(),
+    cacheSha256: z.string().max(128).optional(),
+    apkPackageName: z.string().max(200).optional(),
+    apkCertSha256: z.string().max(128).nullable().optional(),
+    uiLanguage: z.string().max(16).optional(),
+    language: z.string().max(16).optional(),
+  })
+  .strict();
+
+const chatBodySchema = z
+  .object({
+    message: z.string().trim().min(1, 'Message text is required.').max(2000),
+    uiLanguage: SUPPORTED_LANG_ENUM.optional(),
+    language: SUPPORTED_LANG_ENUM.optional(),
+    activeTab: z.string().max(64).optional(),
+    history: z
+      .array(
+        z
+          .object({
+            role: z.string().max(32),
+            text: z.string().max(2000),
+          })
+          .strict()
+      )
+      .max(12)
+      .optional(),
+    latestScan: z
+      .object({
+        verdict: z.string().max(64).optional(),
+        riskScore: z.number().finite().min(0).max(100).optional(),
+        scamCategory: z.string().max(120).optional(),
+        scamLabel: z.string().max(200).optional(),
+        reasons: z.array(z.string().max(400)).max(10).optional(),
+        inputPreview: z.string().max(500).optional(),
+      })
+      .strict()
+      .nullable()
+      .optional(),
+  })
+  .strict();
+
+const ocrBodySchema = z
+  .object({
+    imageBase64: z.string().min(1, 'Screenshot image is required.').max(14_500_000),
+    imageMimeType: z.string().max(128).optional(),
+  })
+  .strict();
+
+const adminAuthBodySchema = z
+  .object({
+    userId: z.string().min(1).max(64),
+    password: z.string().min(1).max(128),
+  })
+  .strict();
+
+const adminRecordCreateSchema = z
+  .object({
+    id: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/),
+    channel: z.string().max(64).optional(),
+    inputPreview: z.string().min(1).max(2000),
+    verdict: VERDICT_ENUM,
+    riskScore: z.number().finite().min(0).max(100).optional(),
+    scamCategory: z.string().max(120).optional(),
+    sha256: z.string().max(128).optional(),
+    feedbackStatus: z.enum(['unreviewed', 'correct', 'incorrect']).optional(),
+    groundTruth: z.enum(['Safe', 'Suspicious', 'Potentially Fraudulent', '']).optional(),
+    adminNote: z.string().max(1000).optional(),
+    devicePlatform: z.enum(['android', 'web']).optional(),
+    createdAt: z.string().max(64).optional(),
+  })
+  .strict();
+
+const adminRecordPatchSchema = z
+  .object({
+    feedbackStatus: z.enum(['unreviewed', 'correct', 'incorrect']).optional(),
+    groundTruth: z.enum(['Safe', 'Suspicious', 'Potentially Fraudulent', '']).optional(),
+    adminNote: z.string().max(1000).optional(),
+  })
+  .strict();
+
+const adminRadarCreateSchema = z
+  .object({
+    indicator: z.string().trim().min(3).max(400),
+    indicatorType: z.enum(['url', 'upi', 'phone', 'apk_hash']),
+    threatLevel: VERDICT_ENUM,
+    category: z.string().max(120).optional(),
+    verified: z.boolean().optional(),
+  })
+  .strict();
+
+const userScanCreateSchema = z
+  .object({
+    id: z.string().max(128).optional(),
+    scanType: z.string().max(64).optional(),
+    querySummary: z.string().max(1000).optional(),
+    verdict: VERDICT_ENUM.optional(),
+    riskScore: z.number().finite().min(0).max(100).optional(),
+    createdAt: z.string().max(64).optional(),
+  })
+  .strict();
+
+const adminReviewPatchSchema = z
+  .object({
+    hidden: z.boolean(),
+  })
+  .strict();
+
+const adminStorageCleanupSchema = z
+  .object({
+    action: z.enum(['clear_older_30_days', 'purge_all_scans', 'reset_reviews']),
+  })
+  .strict();
+
+const heavyScanSemaphore = createHeavyScanSemaphore(MAX_CONCURRENT_HEAVY_SCANS);
+
+function buildMultipartBody(fieldName: string, fileBytes: Buffer, mimeType: string, fileName: string) {
+  const boundary = `----VeridexBoundary${crypto.randomBytes(12).toString('hex')}`;
+  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'sample.bin';
+  const safeMime = mimeType.replace(/[\r\n;]/g, '').slice(0, 80) || 'application/octet-stream';
+  const preamble = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="${fieldName}"; filename="${safeName}"\r\nContent-Type: ${safeMime}\r\n\r\n`,
+    'utf8'
+  );
+  const epilogue = Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8');
+  return {
+    contentType: `multipart/form-data; boundary=${boundary}`,
+    body: Buffer.concat([preamble, fileBytes, epilogue]),
+  };
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -97,9 +336,12 @@ async function getFirebasePublicCerts(): Promise<Record<string, string>> {
   if (cachedFirebaseCerts && cachedFirebaseCerts.expiresAt > Date.now()) {
     return cachedFirebaseCerts.certs;
   }
-  const resp = await fetch(
+  const resp = await safeFetch(
     'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',
-    { signal: AbortSignal.timeout(5000) }
+    {
+      timeoutMs: 5000,
+      allowedHosts: new Set(['www.googleapis.com']),
+    }
   );
   if (!resp.ok) {
     throw new Error(`Failed to fetch Firebase public certs: HTTP ${resp.status}`);
@@ -550,6 +792,58 @@ function isSafeExternalUrl(rawUrl: string): boolean {
   }
 }
 
+function isSafeHttpsUrl(rawUrl: string): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password) return false;
+    return isSafeExternalUrl(parsed.toString());
+  } catch {
+    return false;
+  }
+}
+
+const ALLOWED_PUSH_EXACT_HOSTS = new Set([
+  'fcm.googleapis.com',
+  'updates.push.services.mozilla.com',
+]);
+
+const ALLOWED_PUSH_SUFFIX_HOSTS = [
+  '.push.apple.com',
+  '.notify.windows.com',
+] as const;
+
+const PUSH_SUBDOMAIN_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
+function isAllowedPushEndpoint(rawUrl: string): boolean {
+  if (!isSafeHttpsUrl(rawUrl)) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password) return false;
+    if (parsed.port && parsed.port !== '443') return false;
+    const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    if (!host || /^[\d.]+$/.test(host) || host.includes(':')) return false;
+    if (ALLOWED_PUSH_EXACT_HOSTS.has(host)) return true;
+    for (const suffix of ALLOWED_PUSH_SUFFIX_HOSTS) {
+      if (host.endsWith(suffix)) {
+        const prefix = host.slice(0, -suffix.length);
+        if (prefix.length > 0 && PUSH_SUBDOMAIN_LABEL_RE.test(prefix)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+const BASE64URL_P256DH_RE = /^[A-Za-z0-9_-]{60,120}$/;
+const BASE64URL_AUTH_RE = /^[A-Za-z0-9_-]{16,48}$/;
+const ALLOWED_THREAT_INTEL_FEED_URLS = new Set(THREAT_INTEL_FEEDS.map((f) => f.url));
+
 function sanitizePublicDomain(rawInput: string): string | null {
   try {
     const normalized = /^https?:\/\//i.test(rawInput) ? rawInput : `https://${rawInput}`;
@@ -596,10 +890,11 @@ async function checkGoogleSafeBrowsing(urls: string[]): Promise<{ checked: boole
     };
   }
   try {
-    const resp = await fetch(`https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(key)}`, {
+    const resp = await safeFetch(`https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(key)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(6000),
+      timeoutMs: 6000,
+      allowedHosts: new Set(['safebrowsing.googleapis.com']),
       body: JSON.stringify({
         client: { clientId: 'veridex-shield', clientVersion: '2.0.0' },
         threatInfo: {
@@ -673,9 +968,10 @@ async function checkVirusTotal(
 
   try {
     if (validSha) {
-      const fResp = await fetch(`https://www.virustotal.com/api/v3/files/${validSha}`, {
+      const fResp = await safeFetch(`https://www.virustotal.com/api/v3/files/${validSha}`, {
         headers: { 'x-apikey': key },
-        signal: AbortSignal.timeout(6000),
+        timeoutMs: 6000,
+        allowedHosts: new Set(['www.virustotal.com']),
       });
       if (fResp.ok) {
         checkedAny = true;
@@ -695,9 +991,10 @@ async function checkVirusTotal(
 
     for (const u of safeUrls) {
       const urlId = Buffer.from(u).toString('base64url').replace(/=+$/, '');
-      const uResp = await fetch(`https://www.virustotal.com/api/v3/urls/${urlId}`, {
+      const uResp = await safeFetch(`https://www.virustotal.com/api/v3/urls/${urlId}`, {
         headers: { 'x-apikey': key },
-        signal: AbortSignal.timeout(6000),
+        timeoutMs: 6000,
+        allowedHosts: new Set(['www.virustotal.com']),
       });
       if (uResp.ok) {
         checkedAny = true;
@@ -714,11 +1011,12 @@ async function checkVirusTotal(
         if (mal > 0 || susp > 1) flaggedUrls.push(u);
       } else if (uResp.status === 404) {
         // Submit unseen URL to VirusTotal queue cleanly
-        await fetch('https://www.virustotal.com/api/v3/urls', {
+        await safeFetch('https://www.virustotal.com/api/v3/urls', {
           method: 'POST',
           headers: { 'x-apikey': key, 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ url: u }).toString(),
-          signal: AbortSignal.timeout(4000),
+          timeoutMs: 4000,
+          allowedHosts: new Set(['www.virustotal.com']),
         }).catch(() => {});
       }
     }
@@ -801,9 +1099,9 @@ async function checkWhoisWithFallback(rawDomainOrUrl: string): Promise<WhoisChec
   const whoisXmlKey = getEnvSecret('WHOIS_API_KEY');
   if (whoisXmlKey) {
     try {
-      const resp = await fetch(
+      const resp = await safeFetch(
         `https://www.whoisxmlapi.com/whoisserver/WhoisService?apiKey=${encodeURIComponent(whoisXmlKey)}&domainName=${encodeURIComponent(domain)}&outputFormat=JSON`,
-        { signal: AbortSignal.timeout(6000) }
+        { timeoutMs: 6000, allowedHosts: new Set(['www.whoisxmlapi.com']) }
       );
       if (resp.ok) {
         const json = (await resp.json()) as {
@@ -869,9 +1167,9 @@ async function checkWhoisWithFallback(rawDomainOrUrl: string): Promise<WhoisChec
   const ip2WhoisKey = getEnvSecret('IP2WHOIS_API_KEY');
   if (ip2WhoisKey) {
     try {
-      const resp = await fetch(
+      const resp = await safeFetch(
         `https://api.ip2whois.com/v2?key=${encodeURIComponent(ip2WhoisKey)}&domain=${encodeURIComponent(domain)}`,
-        { signal: AbortSignal.timeout(6000) }
+        { timeoutMs: 6000, allowedHosts: new Set(['api.ip2whois.com']) }
       );
       if (resp.ok) {
         const json = (await resp.json()) as {
@@ -929,9 +1227,10 @@ async function checkWhoisWithFallback(rawDomainOrUrl: string): Promise<WhoisChec
 
   for (const endpoint of rdapEndpoints) {
     try {
-      const rdapResp = await fetch(endpoint, {
+      const rdapResp = await safeFetch(endpoint, {
         headers: { Accept: 'application/rdap+json, application/json' },
-        signal: AbortSignal.timeout(5000),
+        timeoutMs: 8000,
+        maxRedirects: 3,
       });
       if (!rdapResp.ok) continue;
       const rdapJson = (await rdapResp.json()) as {
@@ -1046,14 +1345,18 @@ async function checkHiveAi(
     const cleanB64 = mediaBase64.replace(/^data:[^;]+;base64,/, '');
     const buffer = Buffer.from(cleanB64, 'base64');
     const mime = mediaMimeType || 'image/png';
-    const form = new FormData();
-    form.append('media', new Blob([buffer], { type: mime }), fileName || 'sample.bin');
+    const multipart = buildMultipartBody('media', buffer, mime, fileName || 'sample.bin');
 
-    const resp = await fetch('https://api.hive.ai/api/v2/task/sync', {
+    const resp = await safeFetch('https://api.hive.ai/api/v2/task/sync', {
       method: 'POST',
-      headers: { Authorization: `Token ${key}` },
-      body: form,
-      signal: AbortSignal.timeout(9000),
+      headers: {
+        Authorization: `Token ${key}`,
+        'Content-Type': multipart.contentType,
+      },
+      body: multipart.body,
+      allowAuthHeaders: true,
+      allowedHosts: new Set(['api.hive.ai']),
+      timeoutMs: 8000,
     });
     if (!resp.ok) {
       return {
@@ -1148,14 +1451,15 @@ async function checkRealityDefender(
   }
   try {
     const safeFileName = (fileName || 'upload.png').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
-    const presignResp = await fetch('https://api.prd.realitydefender.xyz/api/files/aws-presigned', {
+    const presignResp = await safeFetch('https://api.prd.realitydefender.xyz/api/files/aws-presigned', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-API-KEY': key,
       },
       body: JSON.stringify({ fileName: safeFileName }),
-      signal: AbortSignal.timeout(6000),
+      allowedHosts: new Set(['api.prd.realitydefender.xyz']),
+      timeoutMs: 6000,
     });
     if (!presignResp.ok) {
       return {
@@ -1185,20 +1489,22 @@ async function checkRealityDefender(
 
     const cleanB64 = mediaBase64.replace(/^data:[^;]+;base64,/, '');
     const buffer = Buffer.from(cleanB64, 'base64');
-    await fetch(signedUrl, {
+    await safeFetch(signedUrl, {
       method: 'PUT',
       headers: { 'Content-Type': mediaMimeType || 'application/octet-stream' },
       body: buffer,
-      signal: AbortSignal.timeout(8000),
+      timeoutMs: 8000,
+      maxRedirects: 0,
     });
 
     for (let attempt = 0; attempt < 3; attempt++) {
       await sleep(1100);
-      const pollResp = await fetch(
+      const pollResp = await safeFetch(
         `https://api.prd.realitydefender.xyz/api/media/users/${encodeURIComponent(requestId)}`,
         {
           headers: { 'X-API-KEY': key },
-          signal: AbortSignal.timeout(5000),
+          allowedHosts: new Set(['api.prd.realitydefender.xyz']),
+          timeoutMs: 5000,
         }
       );
       if (!pollResp.ok) continue;
@@ -1372,129 +1678,38 @@ async function generateAnalyzeWithRetryAndFallback(
   }
 }
 
-function getAllowedOrigins(req: Request): Set<string> {
-  const allowed = new Set<string>([
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'https://verdixshield.in',
-    'https://www.verdixshield.in',
-  ]);
-  const appUrl = getEnvSecret('APP_URL');
-  if (appUrl) {
-    try {
-      allowed.add(new URL(appUrl).origin);
-    } catch {
-      // ignore malformed APP_URL
-    }
-  }
-  const forwardedHost = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim();
-  const host = forwardedHost || req.get('host');
-  if (host) {
-    const proto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim() || req.protocol || 'http';
-    allowed.add(`${proto}://${host}`);
-    allowed.add(`https://${host}`);
-    allowed.add(`http://${host}`);
-  }
-  return allowed;
-}
-
-function createRateLimiter(options: { windowMs: number; max: number; keyPrefix: string }) {
-  const hits = new Map<string, { count: number; resetAt: number }>();
-  return (req: Request, res: Response, next: NextFunction) => {
-    const now = Date.now();
-    if (hits.size > 2000) {
-      for (const [k, v] of hits.entries()) {
-        if (v.resetAt <= now) hits.delete(k);
-      }
-    }
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    const key = `${options.keyPrefix}:${clientIp}`;
-    const existing = hits.get(key);
-    if (!existing || existing.resetAt <= now) {
-      hits.set(key, { count: 1, resetAt: now + options.windowMs });
-      res.setHeader('X-RateLimit-Limit', String(options.max));
-      res.setHeader('X-RateLimit-Remaining', String(Math.max(0, options.max - 1)));
-      next();
-      return;
-    }
-    existing.count += 1;
-    res.setHeader('X-RateLimit-Limit', String(options.max));
-    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, options.max - existing.count)));
-    if (existing.count > options.max) {
-      const retrySec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-      res.setHeader('Retry-After', String(retrySec));
-      res.status(429).json({ error: 'Too many requests. Please wait before retrying.' });
-      return;
-    }
-    next();
-  };
-}
-
 async function startServer() {
+  const isProduction = process.env.NODE_ENV === 'production';
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  // HTTP Security Headers (preserving AI Studio iframe compatibility & Firebase OAuth)
-  app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-    res.setHeader('X-DNS-Prefetch-Control', 'off');
-    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
-    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
-    if (isHttps) {
-      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    }
-    res.setHeader(
-      'Content-Security-Policy',
-      [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://apis.google.com https://accounts.google.com https://www.gstatic.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://cdn.jsdelivr.net",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' data: https://fonts.gstatic.com",
-        "img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.google.com",
-        "connect-src 'self' blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://googleads.g.doubleclick.net https://cdn.jsdelivr.net https://tessdata.projectnaptha.com",
-        "worker-src 'self' blob: https://cdn.jsdelivr.net",
-        "frame-src 'self' https://accounts.google.com https://*.firebaseapp.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.google.com",
-        "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ].join('; ')
-    );
-    next();
-  });
+  // Security headers via helmet (HSTS in production only; CSP emitted as Report-Only)
+  app.use(...createSecurityHeadersMiddleware(isProduction));
 
-  // Strict Same-Origin / Allowlisted CORS Policy on /api/*
-  app.use('/api', (req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin) {
-      const allowedOrigins = getAllowedOrigins(req);
-      if (allowedOrigins.has(origin)) {
-        res.setHeader('Access-Control-Allow-Origin', origin);
-        res.setHeader('Vary', 'Origin');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-        if (req.method === 'OPTIONS') {
-          res.status(204).end();
-          return;
-        }
-      } else {
-        res.status(403).json({ error: 'Cross-origin request blocked by CORS policy.' });
-        return;
-      }
-    }
-    next();
-  });
+  // Allowlisted CORS policy on /api/* from ALLOWED_ORIGINS (never "*" with credentials)
+  app.use('/api', createCorsMiddleware(() => getEnvSecret('APP_URL')));
 
-  const generalApiLimiter = createRateLimiter({ windowMs: 60_000, max: 400, keyPrefix: 'api' });
-  const scanBurstLimiter = createRateLimiter({ windowMs: 60_000, max: 400, keyPrefix: 'scan' });
-  const aiApiLimiter = createRateLimiter({ windowMs: 60_000, max: 45, keyPrefix: 'ai' });
-  const authApiLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'auth' });
-  const reviewWriteLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'reviews_write' });
-  const pushApiLimiter = createRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: 'push' });
+  // 30-second per-request timeout on /api/*
+  app.use('/api', createRequestTimeoutMiddleware(REQUEST_TIMEOUT_MS));
+
+  const generalApiLimiter = createIpRateLimiter({ windowMs: 60_000, max: 120, keyPrefix: 'api' });
+  const scanBurstLimiter = createIpRateLimiter({
+    windowMs: 60_000,
+    max: 20,
+    keyPrefix: 'scan',
+    message: 'Too many scan requests. Please wait a minute before retrying.',
+  });
+  const aiApiLimiter = createIpRateLimiter({ windowMs: 60_000, max: 45, keyPrefix: 'ai' });
+  const authApiLimiter = createIpRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'auth' });
+  const reviewWriteLimiter = createIpRateLimiter({ windowMs: 15 * 60_000, max: 10, keyPrefix: 'reviews_write' });
+  const pushApiLimiter = createIpRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: 'push' });
+  const pushSubscribeLimiter = createIpRateLimiter({
+    windowMs: 60_000,
+    max: 10,
+    keyPrefix: 'push_sub',
+    message: 'Too many push subscription requests. Please wait a minute before retrying.',
+  });
 
   function isValidLibsqlUrl(rawUrl: string | null): rawUrl is string {
     if (!rawUrl) return false;
@@ -1822,7 +2037,8 @@ async function startServer() {
   });
 
   app.use('/api', generalApiLimiter);
-  app.use(express.json({ limit: '16mb' }));
+  app.use([...LARGE_BODY_ROUTES], scanBurstLimiter, express.json({ limit: UPLOAD_JSON_LIMIT }));
+  app.use(express.json({ limit: DEFAULT_JSON_LIMIT }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'veridex-shield', timestamp: new Date().toISOString() });
@@ -1881,12 +2097,12 @@ async function startServer() {
 
       res.json({ reviews, summary, myReview });
     } catch (err) {
-      console.error('GET /api/reviews error:', err instanceof Error ? err.message : err);
+      console.error('GET /api/reviews error:', sanitizeErrorMessage(err));
       res.status(500).json({ error: 'Unable to load community reviews right now.' });
     }
   });
 
-  app.post('/api/reviews', reviewWriteLimiter, async (req, res) => {
+  app.post('/api/reviews', reviewWriteLimiter, validateBody(reviewBodySchema), async (req, res) => {
     const validated = validateReviewPayload(req.body);
     if (!validated.ok) {
       res.status(400).json({ error: validated.error });
@@ -1993,7 +2209,7 @@ async function startServer() {
       const summary = await fetchReviewSummary(db, 1, REVIEWS_PAGE_SIZE);
       res.status(updated ? 200 : 201).json({ review, summary, updated });
     } catch (err) {
-      console.error('POST /api/reviews error:', err instanceof Error ? err.message : err);
+      console.error('POST /api/reviews error:', sanitizeErrorMessage(err));
       res.status(500).json({ error: 'Unable to save your review right now. Please try again.' });
     }
   });
@@ -2053,7 +2269,7 @@ async function startServer() {
     });
   });
 
-  app.post('/api/whois-lookup', aiApiLimiter, async (req, res) => {
+  app.post('/api/whois-lookup', aiApiLimiter, validateBody(whoisBodySchema), async (req, res) => {
     const { urlOrDomain } = req.body as { urlOrDomain?: unknown };
     if (!urlOrDomain || typeof urlOrDomain !== 'string' || !urlOrDomain.trim() || urlOrDomain.trim().length > 1024) {
       res.status(400).json({ error: 'Valid public URL or domain name (max 1024 chars) is required.' });
@@ -2096,7 +2312,7 @@ async function startServer() {
   >();
   const inFlightScans = new Map<string, Promise<Record<string, unknown>>>();
 
-  app.post('/api/traffic/hit', scanBurstLimiter, (req, res) => {
+  app.post('/api/traffic/hit', validateBody(trafficHitBodySchema), (req, res) => {
     const verdict = typeof req.body?.verdict === 'string' ? req.body.verdict : 'Safe';
     const isThreat = verdict === 'Potentially Fraudulent' || verdict === 'Suspicious';
     void recordTrafficStat({ isThreat, isCacheHit: true });
@@ -2154,25 +2370,35 @@ async function startServer() {
   const pushSubscriptions = new Map<string, PushSubscription>();
   let lastSeenLiveThreatIds: Set<string> | null = null;
 
+  const MAX_PUSH_BODY_BYTES = 4096;
+
+  function isBoundedPushBody(body: unknown): boolean {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
+    try {
+      return Buffer.byteLength(JSON.stringify(body), 'utf8') <= MAX_PUSH_BODY_BYTES;
+    } catch {
+      return false;
+    }
+  }
+
   function validatePushSubscription(input: unknown): PushSubscription | null {
-    if (!input || typeof input !== 'object') return null;
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
     const raw = input as {
       endpoint?: unknown;
-      keys?: { p256dh?: unknown; auth?: unknown };
+      keys?: unknown;
     };
     if (typeof raw.endpoint !== 'string') return null;
     const endpoint = raw.endpoint.trim();
-    if (!endpoint || endpoint.length > 2048) return null;
-    let parsed: URL;
-    try {
-      parsed = new URL(endpoint);
-    } catch {
+    if (!endpoint || endpoint.length > 2048 || /[\s\u0000-\u001F\u007F]/.test(endpoint)) {
       return null;
     }
-    if (parsed.protocol !== 'https:' || !isSafeExternalUrl(endpoint)) return null;
-    const p256dh = typeof raw.keys?.p256dh === 'string' ? raw.keys.p256dh.trim() : '';
-    const auth = typeof raw.keys?.auth === 'string' ? raw.keys.auth.trim() : '';
-    if (!p256dh || !auth || p256dh.length > 256 || auth.length > 128) return null;
+    if (!isAllowedPushEndpoint(endpoint)) return null;
+    if (!raw.keys || typeof raw.keys !== 'object' || Array.isArray(raw.keys)) return null;
+    const keys = raw.keys as { p256dh?: unknown; auth?: unknown };
+    const p256dh = typeof keys.p256dh === 'string' ? keys.p256dh.trim() : '';
+    const auth = typeof keys.auth === 'string' ? keys.auth.trim() : '';
+    if (!BASE64URL_P256DH_RE.test(p256dh) || !BASE64URL_AUTH_RE.test(auth)) return null;
+    // Strip all unknown fields — persist strictly endpoint + validated base64url keys
     return {
       endpoint,
       keys: { p256dh, auth },
@@ -2205,9 +2431,12 @@ async function startServer() {
     );
   }
 
-  const THREAT_INTEL_CACHE_TTL_MS = 5 * 60 * 1000;
+  const THREAT_INTEL_CACHE_TTL_MS = 10 * 60 * 1000;
+  const THREAT_INTEL_STALE_RETRY_MS = 60 * 1000;
   const THREAT_INTEL_FETCH_TIMEOUT_MS = 5000;
   const THREAT_INTEL_MAX_ITEMS = 20;
+  const THREAT_INTEL_MAX_BYTES = 1_048_576; // 1 MB hard cap per upstream feed
+  const THREAT_INTEL_MAX_REDIRECTS = 2;
   let threatIntelCache: {
     items: ThreatIntelItem[];
     sourceMode: 'live' | 'mixed' | 'fallback';
@@ -2220,33 +2449,82 @@ async function startServer() {
     updatedAt: string;
   }> | null = null;
 
+  async function readResponseTextBounded(
+    response: globalThis.Response,
+    maxBytes: number
+  ): Promise<string | null> {
+    const contentLengthHeader = response.headers.get('content-length');
+    if (contentLengthHeader) {
+      const declared = Number.parseInt(contentLengthHeader, 10);
+      if (Number.isFinite(declared) && declared > maxBytes) {
+        await response.body?.cancel().catch(() => {});
+        return null;
+      }
+    }
+
+    if (!response.body) {
+      const text = await response.text();
+      if (Buffer.byteLength(text, 'utf8') > maxBytes) return null;
+      return text;
+    }
+
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return null;
+        }
+        chunks.push(value);
+      }
+      return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
+    } catch {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+  }
+
+  async function fetchFeedXmlSafely(startUrl: string): Promise<string | null> {
+    if (!ALLOWED_THREAT_INTEL_FEED_URLS.has(startUrl) || !isSafeHttpsUrl(startUrl)) {
+      return null;
+    }
+    try {
+      const response = await safeFetch(startUrl, {
+        method: 'GET',
+        timeoutMs: THREAT_INTEL_FETCH_TIMEOUT_MS,
+        maxBytes: THREAT_INTEL_MAX_BYTES,
+        maxRedirects: THREAT_INTEL_MAX_REDIRECTS,
+        headers: {
+          Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.1',
+          'User-Agent': 'VeridexShield-ThreatFeed/1.0 (+https://veridexshield.in)',
+        },
+      });
+      if (!response.ok) return null;
+      if (response.url && !isSafeHttpsUrl(response.url)) return null;
+      return await response.text();
+    } catch {
+      return null;
+    }
+  }
+
   async function fetchThreatIntelFeeds(): Promise<{
     items: ThreatIntelItem[];
     sourceMode: 'live' | 'mixed' | 'fallback';
     updatedAt: string;
   }> {
     const fetchOne = async (feed: (typeof THREAT_INTEL_FEEDS)[number]) => {
-      if (!isSafeExternalUrl(feed.url)) return [] as ThreatIntelItem[];
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), THREAT_INTEL_FETCH_TIMEOUT_MS);
       try {
-        const response = await fetch(feed.url, {
-          method: 'GET',
-          signal: controller.signal,
-          redirect: 'follow',
-          headers: {
-            Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.1',
-            'User-Agent': 'VeridexShield-ThreatFeed/1.0 (+https://veridexshield.in)',
-          },
-        });
-        if (!response.ok) return [] as ThreatIntelItem[];
-        if (response.url && !isSafeExternalUrl(response.url)) return [] as ThreatIntelItem[];
-        const xmlText = (await response.text()).slice(0, 500_000);
+        const xmlText = await fetchFeedXmlSafely(feed.url);
+        if (!xmlText) return [] as ThreatIntelItem[];
         return parseRssFeedXml(xmlText, feed, 12);
       } catch {
         return [] as ThreatIntelItem[];
-      } finally {
-        clearTimeout(timeoutId);
       }
     };
 
@@ -2257,6 +2535,19 @@ async function startServer() {
     const liveItems = deduplicateThreatIntel(fulfilledItems).slice(0, THREAT_INTEL_MAX_ITEMS);
     const liveIndia = liveItems.filter((item) => item.region === 'INDIA');
     const liveGlobal = liveItems.filter((item) => item.region === 'GLOBAL');
+
+    // Serve stale cached items if an upstream refresh yields no live items
+    if (liveItems.length === 0 && threatIntelCache && threatIntelCache.items.length > 0) {
+      threatIntelCache = {
+        ...threatIntelCache,
+        expiresAt: Date.now() + THREAT_INTEL_STALE_RETRY_MS,
+      };
+      return {
+        items: threatIntelCache.items,
+        sourceMode: threatIntelCache.sourceMode,
+        updatedAt: threatIntelCache.updatedAt,
+      };
+    }
 
     const fallbackIndia = FALLBACK_THREAT_INTEL.filter((item) => item.region === 'INDIA');
     const fallbackGlobal = FALLBACK_THREAT_INTEL.filter((item) => item.region === 'GLOBAL');
@@ -2327,6 +2618,14 @@ async function startServer() {
         cached: false,
       });
     } catch {
+      if (threatIntelCache && threatIntelCache.items.length > 0) {
+        return res.json({
+          items: threatIntelCache.items,
+          sourceMode: threatIntelCache.sourceMode,
+          updatedAt: threatIntelCache.updatedAt,
+          cached: true,
+        });
+      }
       return res.json({
         items: FALLBACK_THREAT_INTEL.slice(0, THREAT_INTEL_MAX_ITEMS),
         sourceMode: 'fallback',
@@ -2340,13 +2639,19 @@ async function startServer() {
     res.json({ publicKey: activeVapidKeys.publicKey });
   });
 
-  app.post('/api/push/subscribe', pushApiLimiter, (req, res) => {
+  app.post('/api/push/subscribe', pushSubscribeLimiter, validateBody(pushSubscribeBodySchema), (req, res) => {
+    if (!isBoundedPushBody(req.body)) {
+      res.status(413).json({ error: 'Push subscription payload exceeds allowed size.' });
+      return;
+    }
     const sub = validatePushSubscription(req.body?.subscription ?? req.body);
     if (!sub) {
       res.status(400).json({ error: 'Valid HTTPS Web Push subscription is required.' });
       return;
     }
-    if (!pushSubscriptions.has(sub.endpoint) && pushSubscriptions.size >= MAX_PUSH_SUBSCRIPTIONS) {
+    if (pushSubscriptions.has(sub.endpoint)) {
+      pushSubscriptions.delete(sub.endpoint);
+    } else if (pushSubscriptions.size >= MAX_PUSH_SUBSCRIPTIONS) {
       const oldestKey = pushSubscriptions.keys().next().value;
       if (oldestKey) pushSubscriptions.delete(oldestKey);
     }
@@ -2354,14 +2659,18 @@ async function startServer() {
     res.status(201).json({ subscribed: true });
   });
 
-  app.post('/api/push/unsubscribe', pushApiLimiter, (req, res) => {
+  app.post('/api/push/unsubscribe', pushApiLimiter, validateBody(pushUnsubscribeBodySchema), (req, res) => {
+    if (!isBoundedPushBody(req.body)) {
+      res.status(413).json({ error: 'Push request payload exceeds allowed size.' });
+      return;
+    }
     const rawEndpoint =
       typeof req.body?.endpoint === 'string'
         ? req.body.endpoint.trim()
         : typeof req.body?.subscription?.endpoint === 'string'
           ? req.body.subscription.endpoint.trim()
           : '';
-    if (!rawEndpoint || rawEndpoint.length > 2048) {
+    if (!rawEndpoint || rawEndpoint.length > 2048 || !isAllowedPushEndpoint(rawEndpoint)) {
       res.status(400).json({ error: 'Valid push endpoint is required.' });
       return;
     }
@@ -2369,7 +2678,11 @@ async function startServer() {
     res.json({ subscribed: false });
   });
 
-  app.post('/api/push/test', pushApiLimiter, async (req, res) => {
+  app.post('/api/push/test', pushApiLimiter, validateBody(pushSubscribeBodySchema), async (req, res) => {
+    if (!isBoundedPushBody(req.body)) {
+      res.status(413).json({ error: 'Push request payload exceeds allowed size.' });
+      return;
+    }
     const sub = validatePushSubscription(req.body?.subscription ?? req.body);
     if (!sub) {
       res.status(400).json({ error: 'Valid HTTPS Web Push subscription is required.' });
@@ -2415,7 +2728,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/verdicts/sign', async (req, res) => {
+  app.post('/api/verdicts/sign', validateBody(signVerdictBodySchema), async (req, res) => {
     const body = req.body as Partial<SignedVerdictPayload>;
     const rawLedgerId = typeof body.ledgerId === 'string' ? normalizeLedgerId(body.ledgerId) : '';
     const sha256 = typeof body.sha256 === 'string' ? body.sha256.trim().toLowerCase() : '';
@@ -2519,7 +2832,7 @@ async function startServer() {
         verifyPath: `/verify/${payload.ledgerId}`,
       });
     } catch (err) {
-      console.error('POST /api/verdicts/sign error:', err instanceof Error ? err.message : err);
+      console.error('POST /api/verdicts/sign error:', sanitizeErrorMessage(err));
       res.status(500).json({ error: 'Unable to cryptographically sign verdict right now.' });
     }
   });
@@ -2592,7 +2905,7 @@ async function startServer() {
         },
       });
     } catch (err) {
-      console.error('GET /api/verify error:', err instanceof Error ? err.message : err);
+      console.error('GET /api/verify error:', sanitizeErrorMessage(err));
       res.status(500).json({
         found: false,
         cryptographicallyValid: false,
@@ -2601,7 +2914,7 @@ async function startServer() {
     }
   });
 
-  app.post(['/api/analyze', '/api/scan'], scanBurstLimiter, async (req, res) => {
+  app.post(['/api/analyze', '/api/scan'], validateBody(scanBodySchema), async (req, res) => {
     const {
       content,
       channel,
@@ -2634,6 +2947,17 @@ async function startServer() {
       language?: unknown;
     };
 
+    if (
+      typeof mediaBase64 === 'string' &&
+      mediaBase64.length > 0 &&
+      typeof imageBase64 === 'string' &&
+      imageBase64.length > 0 &&
+      mediaBase64 !== imageBase64
+    ) {
+      res.status(400).json({ error: 'Only one file may be uploaded per scan request.' });
+      return;
+    }
+
     const rawMediaB64 = typeof mediaBase64 === 'string' ? mediaBase64 : typeof imageBase64 === 'string' ? imageBase64 : undefined;
     const rawMediaMime = typeof mediaMimeType === 'string' ? mediaMimeType : typeof imageMimeType === 'string' ? imageMimeType : undefined;
     const cleanContent = typeof content === 'string' ? content.slice(0, 16000) : '';
@@ -2654,9 +2978,16 @@ async function startServer() {
     const requestedLang = typeof language === 'string' ? language : typeof uiLanguage === 'string' ? uiLanguage : 'en';
     const cleanUiLang = requestedLang.slice(0, 8);
 
-    if (rawMediaB64 && rawMediaB64.length > 14_000_000) {
-      res.status(413).json({ error: 'Attached media exceeds maximum allowed size.' });
-      return;
+    if (rawMediaB64) {
+      const uploadCheck = validateBase64Upload({
+        rawBase64: rawMediaB64,
+        mimeType: rawMediaMime,
+        fileName: cleanFileName,
+      });
+      if (!uploadCheck.ok) {
+        res.status(uploadCheck.status).json({ error: uploadCheck.error });
+        return;
+      }
     }
 
     if (!cleanContent.trim() && !rawMediaB64 && !cleanSha256) {
@@ -2916,6 +3247,20 @@ async function startServer() {
       return;
     }
 
+    if (!heavyScanSemaphore.tryAcquire()) {
+      res.status(429).json({
+        error: 'Server is currently busy processing other scans. Please wait a few seconds and try again.',
+      });
+      return;
+    }
+
+    let slotReleased = false;
+    const releaseHeavySlot = () => {
+      if (slotReleased) return;
+      slotReleased = true;
+      heavyScanSemaphore.release();
+    };
+
     const runFreshScan = withUpstreamConcurrencySlot(async (): Promise<Record<string, unknown>> => {
       const [safeBrowsing, virusTotal, rawWhois, hiveAi, realityDefender] = await Promise.all([
         checkGoogleSafeBrowsing(urlList),
@@ -3145,11 +3490,12 @@ Instructions:
         scamDna: { scamId: effectiveScamId, count: scamDnaCount },
       });
     } finally {
+      releaseHeavySlot();
       inFlightScans.delete(serverCacheKey);
     }
   });
 
-  app.post('/api/chat', aiApiLimiter, async (req, res) => {
+  app.post('/api/chat', aiApiLimiter, validateBody(chatBodySchema), async (req, res) => {
     const body = req.body as {
       message?: unknown;
       uiLanguage?: unknown;
@@ -3297,14 +3643,15 @@ RESPONSE STYLE:
     }
   });
 
-  app.post('/api/ocr', aiApiLimiter, async (req, res) => {
-    const { imageBase64, imageMimeType } = req.body as { imageBase64?: unknown; imageMimeType?: unknown };
-    if (!imageBase64 || typeof imageBase64 !== 'string') {
-      res.status(400).json({ error: 'Screenshot image is required.' });
-      return;
-    }
-    if (imageBase64.length > 14_000_000) {
-      res.status(413).json({ error: 'Screenshot image exceeds maximum allowed size.' });
+  app.post('/api/ocr', aiApiLimiter, validateBody(ocrBodySchema), async (req, res) => {
+    const { imageBase64, imageMimeType } = req.body as { imageBase64: string; imageMimeType?: string };
+    const uploadCheck = validateBase64Upload({
+      rawBase64: imageBase64,
+      mimeType: imageMimeType,
+      requireImage: true,
+    });
+    if (!uploadCheck.ok) {
+      res.status(uploadCheck.status).json({ error: uploadCheck.error });
       return;
     }
     const ai = getGeminiClient();
@@ -3359,7 +3706,7 @@ RESPONSE STYLE:
     });
   });
 
-  app.post('/api/admin/bootstrap', authApiLimiter, (req, res) => {
+  app.post('/api/admin/bootstrap', authApiLimiter, validateBody(adminAuthBodySchema), (req, res) => {
     const envConfigured = Boolean(getEnvSecret('ADMIN_USER_ID') && getEnvSecret('ADMIN_PASSCODE'));
     if (envConfigured) {
       res.status(409).json({ error: 'Admin credentials are already configured via environment secrets.' });
@@ -3394,7 +3741,7 @@ RESPONSE STYLE:
     res.json({ token, adminUserId: record.adminUserId });
   });
 
-  app.post('/api/admin/login', authApiLimiter, (req, res) => {
+  app.post('/api/admin/login', authApiLimiter, validateBody(adminAuthBodySchema), (req, res) => {
     const { userId, password } = req.body as { userId?: unknown; password?: unknown };
     if (
       typeof userId !== 'string' ||
@@ -3473,7 +3820,7 @@ RESPONSE STYLE:
     res.json(readAdminStore());
   });
 
-  app.post('/api/admin/records', requireAdminAuth, (req, res) => {
+  app.post('/api/admin/records', requireAdminAuth, validateBody(adminRecordCreateSchema), (req, res) => {
     const body = req.body as Partial<StoredScanSummary>;
     const validVerdicts = new Set(['Safe', 'Suspicious', 'Potentially Fraudulent']);
     const validIdRe = /^[a-zA-Z0-9_-]{1,128}$/;
@@ -3523,7 +3870,7 @@ RESPONSE STYLE:
     res.json({ record });
   });
 
-  app.patch('/api/admin/records/:id', requireAdminAuth, (req, res) => {
+  app.patch('/api/admin/records/:id', requireAdminAuth, validateBody(adminRecordPatchSchema), (req, res) => {
     const idParam = String(req.params.id || '');
     if (!/^[a-zA-Z0-9_-]{1,128}$/.test(idParam)) {
       res.status(400).json({ error: 'Invalid record identifier.' });
@@ -3570,7 +3917,7 @@ RESPONSE STYLE:
     res.json({ ok: true });
   });
 
-  app.post('/api/admin/radar', requireAdminAuth, (req, res) => {
+  app.post('/api/admin/radar', requireAdminAuth, validateBody(adminRadarCreateSchema), (req, res) => {
     const { indicator, indicatorType, threatLevel, category, verified } = req.body as Partial<StoredRadarItem>;
     const validTypes = new Set(['url', 'upi', 'phone', 'apk_hash']);
     const validLevels = new Set(['Safe', 'Suspicious', 'Potentially Fraudulent']);
@@ -3653,7 +4000,7 @@ RESPONSE STYLE:
     }
   });
 
-  app.post('/api/user-scans', async (req, res) => {
+  app.post('/api/user-scans', validateBody(userScanCreateSchema), async (req, res) => {
     const token = extractBearerToken(req);
     const verified = await verifyFirebaseIdToken(token);
     if (!verified) {
@@ -3855,7 +4202,7 @@ RESPONSE STYLE:
     }
   });
 
-  app.patch('/api/admin/reviews/:id', requireAdminAuth, async (req, res) => {
+  app.patch('/api/admin/reviews/:id', requireAdminAuth, validateBody(adminReviewPatchSchema), async (req, res) => {
     const idParam = String(req.params.id || '');
     if (!/^[a-zA-Z0-9_-]{1,128}$/.test(idParam)) {
       res.status(400).json({ error: 'Invalid review identifier.' });
@@ -3913,7 +4260,7 @@ RESPONSE STYLE:
     }
   });
 
-  app.post('/api/admin/storage/cleanup', requireAdminAuth, async (req, res) => {
+  app.post('/api/admin/storage/cleanup', requireAdminAuth, validateBody(adminStorageCleanupSchema), async (req, res) => {
     const { action } = req.body as { action?: unknown };
     if (
       action !== 'clear_older_30_days' &&
@@ -4038,6 +4385,8 @@ RESPONSE STYLE:
   });
 
   const httpServer = http.createServer(app);
+  httpServer.requestTimeout = REQUEST_TIMEOUT_MS;
+  httpServer.headersTimeout = REQUEST_TIMEOUT_MS + 5_000;
 
   const buildVerifyOgHtml = async (rawHtml: string, urlPath: string): Promise<string> => {
     const match = urlPath.match(/^\/verify\/(VRX-\d{4}-[A-Z0-9]{6})\/?$/i);
@@ -4114,21 +4463,35 @@ RESPONSE STYLE:
   }
 
   // Global error handler — never expose debug stack traces or internal state
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (err instanceof SyntaxError && 'body' in err) {
-      res.status(400).json({ error: 'Malformed JSON request body.' });
-      return;
-    }
-    res.status(500).json({ error: 'Internal server error.' });
-  });
+  app.use(createGlobalErrorHandler(isProduction));
 
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Veridex Shield server listening on http://0.0.0.0:${PORT}`);
     startThreatFeedScheduler(getAppDb);
   });
+
+  let shuttingDown = false;
+  const gracefulShutdown = (signal: NodeJS.Signals) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Received ${signal}; shutting down Veridex Shield server cleanly...`);
+    stopThreatFeedScheduler();
+    const forceExitTimer = setTimeout(() => {
+      process.exit(0);
+    }, 10_000);
+    forceExitTimer.unref();
+    httpServer.closeIdleConnections?.();
+    httpServer.close(() => {
+      clearTimeout(forceExitTimer);
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.once('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start Veridex server:', err);
+  console.error('Failed to start Veridex server:', sanitizeErrorMessage(err));
   process.exit(1);
 });

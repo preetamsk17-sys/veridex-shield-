@@ -13,10 +13,13 @@ export interface MorphOptions {
 }
 
 export const MORPH_DURATION_MS = 650;
-export const MORPH_COOLDOWN_MS = 450;
+export const MORPH_COOLDOWN_MS = 700;
 export const WHEEL_THRESHOLD_PX = 40;
-export const WHEEL_IDLE_RESET_MS = 120;
-export const SWIPE_THRESHOLD_PX = 60;
+export const WHEEL_IDLE_RESET_MS = 140;
+export const WHEEL_BRAKE_MAX_MS = 950;
+export const TOP_PAUSE_MS = 220;
+export const SWIPE_THRESHOLD_PX = 52;
+export const SWIPE_TOP_PAUSE_MS = 180;
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (updateCallback: () => void) => {
@@ -54,6 +57,53 @@ function hasScanHash(): boolean {
   return hash === '#scan' || hash.startsWith('#scan?');
 }
 
+function normalizeWheelDeltaY(e: WheelEvent): number {
+  if (e.deltaMode === 1) {
+    return e.deltaY * 16;
+  }
+  if (e.deltaMode === 2) {
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    return e.deltaY * (vh || 800);
+  }
+  return e.deltaY;
+}
+
+function snapWindowToTop(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  } catch {
+    window.scrollTo(0, 0);
+  }
+}
+
+function canInnerScrollInDirection(target: EventTarget | null, dir: 1 | -1): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (
+    target.closest(
+      '[role="dialog"], [aria-modal="true"], [data-testid="ai-helper-drawer"], input, textarea, select, [contenteditable="true"]'
+    )
+  ) {
+    return true;
+  }
+  let el: HTMLElement | null = target;
+  while (el && el !== document.body && el !== document.documentElement) {
+    if (el.scrollHeight > el.clientHeight + 1) {
+      const overflowY = window.getComputedStyle(el).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        if (dir < 0 && el.scrollTop > 0) {
+          return true;
+        }
+        if (dir > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) {
+          return true;
+        }
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 function shouldIgnoreGestureTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (
@@ -64,8 +114,8 @@ function shouldIgnoreGestureTarget(target: EventTarget | null): boolean {
     return true;
   }
   let el: HTMLElement | null = target;
-  while (el && el !== document.body) {
-    if (el.scrollTop > 0) {
+  while (el && el !== document.body && el !== document.documentElement) {
+    if (el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 1) {
       const overflowY = window.getComputedStyle(el).overflowY;
       if (overflowY === 'auto' || overflowY === 'scroll') {
         return true;
@@ -116,16 +166,23 @@ export function useViewMorph({
   const lastMorphAtRef = useRef(0);
   const morphTimerRef = useRef<number | null>(null);
 
-  // Trackpad inertia guard state
+  // Trackpad inertia & scroll-brake guard state
   const lastWheelAtRef = useRef(0);
   const lastWheelDirRef = useRef<1 | -1 | 0>(0);
+  const wheelAccumDeltaRef = useRef(0);
   const wheelGestureConsumedRef = useRef(false);
+  const brakeUntilRef = useRef(0);
+  const brakeDirRef = useRef<1 | -1 | 0>(0);
+  const wasAboveTopRef = useRef(false);
+  const reachedTopAtRef = useRef(0);
+  const topReachedBySameGestureRef = useRef(false);
 
   // Touch swipe state (passive listeners only)
   const touchStartRef = useRef<{
     x: number;
     y: number;
     scrollY: number;
+    reachedTopAt: number;
     ignore: boolean;
   } | null>(null);
 
@@ -154,6 +211,9 @@ export function useViewMorph({
     return () => {
       if (morphTimerRef.current !== null) {
         window.clearTimeout(morphTimerRef.current);
+      }
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.scrollBrake;
       }
     };
   }, []);
@@ -186,9 +246,9 @@ export function useViewMorph({
         } else {
           onEnterWorkspace?.();
         }
-        if (typeof window !== 'undefined') {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
+        wasAboveTopRef.current = false;
+        reachedTopAtRef.current = Date.now();
+        snapWindowToTop();
       };
 
       if (reducedRef.current || typeof document === 'undefined') {
@@ -201,6 +261,7 @@ export function useViewMorph({
 
       isMorphingRef.current = true;
       setIsMorphing(true);
+      document.documentElement.dataset.scrollBrake = 'true';
       if (morphTimerRef.current !== null) {
         window.clearTimeout(morphTimerRef.current);
       }
@@ -234,6 +295,7 @@ export function useViewMorph({
       if (!startedVT) {
         applyState();
         window.requestAnimationFrame(() => {
+          snapWindowToTop();
           options.onAfterSwitch?.();
         });
       }
@@ -242,6 +304,7 @@ export function useViewMorph({
         morphTimerRef.current = null;
         isMorphingRef.current = false;
         setIsMorphing(false);
+        delete document.documentElement.dataset.scrollBrake;
       }, MORPH_DURATION_MS);
     },
     [onEnterWorkspace, onReturnLanding]
@@ -269,14 +332,43 @@ export function useViewMorph({
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [morphTo]);
 
-  // Passive gesture listeners (disabled completely under prefers-reduced-motion)
+  // Scroll-brake & threshold-snap gesture listeners (disabled under prefers-reduced-motion)
   useEffect(() => {
     if (disabled || prefersReducedMotion || typeof window === 'undefined') return;
 
+    wasAboveTopRef.current = window.scrollY > 0;
+    if (window.scrollY <= 0 && reachedTopAtRef.current === 0) {
+      reachedTopAtRef.current = Date.now();
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > 0) {
+        wasAboveTopRef.current = true;
+      } else if (wasAboveTopRef.current) {
+        wasAboveTopRef.current = false;
+        reachedTopAtRef.current = Date.now();
+        // If an upward scroll gesture just arrived at the top of the workspace,
+        // consume the tail of that inertia burst so it pauses cleanly at top first.
+        if (viewRef.current === 'workspace' && lastWheelDirRef.current === -1) {
+          topReachedBySameGestureRef.current = true;
+          wheelGestureConsumedRef.current = true;
+          wheelAccumDeltaRef.current = 0;
+          brakeDirRef.current = -1;
+          brakeUntilRef.current = Date.now() + WHEEL_IDLE_RESET_MS * 2;
+        }
+      }
+    };
+
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 4) return;
+      // Never intercept pinch-to-zoom gestures
+      if (e.ctrlKey || e.metaKey) return;
+
+      const deltaY = normalizeWheelDeltaY(e);
+      if (Math.abs(deltaY) < 2) return;
+
       const now = Date.now();
-      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+      const dir: 1 | -1 = deltaY > 0 ? 1 : -1;
       const gap = now - lastWheelAtRef.current;
       const isFreshGesture =
         gap >= WHEEL_IDLE_RESET_MS || dir !== lastWheelDirRef.current;
@@ -285,33 +377,86 @@ export function useViewMorph({
       lastWheelDirRef.current = dir;
 
       if (isFreshGesture) {
+        wheelAccumDeltaRef.current = 0;
         wheelGestureConsumedRef.current = false;
+        topReachedBySameGestureRef.current = false;
+        if (dir !== brakeDirRef.current || now >= brakeUntilRef.current) {
+          brakeUntilRef.current = 0;
+          brakeDirRef.current = 0;
+        }
+      } else if (dir === 1) {
+        topReachedBySameGestureRef.current = false;
       }
 
-      if (
-        wheelGestureConsumedRef.current ||
-        isMorphingRef.current ||
-        now - lastMorphAtRef.current < MORPH_COOLDOWN_MS
-      ) {
+      // Allow inner scrollable containers, dialogs, and inputs to scroll freely
+      if (canInnerScrollInDirection(e.target, dir)) {
+        wheelAccumDeltaRef.current = 0;
         return;
       }
 
-      if (viewRef.current === 'landing') {
-        if (e.deltaY > WHEEL_THRESHOLD_PX) {
-          wheelGestureConsumedRef.current = true;
-          morphTo('workspace', { source: 'gesture' });
+      // Smoothly absorb residual inertia from the gesture that just triggered a snap
+      // (strictly time-bounded by WHEEL_BRAKE_MAX_MS so scrolling can never get trapped)
+      if (
+        wheelGestureConsumedRef.current &&
+        dir === brakeDirRef.current &&
+        now < brakeUntilRef.current
+      ) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
+      // During an active morph transition, gently brake further wheel overshoot
+      if (isMorphingRef.current) {
+        if (e.cancelable && now < brakeUntilRef.current) {
+          e.preventDefault();
         }
         return;
       }
 
-      if (
-        viewRef.current === 'workspace' &&
-        window.scrollY <= 0 &&
-        e.deltaY < -WHEEL_THRESHOLD_PX &&
-        !shouldIgnoreGestureTarget(e.target)
-      ) {
-        wheelGestureConsumedRef.current = true;
-        morphTo('landing', { source: 'gesture' });
+      if (now - lastMorphAtRef.current < MORPH_COOLDOWN_MS) {
+        return;
+      }
+
+      // Landing Hero -> Workspace threshold snap (stops cleanly at top of AnalyzerWorkbench)
+      if (viewRef.current === 'landing') {
+        if (dir === 1) {
+          wheelAccumDeltaRef.current += deltaY;
+          if (wheelAccumDeltaRef.current >= WHEEL_THRESHOLD_PX) {
+            wheelAccumDeltaRef.current = 0;
+            wheelGestureConsumedRef.current = true;
+            brakeDirRef.current = 1;
+            brakeUntilRef.current = now + WHEEL_BRAKE_MAX_MS;
+            if (e.cancelable) e.preventDefault();
+            morphTo('workspace', { source: 'gesture' });
+          }
+        }
+        return;
+      }
+
+      // Workspace -> Landing Hero threshold snap (only after resting cleanly at top)
+      if (viewRef.current === 'workspace' && window.scrollY <= 0 && dir === -1) {
+        if (topReachedBySameGestureRef.current) {
+          wheelAccumDeltaRef.current = 0;
+          return;
+        }
+        if (wasAboveTopRef.current || now - reachedTopAtRef.current < TOP_PAUSE_MS) {
+          topReachedBySameGestureRef.current = true;
+          wheelAccumDeltaRef.current = 0;
+          wheelGestureConsumedRef.current = true;
+          brakeDirRef.current = -1;
+          brakeUntilRef.current = now + TOP_PAUSE_MS;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
+        wheelAccumDeltaRef.current += Math.abs(deltaY);
+        if (wheelAccumDeltaRef.current >= WHEEL_THRESHOLD_PX) {
+          wheelAccumDeltaRef.current = 0;
+          wheelGestureConsumedRef.current = true;
+          brakeDirRef.current = -1;
+          brakeUntilRef.current = now + WHEEL_BRAKE_MAX_MS;
+          if (e.cancelable) e.preventDefault();
+          morphTo('landing', { source: 'gesture' });
+        }
       }
     };
 
@@ -322,10 +467,16 @@ export function useViewMorph({
         x: touch.clientX,
         y: touch.clientY,
         scrollY: window.scrollY,
+        reachedTopAt: reachedTopAtRef.current,
         ignore:
           viewRef.current === 'workspace'
             ? shouldIgnoreGestureTarget(e.target)
-            : false,
+            : Boolean(
+                e.target instanceof HTMLElement &&
+                  e.target.closest(
+                    '[role="dialog"], [aria-modal="true"], input, textarea, select, [contenteditable="true"]'
+                  )
+              ),
       };
     };
 
@@ -346,6 +497,8 @@ export function useViewMorph({
       }
 
       if (viewRef.current === 'landing' && dy <= -SWIPE_THRESHOLD_PX) {
+        brakeDirRef.current = 1;
+        brakeUntilRef.current = now + MORPH_DURATION_MS;
         morphTo('workspace', { source: 'gesture' });
         return;
       }
@@ -354,8 +507,11 @@ export function useViewMorph({
         viewRef.current === 'workspace' &&
         start.scrollY <= 0 &&
         window.scrollY <= 0 &&
+        now - start.reachedTopAt >= SWIPE_TOP_PAUSE_MS &&
         dy >= SWIPE_THRESHOLD_PX
       ) {
+        brakeDirRef.current = -1;
+        brakeUntilRef.current = now + MORPH_DURATION_MS;
         morphTo('landing', { source: 'gesture' });
       }
     };
@@ -380,11 +536,13 @@ export function useViewMorph({
       morphTo('workspace', { source: 'gesture' });
     };
 
-    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);

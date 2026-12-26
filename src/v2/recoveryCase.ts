@@ -1,4 +1,5 @@
 import type { SupportedLanguage } from '../data/veridexData';
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../utils/safeStorage';
 
 export const RECOVERY_CASE_STORAGE_KEY = 'veridex_recovery_case_v2';
 
@@ -97,9 +98,10 @@ export function normalizeRecoveryCase(raw: unknown): RecoveryCaseState {
 
 export function loadRecoveryCase(storage?: Pick<Storage, 'getItem'> | null): RecoveryCaseState {
   try {
-    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
-    if (!store) return createEmptyRecoveryCase();
-    const raw = store.getItem(RECOVERY_CASE_STORAGE_KEY);
+    const raw =
+      storage !== undefined
+        ? storage?.getItem(RECOVERY_CASE_STORAGE_KEY) ?? null
+        : safeStorageGet(RECOVERY_CASE_STORAGE_KEY);
     if (!raw) return createEmptyRecoveryCase();
     const parsed: unknown = JSON.parse(raw);
     return normalizeRecoveryCase(parsed);
@@ -113,14 +115,17 @@ export function saveRecoveryCase(
   storage?: Pick<Storage, 'setItem'> | null
 ): boolean {
   try {
-    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
-    if (!store) return false;
     const payload: RecoveryCaseState = {
       ...normalizeRecoveryCase(state),
       updatedAt: state.updatedAt ?? new Date().toISOString(),
     };
-    store.setItem(RECOVERY_CASE_STORAGE_KEY, JSON.stringify(payload));
-    return true;
+    const serialized = JSON.stringify(payload);
+    if (storage !== undefined) {
+      if (!storage) return false;
+      storage.setItem(RECOVERY_CASE_STORAGE_KEY, serialized);
+      return true;
+    }
+    return safeStorageSet(RECOVERY_CASE_STORAGE_KEY, serialized);
   } catch {
     return false;
   }
@@ -128,10 +133,12 @@ export function saveRecoveryCase(
 
 export function deleteRecoveryCase(storage?: Pick<Storage, 'removeItem'> | null): boolean {
   try {
-    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
-    if (!store) return false;
-    store.removeItem(RECOVERY_CASE_STORAGE_KEY);
-    return true;
+    if (storage !== undefined) {
+      if (!storage) return false;
+      storage.removeItem(RECOVERY_CASE_STORAGE_KEY);
+      return true;
+    }
+    return safeStorageRemove(RECOVERY_CASE_STORAGE_KEY);
   } catch {
     return false;
   }

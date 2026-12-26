@@ -150,12 +150,17 @@ function decodeHtmlEntities(input: string): string {
 }
 
 function stripTagsToPlainText(raw: string, maxLen: number): string {
-  const decodedOnce = decodeHtmlEntities(raw);
-  const withoutScripts = decodedOnce
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ');
-  const noTags = withoutScripts.replace(/<[^>]+>/g, ' ');
-  const cleaned = decodeHtmlEntities(noTags)
+  if (!raw || typeof raw !== 'string') return '';
+  let text = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1');
+  for (let pass = 0; pass < 2; pass++) {
+    text = decodeHtmlEntities(text)
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<[^>]*>/g, ' ');
+  }
+  const cleaned = text
+    .replace(/[<>]/g, '')
     .replace(/[\u0000-\u001F\u007F]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -177,15 +182,22 @@ function extractLinkValue(block: string): string {
 }
 
 export function sanitizeAdvisoryUrl(rawUrl: string): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 2048) return null;
   try {
-    const parsed = new URL(rawUrl.trim());
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') {
+      return null;
+    }
+    if (parsed.username || parsed.password) {
       return null;
     }
     const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
       !host ||
       host === 'localhost' ||
+      host === 'localhost.localdomain' ||
       host.endsWith('.localhost') ||
       host.startsWith('127.') ||
       host === '0.0.0.0' ||
@@ -197,7 +209,8 @@ export function sanitizeAdvisoryUrl(rawUrl: string): string | null {
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||
       host.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)
     ) {
       return null;
     }
@@ -264,18 +277,20 @@ export function parseRssFeedXml(
       extractTagValue(block, 'dc:date');
 
     const rawSource = extractTagValue(block, 'source');
-    const title = stripTagsToPlainText(rawTitle, 160);
-    const summary = stripTagsToPlainText(rawSummary, 240);
+    const title = stripTagsToPlainText(rawTitle, 140);
+    const summary = stripTagsToPlainText(rawSummary, 300);
     const parsedSource = stripTagsToPlainText(rawSource, 48);
     const sourceUrl = sanitizeAdvisoryUrl(rawLink);
 
     if (!title || !sourceUrl) continue;
     if (!matchesThreatIntelTopic(title, summary)) continue;
 
-    const effectiveSource =
+    const effectiveSource = stripTagsToPlainText(
       parsedSource && feed.sourceName === 'Google News India'
         ? parsedSource
-        : feed.sourceName;
+        : feed.sourceName,
+      48
+    );
 
     results.push({
       id: makeThreatIntelId(feed.region, sourceUrl, title),
@@ -298,19 +313,40 @@ export function deduplicateThreatIntel(items: ThreatIntelItem[]): ThreatIntelIte
   const seenTitles = new Set<string>();
   const unique: ThreatIntelItem[] = [];
 
+  const toTimestamp = (iso: string): number => {
+    const ms = Date.parse(iso);
+    return Number.isFinite(ms) ? ms : 0;
+  };
+
   const sorted = [...items].sort(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
+    (a, b) => toTimestamp(b.publishedAt) - toTimestamp(a.publishedAt)
   );
 
   for (const item of sorted) {
     const cleanUrl = sanitizeAdvisoryUrl(item.sourceUrl);
     if (!cleanUrl) continue;
-    const urlKey = cleanUrl.toLowerCase().replace(/\/+$/, '');
-    const titleKey = item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const cleanTitle = stripTagsToPlainText(item.title, 140);
+    const cleanSummary = stripTagsToPlainText(item.summary, 300);
+    const cleanSource = stripTagsToPlainText(item.sourceName, 48);
+    let urlKey = cleanUrl.toLowerCase().replace(/\/+$/, '');
+    try {
+      const parsed = new URL(cleanUrl);
+      parsed.hash = '';
+      urlKey = parsed.toString().toLowerCase().replace(/\/+$/, '');
+    } catch {
+      // Fallback already set
+    }
+    const titleKey = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!titleKey || seenUrls.has(urlKey) || seenTitles.has(titleKey)) continue;
     seenUrls.add(urlKey);
     seenTitles.add(titleKey);
-    unique.push({ ...item, sourceUrl: cleanUrl });
+    unique.push({
+      ...item,
+      title: cleanTitle,
+      summary: cleanSummary,
+      sourceName: cleanSource || item.sourceName,
+      sourceUrl: cleanUrl,
+    });
   }
 
   return unique;

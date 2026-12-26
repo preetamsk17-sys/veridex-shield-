@@ -297,5 +297,11 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow delete: if isValidSha256(sha256) && isAdmin();
     }
+
+    // Issue #14: Public reviews are served strictly via the server-side sanitized /api/reviews
+    // endpoint (stripping user_uid and email). Block all direct client Firestore access.
+    match /reviews/{reviewId} {
+      allow read, write: if false;
+    }
   }
 }

@@ -8,6 +8,7 @@ import {
   translateVerdict,
   type TranslationKey,
 } from '../i18n/translations';
+import { safeStorageGet, safeStorageSet } from '../utils/safeStorage';
 
 const STORAGE_KEY = 'veridex_ui_language';
 const VALID_LANGUAGES: readonly SupportedLanguage[] = ['en', 'kn', 'hi', 'ta', 'te', 'mr', 'bn'];
@@ -35,23 +36,15 @@ const LanguageContext = createContext<LanguageContextValue>({
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<SupportedLanguage>(() => {
     if (typeof window === 'undefined') return 'en';
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      return isSupportedLanguage(saved) ? saved : 'en';
-    } catch {
-      return 'en';
-    }
+    const saved = safeStorageGet(STORAGE_KEY);
+    return isSupportedLanguage(saved) ? saved : 'en';
   });
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
     const safe = isSupportedLanguage(lang) ? lang : 'en';
     setLanguageState(safe);
     if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, safe);
-      } catch {
-        // ignore storage quota errors
-      }
+      safeStorageSet(STORAGE_KEY, safe);
     }
   }, []);
 

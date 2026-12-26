@@ -58,11 +58,13 @@ function CaseFileRiskMeter({
   score,
   inkColor,
   outOf100Label,
+  isHighRisk = false,
 }: {
   caseKey: string;
   score: number;
   inkColor: string;
   outOf100Label: string;
+  isHighRisk?: boolean;
 }) {
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
@@ -95,7 +97,7 @@ function CaseFileRiskMeter({
     setAnimatedValue(0);
 
     let rafId = 0;
-    const durationMs = clamped <= 15 ? 420 : 720;
+    const durationMs = 600;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -129,11 +131,12 @@ function CaseFileRiskMeter({
       data-pulse-active={pulseActive ? 'true' : 'false'}
       style={{ '--vx-pulse-ink': inkColor } as React.CSSProperties}
       className={`relative flex h-24 w-24 shrink-0 items-center justify-center rounded-sm border border-[rgba(16,24,40,0.12)] bg-white/70 transition-colors ${
-        pulseActive ? 'vx-meter-pulse' : ''
+        pulseActive ? (isHighRisk ? 'vx-meter-crimson-pulse' : 'vx-meter-pulse') : ''
       }`}
+      data-high-risk={isHighRisk ? 'true' : 'false'}
       aria-label={`Risk score ${clamped} ${outOf100Label}`}
     >
-      <svg className="h-20 w-20 -rotate-90" viewBox="0 0 92 92" aria-hidden="true">
+      <svg className="h-20 w-20 -rotate-90 overflow-visible" viewBox="0 0 92 92" aria-hidden="true">
         <circle
           cx="46"
           cy="46"
@@ -152,6 +155,7 @@ function CaseFileRiskMeter({
           strokeLinecap="butt"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
+          className={pulseActive && isHighRisk ? 'vx-arc-crimson-pulse' : undefined}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -298,6 +302,9 @@ export const VerdictCaseFileCard: React.FC<VerdictCaseFileCardProps> = ({
             score={entry.riskScore}
             inkColor={presentation.inkColor}
             outOf100Label={outOf100Label}
+            isHighRisk={
+              presentation.statusKey === 'critical' || presentation.statusKey === 'fraudulent'
+            }
           />
         </div>
 

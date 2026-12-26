@@ -4,6 +4,8 @@ dist/
 coverage/
 .DS_Store
 *.log
+.env
+.env.*
 .env*
 !.env.example
 .veridex-data/
@@ -12,4 +14,9 @@ coverage/
 *.key
 *.jks
 *.keystore
+*service-account*.json
+*serviceAccount*.json
+firebase-adminsdk*.json
+*-firebase-adminsdk-*.json
+credentials*.json
 local.properties
