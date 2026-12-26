@@ -739,7 +739,15 @@ function verifyAdminToken(token: string): { sub: string; role: string } | null {
       role: string;
       exp: number;
     };
-    if (!decoded.exp || decoded.exp < Date.now() || decoded.role !== 'admin') return null;
+    if (
+      !decoded.exp ||
+      decoded.exp < Date.now() ||
+      decoded.role !== 'admin' ||
+      typeof decoded.sub !== 'string' ||
+      decoded.sub.length === 0
+    ) {
+      return null;
+    }
     return { sub: decoded.sub, role: decoded.role };
   } catch {
     return null;
@@ -1710,6 +1718,18 @@ async function startServer() {
     keyPrefix: 'push_sub',
     message: 'Too many push subscription requests. Please wait a minute before retrying.',
   });
+  const pushTestLimiter = createIpRateLimiter({
+    windowMs: 60_000,
+    max: 3,
+    keyPrefix: 'push_test',
+    message: 'Too many test notification requests. Please wait a minute before retrying.',
+  });
+  const verdictSignLimiter = createIpRateLimiter({
+    windowMs: 60_000,
+    max: 15,
+    keyPrefix: 'verdict_sign',
+    message: 'Too many verdict signing requests. Please wait a minute before retrying.',
+  });
 
   function isValidLibsqlUrl(rawUrl: string | null): rawUrl is string {
     if (!rawUrl) return false;
@@ -2163,7 +2183,7 @@ async function startServer() {
         await db.execute({
           sql: `UPDATE reviews
                 SET user_name = ?, user_email = ?, author_name = ?, rating = ?, category = ?, comment = ?, hidden = 0, updated_at = ?
-                WHERE id = ?`,
+                WHERE id = ? AND user_uid = ?`,
           args: [
             userName,
             userEmail,
@@ -2173,6 +2193,7 @@ async function startServer() {
             validated.data.comment,
             nowIso,
             reviewId,
+            userUid,
           ],
         });
       } else {
@@ -2678,7 +2699,7 @@ async function startServer() {
     res.json({ subscribed: false });
   });
 
-  app.post('/api/push/test', pushApiLimiter, validateBody(pushSubscribeBodySchema), async (req, res) => {
+  app.post('/api/push/test', pushTestLimiter, validateBody(pushSubscribeBodySchema), async (req, res) => {
     if (!isBoundedPushBody(req.body)) {
       res.status(413).json({ error: 'Push request payload exceeds allowed size.' });
       return;
@@ -2686,6 +2707,11 @@ async function startServer() {
     const sub = validatePushSubscription(req.body?.subscription ?? req.body);
     if (!sub) {
       res.status(400).json({ error: 'Valid HTTPS Web Push subscription is required.' });
+      return;
+    }
+    const registeredSub = pushSubscriptions.get(sub.endpoint);
+    if (!registeredSub) {
+      res.status(404).json({ error: 'Push subscription is not registered. Please enable device alerts first.' });
       return;
     }
     const sample =
@@ -2701,12 +2727,12 @@ async function startServer() {
       tag: 'veridex-intel-test',
     });
     try {
-      await webpush.sendNotification(sub, payload, { TTL: 60 });
+      await webpush.sendNotification(registeredSub, payload, { TTL: 60 });
       res.json({ sent: true });
     } catch (err) {
       const statusCode = (err as { statusCode?: number } | null)?.statusCode;
       if (statusCode === 404 || statusCode === 410) {
-        pushSubscriptions.delete(sub.endpoint);
+        pushSubscriptions.delete(registeredSub.endpoint);
       }
       res.status(502).json({ error: 'Push delivery failed. Please re-enable device alerts.' });
     }
@@ -2728,7 +2754,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/verdicts/sign', validateBody(signVerdictBodySchema), async (req, res) => {
+  app.post('/api/verdicts/sign', verdictSignLimiter, validateBody(signVerdictBodySchema), async (req, res) => {
     const body = req.body as Partial<SignedVerdictPayload>;
     const rawLedgerId = typeof body.ledgerId === 'string' ? normalizeLedgerId(body.ledgerId) : '';
     const sha256 = typeof body.sha256 === 'string' ? body.sha256.trim().toLowerCase() : '';
@@ -2762,6 +2788,41 @@ async function startServer() {
 
     try {
       const db = await getAppDb();
+
+      // Require a genuine, unexpired server-computed scan record in verdict_cache matching sha256 + verdict + riskScore
+      const cacheRes = await db.execute({
+        sql: `SELECT verdict_json, risk_score, expires_at, updated_at
+              FROM verdict_cache
+              WHERE sha256 = ?
+              ORDER BY updated_at DESC
+              LIMIT 10`,
+        args: [sha256],
+      });
+      const nowMs = Date.now();
+      const matchedServerScan = cacheRes.rows.some((rawRow) => {
+        const cacheRow = rawRow as Record<string, unknown>;
+        const expiresRaw = String(cacheRow.expires_at || '').trim();
+        const updatedRaw = String(cacheRow.updated_at || '').trim();
+        const expiresAtMs = expiresRaw
+          ? Date.parse(expiresRaw)
+          : updatedRaw
+            ? Date.parse(updatedRaw) + VERDICT_CACHE_TTL_MS
+            : 0;
+        if (!Number.isFinite(expiresAtMs) || expiresAtMs <= nowMs) return false;
+        const cachedScore = Math.max(0, Math.min(100, Math.round(Number(cacheRow.risk_score ?? 0))));
+        if (cachedScore !== payload.riskScore) return false;
+        try {
+          const parsedSummary = JSON.parse(String(cacheRow.verdict_json || '{}')) as { verdict?: unknown };
+          return parsedSummary.verdict === payload.verdict;
+        } catch {
+          return false;
+        }
+      });
+      if (!matchedServerScan) {
+        res.status(403).json({ error: 'Cannot sign verdict: no matching server-computed scan record found.' });
+        return;
+      }
+
       const existing = await db.execute({
         sql: `SELECT ledger_id, sha256, verdict, risk_score, scam_category, scam_label, channel, issued_at, canonical_payload, signature_b64u, key_fingerprint, public_key_pem
               FROM signed_verdicts WHERE ledger_id = ? LIMIT 1`,
@@ -2770,7 +2831,11 @@ async function startServer() {
 
       if (existing.rows[0]) {
         const row = existing.rows[0] as Record<string, unknown>;
-        if (String(row.sha256 || '') !== sha256 || String(row.verdict || '') !== verdict) {
+        if (
+          String(row.sha256 || '') !== sha256 ||
+          String(row.verdict || '') !== verdict ||
+          Number(row.risk_score || 0) !== payload.riskScore
+        ) {
           res.status(409).json({ error: 'Ledger ID already issued for a different digest or verdict.' });
           return;
         }
@@ -3448,22 +3513,23 @@ Instructions:
           scanCount: 1,
           expiresAt: Date.now() + VERDICT_CACHE_TTL_MS,
         });
-        getAppDb()
-          .then((db) =>
-            storeCachedVerdictInDb(db, {
-              cacheKey: serverCacheKey,
-              sha256: canonicalBodyHash,
-              lang: cleanUiLang,
-              payload: resultPayload,
-              verdictSummary: {
-                verdict: effectiveVerdict,
-                scamId: effectiveScamId,
-                riskScore: effectiveRiskScore,
-                channel: cleanChannel,
-              },
-            })
-          )
-          .catch(() => {});
+        try {
+          const db = await getAppDb();
+          await storeCachedVerdictInDb(db, {
+            cacheKey: serverCacheKey,
+            sha256: canonicalBodyHash,
+            lang: cleanUiLang,
+            payload: resultPayload,
+            verdictSummary: {
+              verdict: effectiveVerdict,
+              scamId: effectiveScamId,
+              riskScore: effectiveRiskScore,
+              channel: cleanChannel,
+            },
+          });
+        } catch {
+          // Non-blocking verdict cache persistence fallback
+        }
       }
 
       if (effectiveRiskScore >= 65 && !isCleanAllowlistedPayload) {
@@ -3697,6 +3763,15 @@ RESPONSE STYLE:
     const verified = token ? verifyAdminToken(token) : null;
     const envOverrideActive = Boolean(getEnvSecret('ADMIN_USER_ID') && getEnvSecret('ADMIN_PASSCODE'));
     const claimed = readClaimedAdmin();
+    const isProd = process.env.NODE_ENV === 'production';
+    if (isProd && !verified) {
+      res.json({
+        configured: envOverrideActive || Boolean(claimed),
+        authenticated: false,
+        adminUserId: null,
+      });
+      return;
+    }
     res.json({
       configured: envOverrideActive || Boolean(claimed),
       needsBootstrap: !envOverrideActive && !claimed,
@@ -3788,7 +3863,11 @@ RESPONSE STYLE:
     }
 
     const candidateHash = hashPassword(password.trim(), claimed.salt);
-    const idMatches = userId.trim().toLowerCase() === claimed.adminUserId.toLowerCase();
+    const candidateUserBuf = Buffer.from(userId.trim().toLowerCase(), 'utf8');
+    const claimedUserBuf = Buffer.from(claimed.adminUserId.toLowerCase(), 'utf8');
+    const idMatches =
+      candidateUserBuf.length === claimedUserBuf.length &&
+      crypto.timingSafeEqual(candidateUserBuf, claimedUserBuf);
     const hashMatches =
       candidateHash.length === claimed.passwordHash.length &&
       crypto.timingSafeEqual(Buffer.from(candidateHash), Buffer.from(claimed.passwordHash));
@@ -3807,8 +3886,12 @@ RESPONSE STYLE:
       res.status(401).json({ error: 'Google verification token is required.' });
       return;
     }
+    const bootstrapEmail = getEnvSecret('BOOTSTRAP_ADMIN_EMAIL')?.toLowerCase() || '';
+    if (!bootstrapEmail) {
+      res.status(503).json({ error: 'Google administrator sign-in is not configured on this server.' });
+      return;
+    }
     const verifiedUser = await verifyFirebaseIdToken(idToken);
-    const bootstrapEmail = (getEnvSecret('BOOTSTRAP_ADMIN_EMAIL') || 'preetamsk17@gmail.com').toLowerCase();
     if (!verifiedUser || !verifiedUser.emailVerified || verifiedUser.email.toLowerCase() !== bootstrapEmail) {
       res.status(403).json({ error: 'Verified primary administrator Google account is required.' });
       return;
@@ -4040,9 +4123,18 @@ RESPONSE STYLE:
 
     try {
       const db = await getAppDb();
-      await db.execute({
-        sql: `INSERT OR REPLACE INTO user_scans (id, user_uid, user_name, user_email, scan_type, query_summary, verdict, risk_score, created_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      const upsertRes = await db.execute({
+        sql: `INSERT INTO user_scans (id, user_uid, user_name, user_email, scan_type, query_summary, verdict, risk_score, created_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(id) DO UPDATE SET
+                user_name = excluded.user_name,
+                user_email = excluded.user_email,
+                scan_type = excluded.scan_type,
+                query_summary = excluded.query_summary,
+                verdict = excluded.verdict,
+                risk_score = excluded.risk_score,
+                created_at = excluded.created_at
+              WHERE user_scans.user_uid = excluded.user_uid`,
         args: [
           scanId,
           verified.uid,
@@ -4055,6 +4147,10 @@ RESPONSE STYLE:
           createdAt,
         ],
       });
+      if ((upsertRes.rowsAffected ?? 0) === 0) {
+        res.status(403).json({ error: 'You do not have permission to overwrite this scan record.' });
+        return;
+      }
       res.status(201).json({
         scan: {
           id: scanId,
@@ -4290,7 +4386,11 @@ RESPONSE STYLE:
     }
   });
 
-  app.get('/api/android-source', (_req, res) => {
+  app.get('/api/android-source', requireAdminAuth, (_req, res) => {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(404).json({ error: 'Not found.' });
+      return;
+    }
     const androidDir = path.resolve(__dirname, 'android');
     if (!fs.existsSync(androidDir)) {
       res.json({ files: [] });

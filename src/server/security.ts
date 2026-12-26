@@ -85,7 +85,7 @@ export function parseAllowedOrigins(
     if (normalizedAppUrl) allowed.add(normalizedAppUrl);
   }
 
-  if (options?.requestHost) {
+  if (!isProduction && options?.requestHost) {
     const host = options.requestHost.trim();
     if (host && !host.includes('/') && !host.includes(' ')) {
       const proto = options.requestProto === 'http' ? 'http' : 'https';
@@ -93,10 +93,8 @@ export function parseAllowedOrigins(
       if (preferred) allowed.add(preferred);
       const httpsOrigin = normalizeOrigin(`https://${host}`);
       if (httpsOrigin) allowed.add(httpsOrigin);
-      if (!isProduction) {
-        const httpOrigin = normalizeOrigin(`http://${host}`);
-        if (httpOrigin) allowed.add(httpOrigin);
-      }
+      const httpOrigin = normalizeOrigin(`http://${host}`);
+      if (httpOrigin) allowed.add(httpOrigin);
     }
   }
 
@@ -134,10 +132,14 @@ export function createCorsMiddleware(getAppUrl: () => string | null): RequestHan
     }
 
     const isProduction = process.env.NODE_ENV === 'production';
-    const forwardedHost = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim();
-    const requestHost = forwardedHost || req.get('host') || null;
-    const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
-    const requestProto = forwardedProto || req.protocol || 'http';
+    const forwardedHost = isProduction
+      ? undefined
+      : (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim();
+    const requestHost = isProduction ? null : forwardedHost || req.get('host') || null;
+    const forwardedProto = isProduction
+      ? undefined
+      : (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
+    const requestProto = isProduction ? null : forwardedProto || req.protocol || 'http';
 
     const allowedOrigins = parseAllowedOrigins(process.env.ALLOWED_ORIGINS, {
       isProduction,

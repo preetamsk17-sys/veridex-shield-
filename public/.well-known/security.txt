@@ -1,0 +1,4 @@
+Contact: mailto:preetamsk17@gmail.com
+Expires: 2027-12-26T00:00:00Z
+Preferred-Languages: en
+Canonical: https://verdixshield.in/.well-known/security.txt
