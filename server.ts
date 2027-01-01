@@ -1692,18 +1692,6 @@ async function startServer() {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  // Temporary proxy check diagnostic middleware (remove after verifying trust proxy)
-  app.use((req, _res, next) => {
-    if (req.headers['x-proxy-check'] === '1') {
-      console.log('proxy_check', {
-        ip: req.ip,
-        ips: req.ips,
-        trustProxy: app.get('trust proxy'),
-      });
-    }
-    next();
-  });
-
   // Security headers via helmet (HSTS in production only; CSP emitted as Report-Only)
   app.use(...createSecurityHeadersMiddleware(isProduction));
 
